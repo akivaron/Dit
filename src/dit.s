@@ -1130,9 +1130,12 @@ cmd_check_exec:
     bl      is_base_type
     cbz     w0, .Lck_err_type
 
-    // Optional @effects (track has_io in err_has_io)
+    // Optional @effects (track has_io in err_has_io, has_fs in err_has_fs)
     adrp    x2, err_has_io@PAGE
     add     x2, x2, err_has_io@PAGEOFF
+    strb    wzr, [x2]
+    adrp    x2, err_has_fs@PAGE
+    add     x2, x2, err_has_fs@PAGEOFF
     strb    wzr, [x2]
     cmp     x19, x20
     b.ge    .Lck_err_syntax
@@ -1153,7 +1156,7 @@ cmd_check_exec:
     cmp     w0, #'i'
     b.eq    .Lck_eff_io
     cmp     w0, #'f'
-    b.eq    .Lck_eff_ok
+    b.eq    .Lck_eff_fs
     cmp     w0, #'n'
     b.eq    .Lck_eff_ok
     cmp     w0, #'t'
@@ -1161,6 +1164,12 @@ cmd_check_exec:
     cmp     w0, #'m'
     b.eq    .Lck_eff_ok
     b       .Lck_err_eff
+.Lck_eff_fs:
+    adrp    x2, err_has_fs@PAGE
+    add     x2, x2, err_has_fs@PAGEOFF
+    mov     w3, #1
+    strb    w3, [x2]
+    b       .Lck_eff_ok
 .Lck_eff_io:
     adrp    x2, err_has_io@PAGE
     add     x2, x2, err_has_io@PAGEOFF
@@ -1382,6 +1391,34 @@ check_expr:
     b       .Lce_ret
 
 .Lce_not_print:
+    // Read file & print to stdout: R"<path>" (enforces @f effect!)
+    cmp     w27, #'R'
+    b.ne    .Lce_not_read
+    cmp     x19, x20
+    b.ge    .Lce_syn
+    ldrb    w0, [x19], #1
+    cmp     w0, #'"'
+    b.ne    .Lce_syn
+.Lce_rstr:
+    cmp     x19, x20
+    b.ge    .Lce_syn
+    ldrb    w0, [x19], #1
+    cmp     w0, #'"'
+    b.ne    .Lce_rstr
+    adrp    x0, err_has_fs@PAGE
+    add     x0, x0, err_has_fs@PAGEOFF
+    ldrb    w0, [x0]
+    cbz     w0, .Lce_no_fs
+    mov     w0, #'v'
+    mov     w1, #0
+    b       .Lce_ret
+.Lce_no_fs:
+    adrp    x2, e_no_fs@PAGE
+    add     x2, x2, e_no_fs@PAGEOFF
+    mov     w0, #0
+    b       .Lce_ret
+
+.Lce_not_read:
     // Print integer + newline: p <expr> (enforces @i effect)
     cmp     w27, #'p'
     b.ne    .Lce_not_pi
@@ -1624,6 +1661,9 @@ cmd_compile_exec:
     adrp    x0, need_pi_flag@PAGE
     add     x0, x0, need_pi_flag@PAGEOFF
     strb    wzr, [x0]
+    adrp    x0, need_cat_flag@PAGE
+    add     x0, x0, need_cat_flag@PAGEOFF
+    strb    wzr, [x0]
 
     adrp    x0, cg_header@PAGE
     add     x0, x0, cg_header@PAGEOFF
@@ -1655,14 +1695,10 @@ cmd_compile_exec:
     cmp     w0, #' '
     b.ne    .Lcg_skip_sig
 
-    // Detect standalone entry signature `>v@i` on f0
+    // Detect standalone entry signature `>v@<eff>` on f0 (e.g. >v@i, >v@f)
     cbnz    w22, .Lcg_no_main_sig
     cmp     x19, x20
     b.ge    .Lcg_no_main_sig
-    // Peek back 5 bytes from space: ">v@i "
-    ldrb    w0, [x19, #-2]
-    cmp     w0, #'i'
-    b.ne    .Lcg_no_main_sig
     ldrb    w0, [x19, #-3]
     cmp     w0, #'@'
     b.ne    .Lcg_no_main_sig
@@ -1739,9 +1775,18 @@ cmd_compile_exec:
     adrp    x0, need_pi_flag@PAGE
     add     x0, x0, need_pi_flag@PAGEOFF
     ldrb    w0, [x0]
-    cbz     w0, .Lcg_emit_pool
+    cbz     w0, .Lcg_chk_cat
     adrp    x0, cg_pi_helper@PAGE
     add     x0, x0, cg_pi_helper@PAGEOFF
+    bl      emit_cstr
+
+.Lcg_chk_cat:
+    adrp    x0, need_cat_flag@PAGE
+    add     x0, x0, need_cat_flag@PAGEOFF
+    ldrb    w0, [x0]
+    cbz     w0, .Lcg_emit_pool
+    adrp    x0, cg_cat_helper@PAGE
+    add     x0, x0, cg_cat_helper@PAGEOFF
     bl      emit_cstr
 
 .Lcg_emit_pool:
@@ -1936,6 +1981,72 @@ compile_emit_expr:
     b       .Lcm_ret
 
 .Lcm_not_print:
+    // Read file & print to stdout: R"<path>"
+    cmp     w24, #'R'
+    b.ne    .Lcm_not_read
+    cmp     x19, x20
+    b.ge    .Lcm_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'"'
+    b.ne    .Lcm_err
+
+    mov     x25, x23
+    add     x23, x23, #1
+
+    // Store null-terminated path in str_pool as dit_str_<id>: .asciz "<path>"
+    stp     x21, xzr, [sp, #-16]!
+    adrp    x21, str_pool_ptr@PAGE
+    add     x21, x21, str_pool_ptr@PAGEOFF
+    ldr     x21, [x21]
+
+    adrp    x0, cg_str_1@PAGE
+    add     x0, x0, cg_str_1@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      emit_i32_dec
+    adrp    x0, cg_asciz@PAGE
+    add     x0, x0, cg_asciz@PAGEOFF
+    bl      emit_cstr
+.Lcm_rstr_cp:
+    cmp     x19, x20
+    b.ge    .Lcm_pstr_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'"'
+    b.eq    .Lcm_rstr_end
+    strb    w0, [x21], #1
+    b       .Lcm_rstr_cp
+.Lcm_rstr_end:
+    adrp    x0, cg_str_3@PAGE
+    add     x0, x0, cg_str_3@PAGEOFF
+    bl      emit_cstr
+
+    adrp    x0, str_pool_ptr@PAGE
+    add     x0, x0, str_pool_ptr@PAGEOFF
+    str     x21, [x0]
+    ldp     x21, xzr, [sp], #16
+
+    adrp    x0, need_cat_flag@PAGE
+    add     x0, x0, need_cat_flag@PAGEOFF
+    mov     w1, #1
+    strb    w1, [x0]
+
+    adrp    x0, cg_cat_1@PAGE
+    add     x0, x0, cg_cat_1@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      emit_i32_dec
+    adrp    x0, cg_cat_2@PAGE
+    add     x0, x0, cg_cat_2@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      emit_i32_dec
+    adrp    x0, cg_cat_3@PAGE
+    add     x0, x0, cg_cat_3@PAGEOFF
+    bl      emit_cstr
+    mov     x0, #0
+    b       .Lcm_ret
+
+.Lcm_not_read:
     // Print signed i32 + newline: p <expr>
     cmp     w24, #'p'
     b.ne    .Lcm_not_pi
@@ -3049,6 +3160,33 @@ render_emit_expr:
     b       .Lre_ret
 
 .Lre_not_print:
+    // Read file: R"<path>"
+    cmp     w25, #'R'
+    b.ne    .Lre_not_read
+    cmp     x19, x20
+    b.ge    .Lre_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'"'
+    b.ne    .Lre_err
+    adrp    x0, str_cat_open@PAGE
+    add     x0, x0, str_cat_open@PAGEOFF
+    bl      emit_cstr
+.Lre_rstr:
+    cmp     x19, x20
+    b.ge    .Lre_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'"'
+    b.eq    .Lre_rstr_done
+    strb    w0, [x21], #1
+    b       .Lre_rstr
+.Lre_rstr_done:
+    adrp    x0, str_print_close@PAGE
+    add     x0, x0, str_print_close@PAGEOFF
+    bl      emit_cstr
+    mov     x0, #0
+    b       .Lre_ret
+
+.Lre_not_read:
     // Print i32 + newline: p <expr>
     cmp     w25, #'p'
     b.ne    .Lre_not_pi
@@ -4367,12 +4505,14 @@ e_dup:          .asciz "duplicate function id"
 e_type:         .asciz "invalid type code"
 e_eff:          .asciz "invalid effect code"
 e_no_io:        .asciz "missing required effect @i"
+e_no_fs:        .asciz "missing required effect @f"
 e_slot:         .asciz "slot index out of bounds"
 e_mm:           .asciz "operand type mismatch"
 e_ret:          .asciz "return type mismatch"
 e_syn:          .asciz "syntax error"
 
 str_print_open: .asciz "print(\""
+str_cat_open:   .asciz "read_print(\""
 str_print_close: .asciz "\")"
 
 str_t_pass:     .asciz "PASS t"
@@ -4419,7 +4559,12 @@ cg_pi_helper:   .asciz "\n_dit_print_i32:\n    stp x29, x30, [sp, #-48]!\n    mo
 cg_const_hdr:   .asciz "\n.section __TEXT,__const\n.align 2\n"
 cg_str_1:       .asciz "dit_str_"
 cg_str_2:       .asciz ": .ascii \""
+cg_asciz:       .asciz ": .asciz \""
 cg_str_3:       .asciz "\"\n"
+cg_cat_1:       .asciz "    adrp x0, dit_str_"
+cg_cat_2:       .asciz "@PAGE\n    add x0, x0, dit_str_"
+cg_cat_3:       .asciz "@PAGEOFF\n    bl _dit_cat_file\n    mov w0, #0\n"
+cg_cat_helper:  .asciz "\n_dit_cat_file:\n    stp x29, x30, [sp, #-16]!\n    mov x29, sp\n    sub sp, sp, #4096\n    mov x1, #0\n    mov x2, #0\n    mov x16, #5\n    svc #0x80\n    b.cs .Lcf_done\n    mov x9, x0\n.Lcf_rd:\n    mov x0, x9\n    mov x1, sp\n    mov x2, #4096\n    mov x16, #3\n    svc #0x80\n    b.cs .Lcf_cl\n    cbz x0, .Lcf_cl\n    mov x2, x0\n    mov x0, #1\n    mov x1, sp\n    mov x16, #4\n    svc #0x80\n    b .Lcf_rd\n.Lcf_cl:\n    mov x0, x9\n    mov x16, #6\n    svc #0x80\n.Lcf_done:\n    add sp, sp, #4096\n    ldp x29, x30, [sp], #16\n    ret\n"
 cg_wr_1:        .asciz "    mov x0, #1\n    adrp x1, dit_str_"
 cg_wr_2:        .asciz "@PAGE\n    add x1, x1, dit_str_"
 cg_wr_3:        .asciz "@PAGEOFF\n    mov x2, #"
@@ -4451,7 +4596,7 @@ cg_op_cdiv7:    .asciz ":\n    mov w0, #0\n    mov w1, #0\n.Lend_cd_"
 
 .section __TEXT,__const
 .align 2
-msg_version:    .ascii "dit 0.9.0-stage0 (arm64-apple-darwin)\n"
+msg_version:    .ascii "dit 1.0.0-alpha (arm64-apple-darwin)\n"
 .equ msg_version_len, . - msg_version
 
 msg_usage:      .ascii "dit v0.6 — AI-Native Compact Language (ARM64 Assembly Bootstrap)\nusage:\n  dit check   [--json] [file.dt]\n  dit map     [file.dt]\n  dit show    <id> [file.dt]\n  dit compact [file.dt]\n  dit expand  [file.dtu]\n  dit render  [file.dt] [file.dt.map]\n  dit pack    [--map out.dt.map] [file.rs]\n  dit compile [file.dt]\n  dit test    [file.dt]\n  dit guide\n  dit version\n  dit help\n"
@@ -4483,8 +4628,10 @@ fn_exists:      .space 16
 fn_body_ptr:    .space 80               // 10 * 8 bytes
 err_in_start:   .space 8
 err_has_io:     .space 1
+err_has_fs:     .space 1
 has_main_flag:  .space 1
 need_pi_flag:   .space 1
+need_cat_flag:  .space 1
 .align 4
 str_pool_ptr:   .space 8
 str_pool:       .space 8192

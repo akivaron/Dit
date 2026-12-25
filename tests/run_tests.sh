@@ -12,8 +12,8 @@ ok() {
 }
 
 # 1. Version
-"$DIT" version | grep -q "0.9.0-stage0"
-ok "version prints 0.9.0-stage0"
+"$DIT" version | grep -q "1.0.0-alpha"
+ok "version prints 1.0.0-alpha"
 
 # 2. Map (signature overview)
 "$DIT" map examples/math.dt > "$TMP/map.out"
@@ -269,5 +269,17 @@ ld -arch arm64 -lSystem -syslibroot "$SDK" -e _main -o "$TMP/loop" "$TMP/loop.o"
 "$TMP/loop" > "$TMP/loop.out"
 [ "$(cat "$TMP/loop.out")" = "15" ]
 ok "standalone compiled ARM64 loop.dt sums 1..5 in while loop -> 15"
+
+# 15. v1.0.0-alpha @f filesystem effect + R"<path>" syscall + dit-run.sh
+printf '%s\n' 'f0 >v R"examples/hello.dt"' | "$DIT" check --json > "$TMP/err_fs.json" || true
+grep -q '"error":"missing required effect @f"' "$TMP/err_fs.json"
+ok "check --json enforces @f effect for R file read"
+
+"$DIT" check --json examples/cat.dt | grep -q '{"ok":true,"functions":1,"errors":\[\]}'
+ok "check --json validates examples/cat.dt with @f effect"
+
+sh tools/dit-run.sh examples/cat.dt | tail -n 1 > "$TMP/cat.out"
+diff -u examples/hello.dt "$TMP/cat.out"
+ok "standalone ARM64 cat.dt reads and prints examples/hello.dt via syscalls"
 
 echo "All $pass tests passed."

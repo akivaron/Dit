@@ -9,7 +9,7 @@ TARGET := $(BUILD_DIR)/dit
 SRC := src/dit.s
 OBJ := $(BUILD_DIR)/dit.o
 
-.PHONY: all clean run test watch
+.PHONY: all clean run run-file test watch
 
 all: $(TARGET)
 
@@ -24,6 +24,9 @@ $(TARGET): $(OBJ)
 
 run: $(TARGET)
 	./$(TARGET)
+
+run-file: $(TARGET)
+	sh tools/dit-run.sh $(FILE)
 
 test: $(TARGET)
 	sh tests/run_tests.sh
