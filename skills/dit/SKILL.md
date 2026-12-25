@@ -5,14 +5,14 @@ description: Write, check, test, compact, expand, render, pack, and compile ultr
 
 # Dit v0.13.0-alpha
 
-Pure ARM64 macOS compiler (`build/dit`, 92 KB, zero C) + native `kqueue` watcher (`build/dit-watch`, 17 KB) + 612-byte self-hosted prototype (`compiler/ditc.dt`). 91/91 end-to-end tests passing.
+Pure ARM64 macOS compiler (`build/dit`, 93 KB, zero C) + native `kqueue` watcher (`build/dit-watch`, 17 KB) + portable self-hosted bootstrap (`compiler/ditc.dt` → `compiler/ditc.ll`). 92/92 end-to-end tests passing.
 
 ## Commands
 - `dit map file.dt` | `dit show <id> file.dt` | `dit guide`
 - `dit check [--json] file.dt` (line-numbered errors, use-after-move, enforced `@i`, `@f`, `@t`, `@n`)
 - `dit test file.dt` | `dit compact` / `dit expand` | `dit render` / `dit pack --map`
 - `dit compile file.dt` (AAPCS64 + TCO + peephole + `O(1)` Gauss)
-- `dit llvm file.dt` (LLVM IR verified by `clang -O3`, incl. `~`, `S`, `L`, `W`, `M`, `H`/`[`/`]`, `:`/`.`, `V`/`^`/`l`, `D`/`G`/`g`, `E`/`e`/`d`, `+?`/`-?`/`*?`/`/?`)
+- `dit llvm file.dt` (portable LLVM IR verified by `clang -O3`, incl. `~`, `S`, `L`, `W`, `M`, `H`/`[`/`]`, `:`/`.`, `V`/`^`/`l`, `D`/`G`/`g`, `E`/`e`/`d`, `q`/`w`/`P`, `+?`/`-?`/`*?`/`/?`)
 - `make run-file FILE=file.dt` | `make watch FILE=file.dt` | `./build/dit-watch file.dt`
 
 ## Syntax Summary

@@ -640,4 +640,14 @@ printf '%s\n' 'f0 ii>i *01' | "$TMP/ditc" > "$TMP/sc_mul.ll"
 clang -O3 -x ir -c "$TMP/sc_mul.ll" -o "$TMP/sc_mul.o"
 ok "self-hosted compiler/ditc.dt emits valid LLVM IR for #42, +01, *01 (clang -O3)"
 
+# 48. Cross-OS portable bootstrap compiler/ditc.ll compiles with clang -O3 and matches build/ditc
+"$DIT" llvm compiler/ditc.dt > "$TMP/ditc_gen.ll"
+diff -u compiler/ditc.ll "$TMP/ditc_gen.ll"
+clang -O3 -x ir "$TMP/ditc_gen.ll" -o "$TMP/ditc_portable"
+printf '%s\n' 'f0 >i #42' | "$TMP/ditc_portable" > "$TMP/p_lit.ll"
+printf '%s\n' 'f0 ii>i +01' | "$TMP/ditc_portable" > "$TMP/p_add.ll"
+diff -u "$TMP/sc_lit.ll" "$TMP/p_lit.ll"
+diff -u "$TMP/sc_add.ll" "$TMP/p_add.ll"
+ok "portable compiler/ditc.ll compiles via clang -O3 and matches native build/ditc output"
+
 echo "All $pass tests passed."

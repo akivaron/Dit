@@ -2301,6 +2301,9 @@ cmd_llvm_exec:
     adrp    x0, ll_header@PAGE
     add     x0, x0, ll_header@PAGEOFF
     bl      emit_cstr
+    adrp    x0, ll_emit_main@PAGE
+    add     x0, x0, ll_emit_main@PAGEOFF
+    strb    wzr, [x0]
 
 .Lll_loop:
     bl      skip_ws_all
@@ -2337,6 +2340,13 @@ cmd_llvm_exec:
     cmp     x19, x20
     b.ge    .Lll_err
     ldrb    w24, [x19], #1
+    cbnz    w22, .Lll_sig_end_scan
+    cmp     w24, #'v'
+    b.ne    .Lll_sig_end_scan
+    adrp    x0, ll_emit_main@PAGE
+    add     x0, x0, ll_emit_main@PAGEOFF
+    mov     w1, #1
+    strb    w1, [x0]
 .Lll_sig_end_scan:
     cmp     x19, x20
     b.ge    .Lll_err
@@ -2356,6 +2366,10 @@ cmd_llvm_exec:
     adrp    x0, ll_allocas@PAGE
     add     x0, x0, ll_allocas@PAGEOFF
     bl      emit_cstr
+    // Set current basic block name = "entry"
+    adrp    x0, ll_bb_entry@PAGE
+    add     x0, x0, ll_bb_entry@PAGEOFF
+    bl      ll_set_cur_bb_str
 
     // Emit body expression -> returns SSA temp id in w0 (or -100-slot for %p<slot>, or -200 for literal via ll_last_lit)
     bl      llvm_emit_expr
@@ -2381,6 +2395,14 @@ cmd_llvm_exec:
     b       .Lll_loop
 
 .Lll_done:
+    adrp    x0, ll_emit_main@PAGE
+    add     x0, x0, ll_emit_main@PAGEOFF
+    ldrb    w0, [x0]
+    cbz     w0, .Lll_done_len
+    adrp    x0, ll_main_fn@PAGE
+    add     x0, x0, ll_main_fn@PAGEOFF
+    bl      emit_cstr
+.Lll_done_len:
     adrp    x0, out_buf@PAGE
     add     x0, x0, out_buf@PAGEOFF
     sub     x0, x21, x0
@@ -2472,14 +2494,32 @@ llvm_emit_expr:
     b       .Lle_ret
 
 .Lle_not_slot:
-    // Integer literal #<n>
+    // Integer literal #<n> -> materialize as %t<k> = add i32 0, <n> (folded by clang -O3, eliminates ll_last_lit clobbering)
     cmp     w24, #'#'
     b.ne    .Lle_not_lit
     bl      parse_i32_dec
-    adrp    x1, ll_last_lit@PAGE
-    add     x1, x1, ll_last_lit@PAGEOFF
-    str     w0, [x1]
-    mov     x0, #-200
+    mov     x25, x0                 // lit value
+    mov     x26, x23                // temp id
+    add     x23, x23, #1
+    adrp    x0, ll_tmp_pfx@PAGE
+    add     x0, x0, ll_tmp_pfx@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      emit_i32_dec
+    adrp    x0, ll_lit_add@PAGE
+    add     x0, x0, ll_lit_add@PAGEOFF
+    bl      emit_cstr
+    cmp     w25, #0
+    b.ge    .Lle_lit_p
+    mov     w0, #'-'
+    strb    w0, [x21], #1
+    neg     w25, w25
+.Lle_lit_p:
+    mov     w0, w25
+    bl      emit_i32_dec
+    mov     w0, #'\n'
+    strb    w0, [x21], #1
+    mov     x0, x26
     b       .Lle_ret
 
 .Lle_not_lit:
@@ -2535,12 +2575,24 @@ llvm_emit_expr:
     adrp    x0, cg_colon_nl@PAGE
     add     x0, x0, cg_colon_nl@PAGEOFF
     bl      emit_cstr
+    adrp    x0, ll_l_then@PAGE
+    add     x0, x0, ll_l_then@PAGEOFF
+    mov     x1, x26
+    bl      ll_set_cur_bb_num
     stp     x26, xzr, [sp, #-16]!
     bl      llvm_emit_expr          // then val -> x0
     ldp     x26, xzr, [sp], #16
     cmp     x0, #-1
     b.eq    .Lle_ret
     mov     x24, x0                 // then ref
+    // Save then_bb (32 bytes) on stack
+    sub     sp, sp, #32
+    adrp    x0, ll_cur_bb@PAGE
+    add     x0, x0, ll_cur_bb@PAGEOFF
+    ldp     x1, x2, [x0]
+    stp     x1, x2, [sp]
+    ldp     x1, x2, [x0, #16]
+    stp     x1, x2, [sp, #16]
     adrp    x0, ll_br_end@PAGE
     add     x0, x0, ll_br_end@PAGEOFF
     bl      emit_cstr
@@ -2558,12 +2610,24 @@ llvm_emit_expr:
     adrp    x0, cg_colon_nl@PAGE
     add     x0, x0, cg_colon_nl@PAGEOFF
     bl      emit_cstr
+    adrp    x0, ll_l_else@PAGE
+    add     x0, x0, ll_l_else@PAGEOFF
+    mov     x1, x26
+    bl      ll_set_cur_bb_num
     stp     x26, x24, [sp, #-16]!
     bl      llvm_emit_expr          // else val -> x0
     ldp     x26, x24, [sp], #16
     cmp     x0, #-1
-    b.eq    .Lle_ret
+    b.eq    .Lle_if_err_else
     mov     x25, x0                 // else ref
+    // Save else_bb (32 bytes) on stack
+    sub     sp, sp, #32
+    adrp    x0, ll_cur_bb@PAGE
+    add     x0, x0, ll_cur_bb@PAGEOFF
+    ldp     x1, x2, [x0]
+    stp     x1, x2, [sp]
+    ldp     x1, x2, [x0, #16]
+    stp     x1, x2, [sp, #16]
     adrp    x0, ll_br_end@PAGE
     add     x0, x0, ll_br_end@PAGEOFF
     bl      emit_cstr
@@ -2581,7 +2645,11 @@ llvm_emit_expr:
     adrp    x0, cg_colon_nl@PAGE
     add     x0, x0, cg_colon_nl@PAGEOFF
     bl      emit_cstr
-    // %t<r> = phi i32 [ <then>, %Lthen_<c> ], [ <else>, %Lelse_<c> ]
+    adrp    x0, ll_l_end@PAGE
+    add     x0, x0, ll_l_end@PAGEOFF
+    mov     x1, x26
+    bl      ll_set_cur_bb_num
+    // %t<r> = phi i32 [ <then>, %<then_bb> ], [ <else>, %<else_bb> ]
     adrp    x0, ll_tmp_pfx@PAGE
     add     x0, x0, ll_tmp_pfx@PAGEOFF
     bl      emit_cstr
@@ -2592,26 +2660,30 @@ llvm_emit_expr:
     bl      emit_cstr
     mov     x0, x24
     bl      llvm_emit_val
-    adrp    x0, ll_phi_2@PAGE
-    add     x0, x0, ll_phi_2@PAGEOFF
+    adrp    x0, ll_phi_pct@PAGE
+    add     x0, x0, ll_phi_pct@PAGEOFF
     bl      emit_cstr
-    mov     x0, x26
-    bl      emit_i32_dec
+    add     x0, sp, #32             // then_bb
+    bl      emit_cstr
     adrp    x0, ll_phi_3@PAGE
     add     x0, x0, ll_phi_3@PAGEOFF
     bl      emit_cstr
     mov     x0, x25
     bl      llvm_emit_val
-    adrp    x0, ll_phi_4@PAGE
-    add     x0, x0, ll_phi_4@PAGEOFF
+    adrp    x0, ll_phi_pct@PAGE
+    add     x0, x0, ll_phi_pct@PAGEOFF
     bl      emit_cstr
-    mov     x0, x26
-    bl      emit_i32_dec
+    mov     x0, sp                  // else_bb
+    bl      emit_cstr
     adrp    x0, ll_phi_5@PAGE
     add     x0, x0, ll_phi_5@PAGEOFF
     bl      emit_cstr
+    add     sp, sp, #64
     mov     x0, x23
     add     x23, x23, #1
+    b       .Lle_ret
+.Lle_if_err_else:
+    add     sp, sp, #32
     b       .Lle_ret
 
 .Lle_not_if:
@@ -2748,6 +2820,10 @@ llvm_emit_expr:
     adrp    x0, cg_colon_nl@PAGE
     add     x0, x0, cg_colon_nl@PAGEOFF
     bl      emit_cstr
+    adrp    x0, ll_we_name@PAGE
+    add     x0, x0, ll_we_name@PAGEOFF
+    mov     x1, x26
+    bl      ll_set_cur_bb_num
     adrp    x0, ll_last_lit@PAGE
     add     x0, x0, ll_last_lit@PAGEOFF
     str     wzr, [x0]
@@ -3330,6 +3406,90 @@ llvm_emit_expr:
     b       .Lle_ret
 
 .Lle_not_dpush:
+    // Read byte from stdin: q -> call i32 @getchar()
+    cmp     w24, #'q'
+    b.ne    .Lle_not_getb
+    mov     x26, x23
+    add     x23, x23, #1
+    adrp    x0, ll_tmp_pfx@PAGE
+    add     x0, x0, ll_tmp_pfx@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      emit_i32_dec
+    adrp    x0, ll_getchar@PAGE
+    add     x0, x0, ll_getchar@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    b       .Lle_ret
+
+.Lle_not_getb:
+    // Write byte to stdout: w <expr> -> call i32 @putchar(i32 <val>)
+    cmp     w24, #'w'
+    b.ne    .Lle_not_putb
+    bl      llvm_emit_expr
+    cmp     x0, #-1
+    b.eq    .Lle_ret
+    mov     x25, x0
+    adrp    x0, ll_putchar@PAGE
+    add     x0, x0, ll_putchar@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      llvm_emit_val
+    adrp    x0, ll_call_4@PAGE
+    add     x0, x0, ll_call_4@PAGEOFF
+    bl      emit_cstr
+    adrp    x0, ll_last_lit@PAGE
+    add     x0, x0, ll_last_lit@PAGEOFF
+    str     wzr, [x0]
+    mov     x0, #-200
+    b       .Lle_ret
+
+.Lle_not_putb:
+    // Print string literal: P"..." -> sequence of @putchar(i32 <byte>)
+    cmp     w24, #'P'
+    b.ne    .Lle_not_print
+    cmp     x19, x20
+    b.ge    .Lle_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'"'
+    b.ne    .Lle_err
+.Lle_p_loop:
+    cmp     x19, x20
+    b.ge    .Lle_err
+    ldrb    w25, [x19], #1
+    cmp     w25, #'"'
+    b.eq    .Lle_p_done
+    cmp     w25, #'\\'
+    b.ne    .Lle_p_emit
+    cmp     x19, x20
+    b.ge    .Lle_err
+    ldrb    w25, [x19], #1
+    cmp     w25, #'n'
+    b.ne    .Lle_p_esc_t
+    mov     w25, #10
+    b       .Lle_p_emit
+.Lle_p_esc_t:
+    cmp     w25, #'t'
+    b.ne    .Lle_p_emit
+    mov     w25, #9
+.Lle_p_emit:
+    adrp    x0, ll_putchar@PAGE
+    add     x0, x0, ll_putchar@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      emit_i32_dec
+    adrp    x0, ll_call_4@PAGE
+    add     x0, x0, ll_call_4@PAGEOFF
+    bl      emit_cstr
+    b       .Lle_p_loop
+.Lle_p_done:
+    adrp    x0, ll_last_lit@PAGE
+    add     x0, x0, ll_last_lit@PAGEOFF
+    str     wzr, [x0]
+    mov     x0, #-200
+    b       .Lle_ret
+
+.Lle_not_print:
     // Binary op (+,-,*,/,=,<,>,!) and checked ops (+?,-?,*?,/?)
     mov     w25, #0
     ldrb    w0, [x19]
@@ -3779,7 +3939,42 @@ llvm_emit_trap_br:
     adrp    x0, cg_colon_nl@PAGE
     add     x0, x0, cg_colon_nl@PAGEOFF
     bl      emit_cstr
+    mov     x0, x24
+    adrp    x0, ll_lok_name@PAGE
+    add     x0, x0, ll_lok_name@PAGEOFF
+    mov     x1, x24
+    bl      ll_set_cur_bb_num
     ldp     x24, xzr, [sp, #16]
+    ldp     x29, x30, [sp], #32
+    ret
+
+// ll_set_cur_bb_str(x0 = cstr)
+ll_set_cur_bb_str:
+    adrp    x1, ll_cur_bb@PAGE
+    add     x1, x1, ll_cur_bb@PAGEOFF
+.Lscbs:
+    ldrb    w2, [x0], #1
+    strb    w2, [x1], #1
+    cbnz    w2, .Lscbs
+    ret
+
+// ll_set_cur_bb_num(x0 = prefix_cstr, x1 = u32 id)
+ll_set_cur_bb_num:
+    stp     x29, x30, [sp, #-32]!
+    mov     x29, sp
+    stp     x21, xzr, [sp, #16]
+    adrp    x21, ll_cur_bb@PAGE
+    add     x21, x21, ll_cur_bb@PAGEOFF
+.Lscbn_cp:
+    ldrb    w2, [x0], #1
+    cbz     w2, .Lscbn_num
+    strb    w2, [x21], #1
+    b       .Lscbn_cp
+.Lscbn_num:
+    mov     x0, x1
+    bl      emit_i32_dec
+    strb    wzr, [x21]
+    ldp     x21, xzr, [sp, #16]
     ldp     x29, x30, [sp], #32
     ret
 
@@ -8730,7 +8925,14 @@ cg_op_cdiv7:    .asciz ":\n    mov w0, #0\n    mov w1, #0\n.Lend_cd_"
 .section __TEXT,__const
 .align 2
 .section __TEXT,__cstring,cstring_literals
-ll_header:      .asciz "; Generated by dit llvm 0.13.0-alpha\n@dit_mem = internal global [16384 x i32] zeroinitializer\n@dit_hp = internal global i32 0\ndeclare void @llvm.trap()\ndeclare { i32, i1 } @llvm.sadd.with.overflow.i32(i32, i32)\ndeclare { i32, i1 } @llvm.ssub.with.overflow.i32(i32, i32)\ndeclare { i32, i1 } @llvm.smul.with.overflow.i32(i32, i32)\ndefine internal void @dit_dpush(i32 %v, i32 %val) {\nentry:\n  %pc = getelementptr [16384 x i32], ptr @dit_mem, i32 0, i32 %v\n  %cap = load i32, ptr %pc\n  %li = add i32 %v, 1\n  %pl = getelementptr [16384 x i32], ptr @dit_mem, i32 0, i32 %li\n  %len = load i32, ptr %pl\n  %pi = add i32 %v, 2\n  %pp = getelementptr [16384 x i32], ptr @dit_mem, i32 0, i32 %pi\n  %ptr = load i32, ptr %pp\n  %full = icmp uge i32 %len, %cap\n  br i1 %full, label %grow, label %store\ngrow:\n  %ncap = shl i32 %cap, 1\n  %nptr = load i32, ptr @dit_hp\n  %nhp = add i32 %nptr, %ncap\n  store i32 %nhp, ptr @dit_hp\n  br label %loop\nloop:\n  %i = phi i32 [ 0, %grow ], [ %i1, %copy ]\n  %done = icmp uge i32 %i, %len\n  br i1 %done, label %gdone, label %copy\ncopy:\n  %si = add i32 %ptr, %i\n  %sp = getelementptr [16384 x i32], ptr @dit_mem, i32 0, i32 %si\n  %el = load i32, ptr %sp\n  %di = add i32 %nptr, %i\n  %dp = getelementptr [16384 x i32], ptr @dit_mem, i32 0, i32 %di\n  store i32 %el, ptr %dp\n  %i1 = add i32 %i, 1\n  br label %loop\ngdone:\n  store i32 %ncap, ptr %pc\n  store i32 %nptr, ptr %pp\n  br label %store\nstore:\n  %ap = phi i32 [ %ptr, %entry ], [ %nptr, %gdone ]\n  %wi = add i32 %ap, %len\n  %wp = getelementptr [16384 x i32], ptr @dit_mem, i32 0, i32 %wi\n  store i32 %val, ptr %wp\n  %len1 = add i32 %len, 1\n  store i32 %len1, ptr %pl\n  ret void\n}\n"
+ll_header:      .asciz "; Generated by dit llvm 0.13.0-alpha\n@dit_mem = internal global [16384 x i32] zeroinitializer\n@dit_hp = internal global i32 0\ndeclare i32 @getchar()\ndeclare i32 @putchar(i32)\ndeclare void @llvm.trap()\ndeclare { i32, i1 } @llvm.sadd.with.overflow.i32(i32, i32)\ndeclare { i32, i1 } @llvm.ssub.with.overflow.i32(i32, i32)\ndeclare { i32, i1 } @llvm.smul.with.overflow.i32(i32, i32)\ndefine internal void @dit_dpush(i32 %v, i32 %val) {\nentry:\n  %pc = getelementptr [16384 x i32], ptr @dit_mem, i32 0, i32 %v\n  %cap = load i32, ptr %pc\n  %li = add i32 %v, 1\n  %pl = getelementptr [16384 x i32], ptr @dit_mem, i32 0, i32 %li\n  %len = load i32, ptr %pl\n  %pi = add i32 %v, 2\n  %pp = getelementptr [16384 x i32], ptr @dit_mem, i32 0, i32 %pi\n  %ptr = load i32, ptr %pp\n  %full = icmp uge i32 %len, %cap\n  br i1 %full, label %grow, label %store\ngrow:\n  %ncap = shl i32 %cap, 1\n  %nptr = load i32, ptr @dit_hp\n  %nhp = add i32 %nptr, %ncap\n  store i32 %nhp, ptr @dit_hp\n  br label %loop\nloop:\n  %i = phi i32 [ 0, %grow ], [ %i1, %copy ]\n  %done = icmp uge i32 %i, %len\n  br i1 %done, label %gdone, label %copy\ncopy:\n  %si = add i32 %ptr, %i\n  %sp = getelementptr [16384 x i32], ptr @dit_mem, i32 0, i32 %si\n  %el = load i32, ptr %sp\n  %di = add i32 %nptr, %i\n  %dp = getelementptr [16384 x i32], ptr @dit_mem, i32 0, i32 %di\n  store i32 %el, ptr %dp\n  %i1 = add i32 %i, 1\n  br label %loop\ngdone:\n  store i32 %ncap, ptr %pc\n  store i32 %nptr, ptr %pp\n  br label %store\nstore:\n  %ap = phi i32 [ %ptr, %entry ], [ %nptr, %gdone ]\n  %wi = add i32 %ap, %len\n  %wp = getelementptr [16384 x i32], ptr @dit_mem, i32 0, i32 %wi\n  store i32 %val, ptr %wp\n  %len1 = add i32 %len, 1\n  store i32 %len1, ptr %pl\n  ret void\n}\n"
+ll_getchar:     .asciz " = call i32 @getchar()\n"
+ll_putchar:     .asciz "  call i32 @putchar(i32 "
+ll_main_fn:     .asciz "\ndefine i32 @main() {\n  call i32 @dit_f0(i32 0, i32 0)\n  ret i32 0\n}\n"
+ll_bb_entry:    .asciz "entry"
+ll_we_name:     .asciz "Lwe_"
+ll_lok_name:    .asciz "Lok_"
+ll_phi_pct:     .asciz ", %"
 ll_call_dpush_1: .asciz "  call void @dit_dpush(i32 "
 ll_sadd_ov:     .asciz " = call { i32, i1 } @llvm.sadd.with.overflow.i32(i32 "
 ll_ssub_ov:     .asciz " = call { i32, i1 } @llvm.ssub.with.overflow.i32(i32 "
@@ -8755,6 +8957,7 @@ ll_fn_2:        .asciz "(i32 %p0, i32 %p1) {\nentry:\n"
 ll_ret:         .asciz "  ret i32 "
 ll_fn_end:      .asciz "\n}\n"
 ll_tmp_pfx:     .asciz "  %t"
+ll_lit_add:     .asciz " = add i32 0, "
 ll_add:         .asciz " = add i32 "
 ll_sub:         .asciz " = sub i32 "
 ll_mul:         .asciz " = mul i32 "
@@ -8844,6 +9047,9 @@ need_http_flag: .space 1
 slot_moved:     .space 16
 .align 2
 ll_last_lit:    .space 4
+ll_emit_main:   .space 1
+                .balign 8
+ll_cur_bb:      .space 32
 imp_changed:    .space 1
 .align 3
 imp_seen_cnt:   .space 8
