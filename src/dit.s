@@ -2933,36 +2933,15 @@ llvm_emit_expr:
     bl      emit_cstr
     mov     x0, x26
     bl      emit_i32_dec
-    adrp    x0, ll_ld_hp@PAGE
-    add     x0, x0, ll_ld_hp@PAGEOFF
-    bl      emit_cstr
-    mov     x24, x23                // next hp temp
-    add     x23, x23, #1
-    adrp    x0, ll_tmp_pfx@PAGE
-    add     x0, x0, ll_tmp_pfx@PAGEOFF
-    bl      emit_cstr
-    mov     x0, x24
-    bl      emit_i32_dec
-    adrp    x0, ll_add@PAGE
-    add     x0, x0, ll_add@PAGEOFF
-    bl      emit_cstr
-    mov     x0, x26
-    bl      llvm_emit_val
-    adrp    x0, str_comma_sp@PAGE
-    add     x0, x0, str_comma_sp@PAGEOFF
+    adrp    x0, ll_call_alloc@PAGE
+    add     x0, x0, ll_call_alloc@PAGEOFF
     bl      emit_cstr
     mov     x0, x25
     bl      llvm_emit_val
+    mov     w0, #')'
+    strb    w0, [x21], #1
     mov     w0, #'\n'
     strb    w0, [x21], #1
-    adrp    x0, ll_st_hp_1@PAGE
-    add     x0, x0, ll_st_hp_1@PAGEOFF
-    bl      emit_cstr
-    mov     x0, x24
-    bl      llvm_emit_val
-    adrp    x0, ll_st_hp_2@PAGE
-    add     x0, x0, ll_st_hp_2@PAGEOFF
-    bl      emit_cstr
     mov     x0, x26
     b       .Lle_ret
 
@@ -3056,36 +3035,7 @@ llvm_emit_expr:
     bl      llvm_emit_expr
     cmp     x0, #-1
     b.eq    .Lle_ret
-    mov     x25, x0                 // idx ref
-    mov     x26, x23                // ptr temp
-    add     x23, x23, #1
-    adrp    x0, ll_tmp_pfx@PAGE
-    add     x0, x0, ll_tmp_pfx@PAGEOFF
-    bl      emit_cstr
-    mov     x0, x26
-    bl      emit_i32_dec
-    adrp    x0, ll_gep@PAGE
-    add     x0, x0, ll_gep@PAGEOFF
-    bl      emit_cstr
-    mov     x0, x25
-    bl      llvm_emit_val
-    mov     w0, #'\n'
-    strb    w0, [x21], #1
-    mov     x25, x23                // val temp
-    add     x23, x23, #1
-    adrp    x0, ll_tmp_pfx@PAGE
-    add     x0, x0, ll_tmp_pfx@PAGEOFF
-    bl      emit_cstr
-    mov     x0, x25
-    bl      emit_i32_dec
-    adrp    x0, ll_ld_ptr@PAGE
-    add     x0, x0, ll_ld_ptr@PAGEOFF
-    bl      emit_cstr
-    mov     x0, x26
-    bl      emit_i32_dec
-    mov     w0, #'\n'
-    strb    w0, [x21], #1
-    mov     x0, x25
+    bl      llvm_emit_mem_load
     b       .Lle_ret
 
 .Lle_not_aget:
@@ -3101,33 +3051,9 @@ llvm_emit_expr:
     ldp     x25, xzr, [sp], #16
     cmp     x0, #-1
     b.eq    .Lle_ret
-    mov     x24, x0                 // val ref
-    mov     x26, x23                // ptr temp
-    add     x23, x23, #1
-    adrp    x0, ll_tmp_pfx@PAGE
-    add     x0, x0, ll_tmp_pfx@PAGEOFF
-    bl      emit_cstr
-    mov     x0, x26
-    bl      emit_i32_dec
-    adrp    x0, ll_gep@PAGE
-    add     x0, x0, ll_gep@PAGEOFF
-    bl      emit_cstr
-    mov     x0, x25
-    bl      llvm_emit_val
-    mov     w0, #'\n'
-    strb    w0, [x21], #1
-    adrp    x0, ll_store_1@PAGE
-    add     x0, x0, ll_store_1@PAGEOFF
-    bl      emit_cstr
-    mov     x0, x24
-    bl      llvm_emit_val
-    adrp    x0, ll_st_ptr@PAGE
-    add     x0, x0, ll_st_ptr@PAGEOFF
-    bl      emit_cstr
-    mov     x0, x26
-    bl      emit_i32_dec
-    mov     w0, #'\n'
-    strb    w0, [x21], #1
+    mov     x1, x0                  // val ref
+    mov     x0, x25                 // idx ref
+    bl      llvm_emit_mem_store
     adrp    x0, ll_last_lit@PAGE
     add     x0, x0, ll_last_lit@PAGEOFF
     str     wzr, [x0]
@@ -3230,7 +3156,16 @@ llvm_emit_expr:
     mov     x1, #2
     bl      llvm_emit_add_const
     mov     x24, x0
-    // store next, ptr @dit_hp
+    // store next, ptr @dit_hp (ensure dynamic OS heap capacity first)
+    adrp    x0, ll_call_ens@PAGE
+    add     x0, x0, ll_call_ens@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x24
+    bl      llvm_emit_val
+    mov     w0, #')'
+    strb    w0, [x21], #1
+    mov     w0, #'\n'
+    strb    w0, [x21], #1
     adrp    x0, ll_st_hp_1@PAGE
     add     x0, x0, ll_st_hp_1@PAGEOFF
     bl      emit_cstr
@@ -3379,6 +3314,15 @@ llvm_emit_expr:
     bl      llvm_emit_add_const
     stp     x24, x25, [sp, #-16]!   // save payload, tag
     mov     x24, x0
+    adrp    x0, ll_call_ens@PAGE
+    add     x0, x0, ll_call_ens@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x24
+    bl      llvm_emit_val
+    mov     w0, #')'
+    strb    w0, [x21], #1
+    mov     w0, #'\n'
+    strb    w0, [x21], #1
     adrp    x0, ll_st_hp_1@PAGE
     add     x0, x0, ll_st_hp_1@PAGEOFF
     bl      emit_cstr
@@ -3483,6 +3427,15 @@ llvm_emit_expr:
     mov     x1, #3
     bl      llvm_emit_add_const
     mov     x24, x0
+    adrp    x0, ll_call_ens@PAGE
+    add     x0, x0, ll_call_ens@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x24
+    bl      llvm_emit_val
+    mov     w0, #')'
+    strb    w0, [x21], #1
+    mov     w0, #'\n'
+    strb    w0, [x21], #1
     adrp    x0, ll_st_hp_1@PAGE
     add     x0, x0, ll_st_hp_1@PAGEOFF
     bl      emit_cstr
@@ -3987,6 +3940,8 @@ llvm_emit_mem_load:
     bl      emit_cstr
     mov     x0, x24
     bl      llvm_emit_val
+    mov     w0, #')'
+    strb    w0, [x21], #1
     mov     w0, #'\n'
     strb    w0, [x21], #1
     mov     x24, x23                // val temp
@@ -4028,6 +3983,8 @@ llvm_emit_mem_store:
     bl      emit_cstr
     mov     x0, x24
     bl      llvm_emit_val
+    mov     w0, #')'
+    strb    w0, [x21], #1
     mov     w0, #'\n'
     strb    w0, [x21], #1
     adrp    x0, ll_store_1@PAGE
@@ -4286,8 +4243,19 @@ cmd_compile_exec:
     add     x0, x0, has_main_flag@PAGEOFF
     ldrb    w0, [x0]
     cbz     w0, .Lcg_chk_pi
-    adrp    x0, cg_main_stub@PAGE
-    add     x0, x0, cg_main_stub@PAGEOFF
+    adrp    x0, cg_main_head@PAGE
+    add     x0, x0, cg_main_head@PAGEOFF
+    bl      emit_cstr
+    adrp    x0, need_mem_flag@PAGE
+    add     x0, x0, need_mem_flag@PAGEOFF
+    ldrb    w0, [x0]
+    cbz     w0, .Lcg_main_nomem
+    adrp    x0, cg_main_minit@PAGE
+    add     x0, x0, cg_main_minit@PAGEOFF
+    bl      emit_cstr
+.Lcg_main_nomem:
+    adrp    x0, cg_main_tail@PAGE
+    add     x0, x0, cg_main_tail@PAGEOFF
     bl      emit_cstr
 
 .Lcg_chk_pi:
@@ -9472,37 +9440,39 @@ cg_ld10_s1:     .asciz "    mov w10, w20\n"
 cg_gauss_1:     .asciz "    cmp w19, #1\n    b.lt .Lcf_end_"
 cg_gauss_2:     .asciz "\n    sxtw x2, w19\n    add x3, x2, #1\n    mul x2, x2, x3\n    lsr x2, x2, #1\n    add w20, w20, w2\n.Lcf_end_"
 cg_gauss_3:     .asciz ":\n    mov w0, w20\n    ldp x25, x26, [sp, #64]\n    ldp x23, x24, [sp, #48]\n    ldp x21, x22, [sp, #32]\n    ldp x19, x20, [sp, #16]\n    ldp x29, x30, [sp], #80\n    ret\n"
-cg_main_stub:   .asciz "\n.globl _main\n_main:\n    stp x29, x30, [sp, #-16]!\n    mov x29, sp\n    adrp x9, dit_argc@PAGE\n    str x0, [x9, dit_argc@PAGEOFF]\n    adrp x9, dit_argv@PAGE\n    str x1, [x9, dit_argv@PAGEOFF]\n    bl _dit_f0\n    mov x0, #0\n    mov x16, #1\n    svc #0x80\n\n.section __DATA,__bss\n.align 3\ndit_argc: .space 8\ndit_argv: .space 8\n.section __TEXT,__text,regular,pure_instructions\n.align 2\n"
+cg_main_head:   .asciz "\n.globl _main\n_main:\n    stp x29, x30, [sp, #-16]!\n    mov x29, sp\n    adrp x9, dit_argc@PAGE\n    str x0, [x9, dit_argc@PAGEOFF]\n    adrp x9, dit_argv@PAGE\n    str x1, [x9, dit_argv@PAGEOFF]\n"
+cg_main_minit:  .asciz "    bl _dit_mem_init\n"
+cg_main_tail:   .asciz "    bl _dit_f0\n    mov x0, #0\n    mov x16, #1\n    svc #0x80\n\n.section __DATA,__bss\n.align 3\ndit_argc: .space 8\ndit_argv: .space 8\n.section __TEXT,__text,regular,pure_instructions\n.align 2\n"
 cg_argc:        .asciz "    adrp x9, dit_argc@PAGE\n    ldr w0, [x9, dit_argc@PAGEOFF]\n"
 cg_call_argv:   .asciz "    bl _dit_print_arg1\n    mov w0, #0\n"
 cg_arg_helper:  .asciz "\n_dit_print_arg1:\n    stp x29, x30, [sp, #-16]!\n    mov x29, sp\n    adrp x9, dit_argc@PAGE\n    ldr x9, [x9, dit_argc@PAGEOFF]\n    cmp x9, #2\n    b.lt .Lpa_done\n    adrp x9, dit_argv@PAGE\n    ldr x9, [x9, dit_argv@PAGEOFF]\n    ldr x1, [x9, #8]\n    mov x2, #0\n.Lpa_len:\n    ldrb w3, [x1, x2]\n    cbz w3, .Lpa_wr\n    add x2, x2, #1\n    b .Lpa_len\n.Lpa_wr:\n    mov x0, #1\n    mov x16, #4\n    svc #0x80\n    sub sp, sp, #16\n    mov w3, #'\n'\n    strb w3, [sp]\n    mov x0, #1\n    mov x1, sp\n    mov x2, #1\n    mov x16, #4\n    svc #0x80\n    add sp, sp, #16\n.Lpa_done:\n    ldp x29, x30, [sp], #16\n    ret\n"
-cg_aset:        .asciz "    ldr w9, [sp], #16\n    cmp w9, #65536\n    b.hs _dit_oob\n    adrp x10, dit_mem@PAGE\n    add x10, x10, dit_mem@PAGEOFF\n    str w0, [x10, w9, uxtw #2]\n    mov w0, #0\n"
-cg_aget:        .asciz "    cmp w0, #65536\n    b.hs _dit_oob\n    adrp x10, dit_mem@PAGE\n    add x10, x10, dit_mem@PAGEOFF\n    ldr w0, [x10, w0, uxtw #2]\n"
+cg_aset:        .asciz "    ldr w9, [sp], #16\n    adrp x10, dit_mem_cap@PAGE\n    ldr x12, [x10, dit_mem_cap@PAGEOFF]\n    cmp x9, x12\n    b.hs _dit_oob\n    adrp x10, dit_mem_ptr@PAGE\n    ldr x10, [x10, dit_mem_ptr@PAGEOFF]\n    str w0, [x10, x9, lsl #2]\n    mov w0, #0\n"
+cg_aget:        .asciz "    mov w9, w0\n    adrp x10, dit_mem_cap@PAGE\n    ldr x12, [x10, dit_mem_cap@PAGEOFF]\n    cmp x9, x12\n    b.hs _dit_oob\n    adrp x10, dit_mem_ptr@PAGE\n    ldr x10, [x10, dit_mem_ptr@PAGEOFF]\n    ldr w0, [x10, x9, lsl #2]\n"
 cg_add_off:     .asciz "    add w0, w0, #"
-cg_alloc:       .asciz "    adrp x10, dit_hp@PAGE\n    ldr w9, [x10, dit_hp@PAGEOFF]\n    add w11, w9, w0\n    cmp w11, #65536\n    b.hi _dit_oob\n    str w11, [x10, dit_hp@PAGEOFF]\n    mov w0, w9\n"
-cg_scope_save:  .asciz "    adrp x10, dit_hp@PAGE\n    ldr w9, [x10, dit_hp@PAGEOFF]\n    str w9, [sp, #-16]!\n"
-cg_scope_rest:  .asciz "    ldr w9, [sp], #16\n    adrp x10, dit_hp@PAGE\n    str w9, [x10, dit_hp@PAGEOFF]\n"
-cg_muldiv64:    .asciz "    ldr w10, [sp], #16\n    ldr w9, [sp], #16\n    sxtw x9, w9\n    sxtw x10, w10\n    sxtw x11, w0\n    mul x9, x9, x10\n    sdiv x0, x9, x11\n"
-cg_vnew:        .asciz "    adrp x10, dit_hp@PAGE\n    ldr w9, [x10, dit_hp@PAGEOFF]\n    add w11, w9, w0\n    add w11, w11, #2\n    cmp w11, #65536\n    b.hi _dit_oob\n    str w11, [x10, dit_hp@PAGEOFF]\n    adrp x10, dit_mem@PAGE\n    add x10, x10, dit_mem@PAGEOFF\n    str w0, [x10, w9, uxtw #2]\n    add w11, w9, #1\n    str wzr, [x10, w11, uxtw #2]\n    mov w0, w9\n"
-cg_vpush:       .asciz "    ldr w9, [sp], #16\n    add w12, w9, #2\n    cmp w12, #65536\n    b.hi _dit_oob\n    adrp x10, dit_mem@PAGE\n    add x10, x10, dit_mem@PAGEOFF\n    ldr w11, [x10, w9, uxtw #2]\n    add w12, w9, #1\n    ldr w13, [x10, w12, uxtw #2]\n    cmp w13, w11\n    b.hs _dit_oob\n    add w14, w9, w13\n    add w14, w14, #2\n    str w0, [x10, w14, uxtw #2]\n    add w13, w13, #1\n    str w13, [x10, w12, uxtw #2]\n    mov w0, #0\n"
-cg_vlen:        .asciz "    add w0, w0, #1\n    cmp w0, #65536\n    b.hs _dit_oob\n    adrp x10, dit_mem@PAGE\n    add x10, x10, dit_mem@PAGEOFF\n    ldr w0, [x10, w0, uxtw #2]\n"
+cg_alloc:       .asciz "    bl _dit_alloc_n\n"
+cg_scope_save:  .asciz "    adrp x10, dit_hp@PAGE\n    ldr x9, [x10, dit_hp@PAGEOFF]\n    str x9, [sp, #-16]!\n"
+cg_scope_rest:  .asciz "    ldr x9, [sp], #16\n    adrp x10, dit_hp@PAGE\n    str x9, [x10, dit_hp@PAGEOFF]\n"
+cg_muldiv64:    .asciz "    ldr w10, [sp], #16\n    ldr w9, [sp], #16\n    sxtw x9, w9\n    sxtw x10, w10\n    sxtw x11, w0\n    mul x9, x9, x10\n    cbnz x11, .+16\n    mov x0, #2\n    mov x16, #1\n    svc #0x80\n    sdiv x0, x9, x11\n"
+cg_vnew:        .asciz "    bl _dit_vnew_n\n"
+cg_vpush:       .asciz "    ldr w9, [sp], #16\n    add x12, x9, #2\n    adrp x10, dit_mem_cap@PAGE\n    ldr x14, [x10, dit_mem_cap@PAGEOFF]\n    cmp x12, x14\n    b.hi _dit_oob\n    adrp x10, dit_mem_ptr@PAGE\n    ldr x10, [x10, dit_mem_ptr@PAGEOFF]\n    ldr w11, [x10, x9, lsl #2]\n    add x12, x9, #1\n    ldr w13, [x10, x12, lsl #2]\n    cmp w13, w11\n    b.hs _dit_oob\n    add x14, x9, x13\n    add x14, x14, #2\n    str w0, [x10, x14, lsl #2]\n    add w13, w13, #1\n    str w13, [x10, x12, lsl #2]\n    mov w0, #0\n"
+cg_vlen:        .asciz "    mov w9, w0\n    add x9, x9, #1\n    adrp x10, dit_mem_cap@PAGE\n    ldr x12, [x10, dit_mem_cap@PAGEOFF]\n    cmp x9, x12\n    b.hs _dit_oob\n    adrp x10, dit_mem_ptr@PAGE\n    ldr x10, [x10, dit_mem_ptr@PAGEOFF]\n    ldr w0, [x10, x9, lsl #2]\n"
 cg_getb:        .asciz "    sub sp, sp, #16\n    mov x0, #0\n    mov x1, sp\n    mov x2, #1\n    mov x16, #3\n    svc #0x80\n    mov w9, #-1\n    ldrb w10, [sp]\n    cmp x0, #1\n    csel w0, w10, w9, eq\n    add sp, sp, #16\n"
 cg_putb:        .asciz "    sub sp, sp, #16\n    strb w0, [sp]\n    mov x0, #1\n    mov x1, sp\n    mov x2, #1\n    mov x16, #4\n    svc #0x80\n    add sp, sp, #16\n    mov w0, #0\n"
-cg_dnew:        .asciz "    cmp w0, #1\n    csinc w0, w0, wzr, ge\n    adrp x10, dit_hp@PAGE\n    ldr w9, [x10, dit_hp@PAGEOFF]\n    add w11, w9, w0\n    add w11, w11, #3\n    cmp w11, #65536\n    b.hi _dit_oob\n    str w11, [x10, dit_hp@PAGEOFF]\n    adrp x10, dit_mem@PAGE\n    add x10, x10, dit_mem@PAGEOFF\n    str w0, [x10, w9, uxtw #2]\n    add w11, w9, #1\n    str wzr, [x10, w11, uxtw #2]\n    add w11, w9, #2\n    add w12, w9, #3\n    str w12, [x10, w11, uxtw #2]\n    mov w0, w9\n"
-cg_dpush_1:     .asciz "    ldr w9, [sp], #16\n    add w12, w9, #3\n    cmp w12, #65536\n    b.hi _dit_oob\n    adrp x10, dit_mem@PAGE\n    add x10, x10, dit_mem@PAGEOFF\n    ldr w11, [x10, w9, uxtw #2]\n    add w12, w9, #1\n    ldr w13, [x10, w12, uxtw #2]\n    add w14, w9, #2\n    ldr w15, [x10, w14, uxtw #2]\n    cmp w13, w11\n    b.lo .Ldp_ok_"
-cg_dpush_2:     .asciz "\n    lsl w11, w11, #1\n    adrp x16, dit_hp@PAGE\n    ldr w17, [x16, dit_hp@PAGEOFF]\n    add w18, w17, w11\n    cmp w18, #65536\n    b.hi _dit_oob\n    str w18, [x16, dit_hp@PAGEOFF]\n    mov w16, #0\n.Ldp_cp_"
+cg_dnew:        .asciz "    bl _dit_dnew_n\n"
+cg_dpush_1:     .asciz "    ldr w9, [sp], #16\n    add x12, x9, #3\n    adrp x10, dit_mem_cap@PAGE\n    ldr x14, [x10, dit_mem_cap@PAGEOFF]\n    cmp x12, x14\n    b.hi _dit_oob\n    adrp x10, dit_mem_ptr@PAGE\n    ldr x10, [x10, dit_mem_ptr@PAGEOFF]\n    ldr w11, [x10, x9, lsl #2]\n    add x12, x9, #1\n    ldr w13, [x10, x12, lsl #2]\n    add x14, x9, #2\n    ldr w15, [x10, x14, lsl #2]\n    cmp w13, w11\n    b.lo .Ldp_ok_"
+cg_dpush_2:     .asciz "\n    cmp w11, #1\n    csinc w11, w11, wzr, ge\n    mov w11, w11\n    lsl x11, x11, #1\n    adrp x16, dit_hp@PAGE\n    ldr x17, [x16, dit_hp@PAGEOFF]\n    add x18, x17, x11\n    str x0, [sp, #-16]!\n    mov x0, x18\n    bl _dit_ensure\n    ldr x0, [sp], #16\n    adrp x16, dit_hp@PAGE\n    str x18, [x16, dit_hp@PAGEOFF]\n    mov x16, #0\n.Ldp_cp_"
 cg_dpush_3:     .asciz ":\n    cmp w16, w13\n    b.hs .Ldp_dn_"
-cg_dpush_4:     .asciz "\n    add w18, w15, w16\n    ldr w18, [x10, w18, uxtw #2]\n    add w8, w17, w16\n    str w18, [x10, w8, uxtw #2]\n    add w16, w16, #1\n    b .Ldp_cp_"
+cg_dpush_4:     .asciz "\n    add x18, x15, x16\n    ldr w18, [x10, x18, lsl #2]\n    add x8, x17, x16\n    str w18, [x10, x8, lsl #2]\n    add x16, x16, #1\n    b .Ldp_cp_"
 cg_dpush_5:     .asciz "\n.Ldp_dn_"
-cg_dpush_6:     .asciz ":\n    str w11, [x10, w9, uxtw #2]\n    str w17, [x10, w14, uxtw #2]\n    mov w15, w17\n.Ldp_ok_"
-cg_dpush_7:     .asciz ":\n    add w18, w15, w13\n    str w0, [x10, w18, uxtw #2]\n    add w13, w13, #1\n    str w13, [x10, w12, uxtw #2]\n    mov w0, #0\n"
-cg_dget:        .asciz "    ldr w9, [sp], #16\n    add w12, w9, #3\n    cmp w12, #65536\n    b.hi _dit_oob\n    adrp x10, dit_mem@PAGE\n    add x10, x10, dit_mem@PAGEOFF\n    add w12, w9, #1\n    ldr w13, [x10, w12, uxtw #2]\n    cmp w0, w13\n    b.hs _dit_oob\n    add w14, w9, #2\n    ldr w15, [x10, w14, uxtw #2]\n    add w15, w15, w0\n    ldr w0, [x10, w15, uxtw #2]\n"
-cg_enew:        .asciz "    ldr w9, [sp], #16\n    adrp x10, dit_hp@PAGE\n    ldr w11, [x10, dit_hp@PAGEOFF]\n    add w12, w11, #2\n    cmp w12, #65536\n    b.hi _dit_oob\n    str w12, [x10, dit_hp@PAGEOFF]\n    adrp x10, dit_mem@PAGE\n    add x10, x10, dit_mem@PAGEOFF\n    str w9, [x10, w11, uxtw #2]\n    add w12, w11, #1\n    str w0, [x10, w12, uxtw #2]\n    mov w0, w11\n"
-cg_mem_helper:  .asciz "\n_dit_oob:\n    mov x0, #2\n    mov x16, #1\n    svc #0x80\n\n.section __DATA,__bss\n.align 3\ndit_mem: .space 262144\ndit_hp: .space 4\n.section __TEXT,__text,regular,pure_instructions\n.align 2\n"
+cg_dpush_6:     .asciz ":\n    str w11, [x10, x9, lsl #2]\n    str w17, [x10, x14, lsl #2]\n    mov x15, x17\n.Ldp_ok_"
+cg_dpush_7:     .asciz ":\n    add x18, x15, x13\n    str w0, [x10, x18, lsl #2]\n    add w13, w13, #1\n    str w13, [x10, x12, lsl #2]\n    mov w0, #0\n"
+cg_dget:        .asciz "    ldr w9, [sp], #16\n    add x12, x9, #3\n    adrp x10, dit_mem_cap@PAGE\n    ldr x14, [x10, dit_mem_cap@PAGEOFF]\n    cmp x12, x14\n    b.hi _dit_oob\n    adrp x10, dit_mem_ptr@PAGE\n    ldr x10, [x10, dit_mem_ptr@PAGEOFF]\n    add x12, x9, #1\n    ldr w13, [x10, x12, lsl #2]\n    cmp w0, w13\n    b.hs _dit_oob\n    add x14, x9, #2\n    ldr w15, [x10, x14, lsl #2]\n    mov w0, w0\n    add x15, x15, x0\n    ldr w0, [x10, x15, lsl #2]\n"
+cg_enew:        .asciz "    ldr w9, [sp], #16\n    bl _dit_enew_n\n"
+cg_mem_helper:  .asciz "\n_dit_oob:\n    mov x0, #2\n    mov x16, #1\n    svc #0x80\n\n_dit_mem_init:\n    stp x29, x30, [sp, #-16]!\n    mov x29, sp\n    mov x0, #65536\n    bl _dit_ensure\n    ldp x29, x30, [sp], #16\n    ret\n\n_dit_ensure:\n    stp x29, x30, [sp, #-144]!\n    mov x29, sp\n    stp x0, x1, [sp, #16]\n    stp x2, x3, [sp, #32]\n    stp x4, x5, [sp, #48]\n    stp x6, x7, [sp, #64]\n    stp x8, x9, [sp, #80]\n    stp x11, x12, [sp, #96]\n    stp x13, x14, [sp, #112]\n    stp x15, x16, [sp, #128]\n    mov x1, #0x40000000\n    cmp x0, x1\n    b.hi _dit_oob\n    adrp x9, dit_mem_cap@PAGE\n    ldr x11, [x9, dit_mem_cap@PAGEOFF]\n    cmp x0, x11\n    b.ls .Lde_ok\n    mov x12, x11\n    cbnz x12, .Lde_grow\n    mov x12, #65536\n.Lde_grow:\n    cmp x12, x0\n    b.hs .Lde_alloc\n    lsl x12, x12, #1\n    cmp x12, x1\n    b.ls .Lde_grow\n    mov x12, x1\n.Lde_alloc:\n    mov x13, x12\n    mov x0, #0\n    lsl x1, x12, #2\n    mov x2, #3\n    mov x3, #0x1002\n    mov x4, #-1\n    mov x5, #0\n    mov x16, #197\n    svc #0x80\n    b.cs _dit_oob\n    cmp x0, #-1\n    b.eq _dit_oob\n    mov x14, x0\n    adrp x9, dit_mem_ptr@PAGE\n    ldr x15, [x9, dit_mem_ptr@PAGEOFF]\n    cbz x15, .Lde_store\n    lsl x16, x11, #2\n    mov x2, #0\n.Lde_cp:\n    cmp x2, x16\n    b.hs .Lde_unmap\n    ldr x3, [x15, x2]\n    str x3, [x14, x2]\n    add x2, x2, #8\n    b .Lde_cp\n.Lde_unmap:\n    mov x0, x15\n    mov x1, x16\n    mov x16, #73\n    svc #0x80\n.Lde_store:\n    adrp x9, dit_mem_ptr@PAGE\n    str x14, [x9, dit_mem_ptr@PAGEOFF]\n    adrp x9, dit_mem_cap@PAGE\n    str x13, [x9, dit_mem_cap@PAGEOFF]\n.Lde_ok:\n    adrp x9, dit_mem_ptr@PAGE\n    ldr x10, [x9, dit_mem_ptr@PAGEOFF]\n    ldp x15, x16, [sp, #128]\n    ldp x13, x14, [sp, #112]\n    ldp x11, x12, [sp, #96]\n    ldp x8, x9, [sp, #80]\n    ldp x6, x7, [sp, #64]\n    ldp x4, x5, [sp, #48]\n    ldp x2, x3, [sp, #32]\n    ldp x0, x1, [sp, #16]\n    ldp x29, x30, [sp], #144\n    ret\n\n_dit_alloc_n:\n    stp x29, x30, [sp, #-16]!\n    mov x29, sp\n    tbnz w0, #31, _dit_oob\n    mov w0, w0\n    adrp x10, dit_hp@PAGE\n    ldr x9, [x10, dit_hp@PAGEOFF]\n    add x11, x9, x0\n    mov x0, x11\n    bl _dit_ensure\n    adrp x10, dit_hp@PAGE\n    str x11, [x10, dit_hp@PAGEOFF]\n    mov w0, w9\n    ldp x29, x30, [sp], #16\n    ret\n\n_dit_vnew_n:\n    stp x29, x30, [sp, #-16]!\n    mov x29, sp\n    tbnz w0, #31, _dit_oob\n    mov w0, w0\n    adrp x10, dit_hp@PAGE\n    ldr x9, [x10, dit_hp@PAGEOFF]\n    add x11, x9, x0\n    add x11, x11, #2\n    mov x12, x0\n    mov x0, x11\n    bl _dit_ensure\n    adrp x13, dit_hp@PAGE\n    str x11, [x13, dit_hp@PAGEOFF]\n    str w12, [x10, x9, lsl #2]\n    add x11, x9, #1\n    str wzr, [x10, x11, lsl #2]\n    mov w0, w9\n    ldp x29, x30, [sp], #16\n    ret\n\n_dit_dnew_n:\n    stp x29, x30, [sp, #-16]!\n    mov x29, sp\n    cmp w0, #1\n    csinc w0, w0, wzr, ge\n    mov w0, w0\n    adrp x10, dit_hp@PAGE\n    ldr x9, [x10, dit_hp@PAGEOFF]\n    add x11, x9, x0\n    add x11, x11, #3\n    mov x12, x0\n    mov x0, x11\n    bl _dit_ensure\n    adrp x13, dit_hp@PAGE\n    str x11, [x13, dit_hp@PAGEOFF]\n    str w12, [x10, x9, lsl #2]\n    add x11, x9, #1\n    str wzr, [x10, x11, lsl #2]\n    add x11, x9, #2\n    add x12, x9, #3\n    str w12, [x10, x11, lsl #2]\n    mov w0, w9\n    ldp x29, x30, [sp], #16\n    ret\n\n_dit_enew_n:\n    stp x29, x30, [sp, #-16]!\n    mov x29, sp\n    mov x12, x0\n    adrp x10, dit_hp@PAGE\n    ldr x11, [x10, dit_hp@PAGEOFF]\n    add x13, x11, #2\n    mov x0, x13\n    bl _dit_ensure\n    adrp x14, dit_hp@PAGE\n    str x13, [x14, dit_hp@PAGEOFF]\n    str w9, [x10, x11, lsl #2]\n    add x13, x11, #1\n    str w12, [x10, x13, lsl #2]\n    mov w0, w11\n    ldp x29, x30, [sp], #16\n    ret\n\n.section __DATA,__bss\n.align 3\ndit_mem_ptr: .space 8\ndit_mem_cap: .space 8\ndit_hp: .space 8\n.section __TEXT,__text,regular,pure_instructions\n.align 2\n"
 cg_call_net:    .asciz "    bl _dit_tcp_probe\n"
 cg_net_helper:  .asciz "\n_dit_tcp_probe:\n    mov x0, #2\n    mov x1, #1\n    mov x2, #0\n    mov x16, #97\n    svc #0x80\n    b.cs .Lnp_fail\n    mov x9, x0\n    mov x0, x9\n    mov x16, #6\n    svc #0x80\n    mov w0, #1\n    ret\n.Lnp_fail:\n    mov w0, #0\n    ret\n"
 cg_call_http:   .asciz "    bl _dit_http_serve\n    mov w0, #0\n"
-cg_http_helper: .asciz "\n_dit_http_serve:\n    stp x29, x30, [sp, #-48]!\n    mov x29, sp\n    stp x19, x20, [sp, #16]\n    mov w19, w0\n    mov x0, #2\n    mov x1, #1\n    mov x2, #0\n    mov x16, #97\n    svc #0x80\n    b.cs .Lhs_done\n    mov x20, x0\n    sub sp, sp, #544\n    mov w1, #1\n    str w1, [sp, #16]\n    mov x0, x20\n    mov x1, #0xffff\n    mov x2, #4\n    add x3, sp, #16\n    mov x4, #4\n    mov x16, #105\n    svc #0x80\n    str xzr, [sp]\n    str xzr, [sp, #8]\n    mov w1, #0x0210\n    strh w1, [sp]\n    rev16 w1, w19\n    strh w1, [sp, #2]\n    mov w1, #0x007f\n    movk w1, #0x0100, lsl #16\n    str w1, [sp, #4]\n    mov x0, x20\n    mov x1, sp\n    mov x2, #16\n    mov x16, #104\n    svc #0x80\n    b.cs .Lhs_cl\n    mov x0, x20\n    mov x1, #16\n    mov x16, #106\n    svc #0x80\n    b.cs .Lhs_cl\n.Lhs_accept:\n    mov x0, x20\n    mov x1, #0\n    mov x2, #0\n    mov x16, #30\n    svc #0x80\n    b.cs .Lhs_cl\n    mov x19, x0\n    add x1, sp, #32\n    mov x2, #512\n    mov x16, #3\n    svc #0x80\n    // Route: check if request starts with 'GET /health'\n    add x9, sp, #32\n    ldrb w10, [x9, #5]\n    cmp w10, #'h'\n    b.eq .Lhs_health\n    adrp x1, dit_http_resp@PAGE\n    add x1, x1, dit_http_resp@PAGEOFF\n    mov x2, #55\n    b .Lhs_send\n.Lhs_health:\n    adrp x1, dit_http_ok@PAGE\n    add x1, x1, dit_http_ok@PAGEOFF\n    mov x2, #40\n.Lhs_send:\n    mov x0, x19\n    mov x16, #4\n    svc #0x80\n    mov x0, x19\n    mov x16, #6\n    svc #0x80\n    b .Lhs_accept\n.Lhs_cl:\n    add sp, sp, #544\n    mov x0, x20\n    mov x16, #6\n    svc #0x80\n.Lhs_done:\n    ldp x19, x20, [sp, #16]\n    ldp x29, x30, [sp], #48\n    ret\n\n.section __TEXT,__const\n.align 2\ndit_http_resp: .ascii \"HTTP/1.1 200 OK\\r\\nContent-Length: 16\\r\\n\\r\\nHello from Dit!\\n\"\ndit_http_ok:   .ascii \"HTTP/1.1 200 OK\\r\\nContent-Length: 2\\r\\n\\r\\nok\"\n.section __TEXT,__text,regular,pure_instructions\n.align 2\n"
+cg_http_helper: .asciz "\n_dit_http_serve:\n    stp x29, x30, [sp, #-48]!\n    mov x29, sp\n    stp x19, x20, [sp, #16]\n    mov w19, w0\n    mov x0, #2\n    mov x1, #1\n    mov x2, #0\n    mov x16, #97\n    svc #0x80\n    b.cs .Lhs_done\n    mov x20, x0\n    sub sp, sp, #544\n    mov w1, #1\n    str w1, [sp, #16]\n    mov x0, x20\n    mov x1, #0xffff\n    mov x2, #4\n    add x3, sp, #16\n    mov x4, #4\n    mov x16, #105\n    svc #0x80\n    str xzr, [sp]\n    str xzr, [sp, #8]\n    mov w1, #0x0210\n    strh w1, [sp]\n    rev16 w1, w19\n    strh w1, [sp, #2]\n    mov w1, #0x007f\n    movk w1, #0x0100, lsl #16\n    str w1, [sp, #4]\n    mov x0, x20\n    mov x1, sp\n    mov x2, #16\n    mov x16, #104\n    svc #0x80\n    b.cs .Lhs_cl\n    mov x0, x20\n    mov x1, #16\n    mov x16, #106\n    svc #0x80\n    b.cs .Lhs_cl\n.Lhs_accept:\n    mov x0, x20\n    mov x1, #0\n    mov x2, #0\n    mov x16, #30\n    svc #0x80\n    b.cs .Lhs_cl\n    mov x19, x0\n    add x1, sp, #32\n    mov x2, #512\n    mov x16, #3\n    svc #0x80\n    b.cs .Lhs_default\n    cmp x0, #11\n    b.lt .Lhs_default\n    add x9, sp, #32\n    ldrb w10, [x9, #0]\n    cmp w10, #'G'\n    b.ne .Lhs_default\n    ldrb w10, [x9, #4]\n    cmp w10, #'/'\n    b.ne .Lhs_default\n    ldrb w10, [x9, #5]\n    cmp w10, #'h'\n    b.eq .Lhs_health\n.Lhs_default:\n    adrp x1, dit_http_resp@PAGE\n    add x1, x1, dit_http_resp@PAGEOFF\n    mov x2, #55\n    b .Lhs_send\n.Lhs_health:\n    adrp x1, dit_http_ok@PAGE\n    add x1, x1, dit_http_ok@PAGEOFF\n    mov x2, #40\n.Lhs_send:\n    mov x0, x19\n    mov x16, #4\n    svc #0x80\n    mov x0, x19\n    mov x16, #6\n    svc #0x80\n    b .Lhs_accept\n.Lhs_cl:\n    add sp, sp, #544\n    mov x0, x20\n    mov x16, #6\n    svc #0x80\n.Lhs_done:\n    ldp x19, x20, [sp, #16]\n    ldp x29, x30, [sp], #48\n    ret\n\n.section __TEXT,__const\n.align 2\ndit_http_resp: .ascii \"HTTP/1.1 200 OK\\r\\nContent-Length: 16\\r\\n\\r\\nHello from Dit!\\n\"\ndit_http_ok:   .ascii \"HTTP/1.1 200 OK\\r\\nContent-Length: 2\\r\\n\\r\\nok\"\n.section __TEXT,__text,regular,pure_instructions\n.align 2\n"
 cg_call_pi:     .asciz "    bl _dit_print_i32\n    mov w0, #0\n"
 cg_pi_helper:   .asciz "\n_dit_print_i32:\n    stp x29, x30, [sp, #-48]!\n    mov x29, sp\n    add x1, sp, #40\n    mov w6, #'\n'\n    strb w6, [x1, #-1]!\n    mov w2, #1\n    mov w3, #0\n    cmp w0, #0\n    b.ge .Lpi_pos\n    neg w0, w0\n    mov w3, #1\n.Lpi_pos:\n    mov w4, #10\n.Lpi_div:\n    udiv w5, w0, w4\n    msub w6, w5, w4, w0\n    add w6, w6, #'0'\n    strb w6, [x1, #-1]!\n    add w2, w2, #1\n    mov w0, w5\n    cbnz w0, .Lpi_div\n    cbz w3, .Lpi_wr\n    mov w6, #'-'\n    strb w6, [x1, #-1]!\n    add w2, w2, #1\n.Lpi_wr:\n    mov x0, #1\n    mov x16, #4\n    svc #0x80\n    ldp x29, x30, [sp], #48\n    ret\n"
 cg_const_hdr:   .asciz "\n.section __TEXT,__const\n.align 2\n"
@@ -9556,7 +9526,7 @@ cg_op_cdiv7:    .asciz ":\n    mov w0, #0\n    mov w1, #0\n.Lend_cd_"
 .section __TEXT,__const
 .align 2
 .section __TEXT,__cstring,cstring_literals
-ll_header:      .asciz "; Generated by dit llvm 0.13.0-alpha\n@dit_mem = internal global [65536 x i32] zeroinitializer\n@dit_hp = internal global i32 0\ndeclare i32 @getchar()\ndeclare i32 @putchar(i32)\ndeclare void @llvm.trap()\ndeclare { i32, i1 } @llvm.sadd.with.overflow.i32(i32, i32)\ndeclare { i32, i1 } @llvm.ssub.with.overflow.i32(i32, i32)\ndeclare { i32, i1 } @llvm.smul.with.overflow.i32(i32, i32)\ndefine internal void @dit_dpush(i32 %v, i32 %val) {\nentry:\n  %pc = getelementptr [65536 x i32], ptr @dit_mem, i32 0, i32 %v\n  %cap = load i32, ptr %pc\n  %li = add i32 %v, 1\n  %pl = getelementptr [65536 x i32], ptr @dit_mem, i32 0, i32 %li\n  %len = load i32, ptr %pl\n  %pi = add i32 %v, 2\n  %pp = getelementptr [65536 x i32], ptr @dit_mem, i32 0, i32 %pi\n  %ptr = load i32, ptr %pp\n  %full = icmp uge i32 %len, %cap\n  br i1 %full, label %grow, label %store\ngrow:\n  %ncap = shl i32 %cap, 1\n  %nptr = load i32, ptr @dit_hp\n  %nhp = add i32 %nptr, %ncap\n  store i32 %nhp, ptr @dit_hp\n  br label %loop\nloop:\n  %i = phi i32 [ 0, %grow ], [ %i1, %copy ]\n  %done = icmp uge i32 %i, %len\n  br i1 %done, label %gdone, label %copy\ncopy:\n  %si = add i32 %ptr, %i\n  %sp = getelementptr [65536 x i32], ptr @dit_mem, i32 0, i32 %si\n  %el = load i32, ptr %sp\n  %di = add i32 %nptr, %i\n  %dp = getelementptr [65536 x i32], ptr @dit_mem, i32 0, i32 %di\n  store i32 %el, ptr %dp\n  %i1 = add i32 %i, 1\n  br label %loop\ngdone:\n  store i32 %ncap, ptr %pc\n  store i32 %nptr, ptr %pp\n  br label %store\nstore:\n  %ap = phi i32 [ %ptr, %entry ], [ %nptr, %gdone ]\n  %wi = add i32 %ap, %len\n  %wp = getelementptr [65536 x i32], ptr @dit_mem, i32 0, i32 %wi\n  store i32 %val, ptr %wp\n  %len1 = add i32 %len, 1\n  store i32 %len1, ptr %pl\n  ret void\n}\ndefine internal i32 @dit_muldiv64(i32 %a, i32 %b, i32 %c) {\n  %la = sext i32 %a to i64\n  %lb = sext i32 %b to i64\n  %lc = sext i32 %c to i64\n  %p = mul i64 %la, %lb\n  %q = sdiv i64 %p, %lc\n  %r = trunc i64 %q to i32\n  ret i32 %r\n}\n"
+ll_header:      .asciz "; Generated by dit llvm 0.13.0-alpha\n@dit_mem = internal global ptr null\n@dit_cap = internal global i32 0\n@dit_hp = internal global i32 0\ndeclare i32 @getchar()\ndeclare i32 @putchar(i32)\ndeclare ptr @calloc(i64, i64)\ndeclare ptr @realloc(ptr, i64)\ndeclare void @exit(i32)\ndeclare void @llvm.trap()\ndeclare { i32, i1 } @llvm.sadd.with.overflow.i32(i32, i32)\ndeclare { i32, i1 } @llvm.ssub.with.overflow.i32(i32, i32)\ndeclare { i32, i1 } @llvm.smul.with.overflow.i32(i32, i32)\ndefine internal void @dit_ensure(i32 %need) {\nentry:\n  %neg = icmp slt i32 %need, 0\n  %big = icmp sgt i32 %need, 1073741824\n  %bad = or i1 %neg, %big\n  br i1 %bad, label %oob, label %chk\nchk:\n  %cap = load i32, ptr @dit_cap\n  %ok = icmp ule i32 %need, %cap\n  br i1 %ok, label %ret, label %grow_init\ngrow_init:\n  %z = icmp eq i32 %cap, 0\n  %base = select i1 %z, i32 65536, i32 %cap\n  br label %gloop\ngloop:\n  %nc = phi i32 [ %base, %grow_init ], [ %nc2, %gstep ]\n  %enough = icmp uge i32 %nc, %need\n  br i1 %enough, label %alloc, label %gstep\ngstep:\n  %nc_dbl = shl i32 %nc, 1\n  %over = icmp sgt i32 %nc_dbl, 1073741824\n  %ov_neg = icmp sle i32 %nc_dbl, 0\n  %clamp = or i1 %over, %ov_neg\n  %nc2 = select i1 %clamp, i32 1073741824, i32 %nc_dbl\n  br label %gloop\nalloc:\n  %nc64 = zext i32 %nc to i64\n  %old = load ptr, ptr @dit_mem\n  %isnull = icmp eq ptr %old, null\n  br i1 %isnull, label %do_calloc, label %do_realloc\ndo_calloc:\n  %p1 = call ptr @calloc(i64 %nc64, i64 4)\n  br label %chk_ptr\ndo_realloc:\n  %bytes = shl i64 %nc64, 2\n  %p2 = call ptr @realloc(ptr %old, i64 %bytes)\n  br label %chk_ptr\nchk_ptr:\n  %np = phi ptr [ %p1, %do_calloc ], [ %p2, %do_realloc ]\n  %fail = icmp eq ptr %np, null\n  br i1 %fail, label %oob, label %done\ndone:\n  store ptr %np, ptr @dit_mem\n  store i32 %nc, ptr @dit_cap\n  br label %ret\noob:\n  call void @exit(i32 2)\n  unreachable\nret:\n  ret void\n}\ndefine internal ptr @dit_ptr(i32 %idx) {\nentry:\n  %cap0 = load i32, ptr @dit_cap\n  %z = icmp eq i32 %cap0, 0\n  br i1 %z, label %init, label %chk\ninit:\n  call void @dit_ensure(i32 65536)\n  br label %chk\nchk:\n  %cap = load i32, ptr @dit_cap\n  %oob = icmp uge i32 %idx, %cap\n  br i1 %oob, label %trap, label %ok\ntrap:\n  call void @exit(i32 2)\n  unreachable\nok:\n  %m = load ptr, ptr @dit_mem\n  %p = getelementptr i32, ptr %m, i32 %idx\n  ret ptr %p\n}\ndefine internal i32 @dit_alloc(i32 %n) {\nentry:\n  %neg = icmp slt i32 %n, 0\n  br i1 %neg, label %trap, label %ok\ntrap:\n  call void @exit(i32 2)\n  unreachable\nok:\n  %hp = load i32, ptr @dit_hp\n  %hp64 = zext i32 %hp to i64\n  %n64 = zext i32 %n to i64\n  %need64 = add i64 %hp64, %n64\n  %big = icmp ugt i64 %need64, 1073741824\n  br i1 %big, label %trap, label %grow\ngrow:\n  %need = trunc i64 %need64 to i32\n  call void @dit_ensure(i32 %need)\n  store i32 %need, ptr @dit_hp\n  ret i32 %hp\n}\ndefine internal void @dit_dpush(i32 %v, i32 %val) {\nentry:\n  %pc = call ptr @dit_ptr(i32 %v)\n  %cap = load i32, ptr %pc\n  %li = add i32 %v, 1\n  %pl = call ptr @dit_ptr(i32 %li)\n  %len = load i32, ptr %pl\n  %pi = add i32 %v, 2\n  %pp = call ptr @dit_ptr(i32 %pi)\n  %ptr = load i32, ptr %pp\n  %full = icmp uge i32 %len, %cap\n  br i1 %full, label %grow, label %store\ngrow:\n  %zcap = icmp eq i32 %cap, 0\n  %bcap = select i1 %zcap, i32 1, i32 %cap\n  %ncap = shl i32 %bcap, 1\n  %nptr = call i32 @dit_alloc(i32 %ncap)\n  br label %loop\nloop:\n  %i = phi i32 [ 0, %grow ], [ %i1, %copy ]\n  %done = icmp uge i32 %i, %len\n  br i1 %done, label %gdone, label %copy\ncopy:\n  %si = add i32 %ptr, %i\n  %sp = call ptr @dit_ptr(i32 %si)\n  %el = load i32, ptr %sp\n  %di = add i32 %nptr, %i\n  %dp = call ptr @dit_ptr(i32 %di)\n  store i32 %el, ptr %dp\n  %i1 = add i32 %i, 1\n  br label %loop\ngdone:\n  %pc2 = call ptr @dit_ptr(i32 %v)\n  store i32 %ncap, ptr %pc2\n  %pp2 = call ptr @dit_ptr(i32 %pi)\n  store i32 %nptr, ptr %pp2\n  br label %store\nstore:\n  %ap = phi i32 [ %ptr, %entry ], [ %nptr, %gdone ]\n  %wi = add i32 %ap, %len\n  %wp = call ptr @dit_ptr(i32 %wi)\n  store i32 %val, ptr %wp\n  %len1 = add i32 %len, 1\n  %pl2 = call ptr @dit_ptr(i32 %li)\n  store i32 %len1, ptr %pl2\n  ret void\n}\ndefine internal i32 @dit_muldiv64(i32 %a, i32 %b, i32 %c) {\n  %z = icmp eq i32 %c, 0\n  br i1 %z, label %trap, label %ok\ntrap:\n  call void @exit(i32 2)\n  unreachable\nok:\n  %la = sext i32 %a to i64\n  %lb = sext i32 %b to i64\n  %lc = sext i32 %c to i64\n  %p = mul i64 %la, %lb\n  %q = sdiv i64 %p, %lc\n  %r = trunc i64 %q to i32\n  ret i32 %r\n}\n"
 ll_getchar:     .asciz " = call i32 @getchar()\n"
 ll_putchar:     .asciz "  call i32 @putchar(i32 "
 ll_main_fn:     .asciz "\ndefine i32 @main() {\n  call i32 @dit_f0(i32 0, i32 0)\n  ret i32 0\n}\n"
@@ -9581,7 +9551,9 @@ ll_trap_body:   .asciz ":\n  tail call void @llvm.trap()\n  unreachable\nLok_"
 ll_ld_hp:       .asciz " = load i32, ptr @dit_hp\n"
 ll_st_hp_1:     .asciz "  store i32 "
 ll_st_hp_2:     .asciz ", ptr @dit_hp\n"
-ll_gep:         .asciz " = getelementptr [65536 x i32], ptr @dit_mem, i32 0, i32 "
+ll_gep:         .asciz " = call ptr @dit_ptr(i32 "
+ll_call_alloc:  .asciz " = call i32 @dit_alloc(i32 "
+ll_call_ens:    .asciz "  call void @dit_ensure(i32 "
 ll_ld_ptr:      .asciz " = load i32, ptr %t"
 ll_st_ptr:      .asciz ", ptr %t"
 ll_fn_1:        .asciz "\ndefine i32 @dit_f"

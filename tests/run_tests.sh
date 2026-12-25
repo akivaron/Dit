@@ -872,4 +872,84 @@ EOF
 diff -u "$TMP/task.exp" "$TMP/task.out"
 ok "std/task.dt cooperative FIFO task scheduler auto-resizes and drains cleanly"
 
+# 67. Dynamic OS heap growth > 256 KB (native ARM64 mmap: 200,000 i32 = 800 KB)
+cat > "$TMP/big_heap.dt" <<'EOF'
+f0 >v@i S L0 H#200000 S [#199999 #42 p ]#199999
+EOF
+out=$(sh tools/dit-run.sh "$TMP/big_heap.dt" | tail -n 1)
+[ "$out" = "42" ]
+ok "native ARM64 dynamic mmap heap grows past 256 KB (H#200000 / 800 KB -> 42)"
+
+# 68. Dynamic Vec auto-resizes past 256 KB (100,000 i32 elements)
+cat > "$TMP/big_dvec.dt" <<'EOF'
+f0 >v@i S L0 D#16 S L1 #0 S W < 1 #100000 S G0 1 L1 + 1 #1 S p l 0 p g 0 #99999
+EOF
+sh tools/dit-run.sh "$TMP/big_dvec.dt" | tail -n 2 > "$TMP/big_dvec.out"
+cat > "$TMP/big_dvec.exp" <<'EOF'
+100000
+99999
+EOF
+diff -u "$TMP/big_dvec.exp" "$TMP/big_dvec.out"
+ok "native ARM64 dynamic Vec auto-resizes past 256 KB (100,000 elems -> 99999)"
+
+# 69. Negative arena allocation H#-5 traps cleanly instead of shrinking dit_hp (exit 2)
+printf '%s\n' 'f0 >v@i p H#-5' | "$DIT" compile > "$TMP/neg_h.s"
+as -arch arm64 -o "$TMP/neg_h.o" "$TMP/neg_h.s"
+ld -arch arm64 -lSystem -syslibroot "$SDK" -e _main -o "$TMP/neg_h" "$TMP/neg_h.o"
+rc=0
+"$TMP/neg_h" || rc=$?
+[ "$rc" -eq 2 ]
+ok "native ARM64 rejects negative allocation H#-5 (exit 2, no heap aliasing)"
+
+# 70. K (64-bit fused mul-div) traps cleanly on division by zero (exit 2)
+printf '%s\n' 'f0 >v@i p K #10 #20 #0' | "$DIT" compile > "$TMP/kdiv0.s"
+as -arch arm64 -o "$TMP/kdiv0.o" "$TMP/kdiv0.s"
+ld -arch arm64 -lSystem -syslibroot "$SDK" -e _main -o "$TMP/kdiv0" "$TMP/kdiv0.o"
+rc=0
+"$TMP/kdiv0" || rc=$?
+[ "$rc" -eq 2 ]
+ok "native ARM64 K mul-div traps cleanly on division by zero (exit 2)"
+
+# 71. Dynamic OS heap growth > 256 KB in dit llvm (calloc/realloc via clang -O3)
+cat > "$TMP/big_ll.dt" <<'EOF'
+f0 ii>i S L2 H#200000 S [#199999 #42 ]#199999
+EOF
+"$DIT" llvm "$TMP/big_ll.dt" > "$TMP/big_ll.ll"
+cat >> "$TMP/big_ll.ll" <<'EOF'
+define i32 @main() {
+  %r = call i32 @dit_f0(i32 0, i32 0)
+  ret i32 %r
+}
+EOF
+clang -O3 -x ir "$TMP/big_ll.ll" -o "$TMP/big_ll"
+rc=0
+"$TMP/big_ll" || rc=$?
+[ "$rc" -eq 42 ]
+ok "dit llvm dynamic calloc/realloc heap grows past 256 KB (H#200000 -> 42)"
+
+# 72. LLVM IR bounds check traps cleanly on OOB access (exit 2)
+cat > "$TMP/oob_ll.dt" <<'EOF'
+f0 ii>i ]#65536
+EOF
+"$DIT" llvm "$TMP/oob_ll.dt" > "$TMP/oob_ll.ll"
+cat >> "$TMP/oob_ll.ll" <<'EOF'
+define i32 @main() {
+  %r = call i32 @dit_f0(i32 0, i32 0)
+  ret i32 %r
+}
+EOF
+clang -O3 -x ir "$TMP/oob_ll.ll" -o "$TMP/oob_ll"
+rc=0
+"$TMP/oob_ll" || rc=$?
+[ "$rc" -eq 2 ]
+ok "dit llvm bounds-checked @dit_ptr traps cleanly on out-of-bounds index (exit 2)"
+
+# 73. Self-hosted ditc.dt compiles H#200000 dynamic heap (> 256 KB) cleanly via clang -O3
+clang -O3 -x ir compiler/ditc.ll -o "$TMP/ditc_heap"
+printf '%s\n' 'f0 >v@i S L0 H#200000 S [#199999 #42 p ]#199999' | "$TMP/ditc_heap" > "$TMP/ditc_big.ll"
+clang -O3 -x ir "$TMP/ditc_big.ll" -o "$TMP/ditc_big"
+out=$("$TMP/ditc_big")
+[ "$out" = "42" ]
+ok "self-hosted ditc.ll dynamic calloc/realloc heap grows past 256 KB (H#200000 -> 42)"
+
 echo "All $pass tests passed."
