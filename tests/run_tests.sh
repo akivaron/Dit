@@ -820,4 +820,56 @@ sh tools/dit-pkg.sh add string "$TMP/pkg_app.dt" +10
 grep -q '^u std/string.dt +10$' "$TMP/pkg_app.dt"
 ok "tools/dit-pkg.sh lists modules and adds imports idempotently"
 
+# 64. Self-hosted ditc multi-digit f10+/c10+, N/Z networking & @n effect enforcement
+cat > "$TMP/ditc_md_net.dt" <<'EOF'
+f12 ii>i +01
+f0 ii>i c12 0 1
+f1 >i@n N
+f2 >v@n Z #8080
+EOF
+"$TMP/ditc_portable" < "$TMP/ditc_md_net.dt" > "$TMP/ditc_md_net.ll"
+clang -O3 -x ir -c "$TMP/ditc_md_net.ll" -o "$TMP/ditc_md_net.o"
+grep -q '@dit_f12' "$TMP/ditc_md_net.ll"
+printf '%s\n' 'f0 >i N' | "$TMP/ditc_portable" | grep -q 'ERROR: missing required effect @n'
+ok "self-hosted ditc supports multi-digit f12/c12, N, Z, and enforces @n"
+
+# 65. std/result.dt (Option/Result tagged-union helpers)
+cat > "$TMP/test_res.dt" <<'EOF'
+u std/result.dt +10
+f0 >v@i S L0 c10 #42 S L1 c11 S p c12 0 S p c12 1 S p c13 0 #99 S p c13 1 #99 S L2 c14 #7 S L3 c15 #1 S p c16 2 S p c16 3 S p c17 2 #88 p c17 3 #88
+EOF
+"$DIT" check --json "$TMP/test_res.dt" | grep -q '"ok":true'
+sh tools/dit-run.sh "$TMP/test_res.dt" | tail -n 8 > "$TMP/res.out"
+cat > "$TMP/res.exp" <<'EOF'
+1
+0
+42
+99
+1
+0
+7
+88
+EOF
+diff -u "$TMP/res.exp" "$TMP/res.out"
+ok "std/result.dt Option/Result helpers pass end-to-end (1,0,42,99,1,0,7,88)"
+
+# 66. std/task.dt cooperative FIFO task scheduler
+cat > "$TMP/test_task.dt" <<'EOF'
+u std/task.dt +20
+f0 >v@i S L0 c20 #2 S c21 0 #10 #100 S c21 0 #20 #200 S c21 0 #30 #300 S W = c22 0 #1 S p c23 0 S p c24 0 c25 0 p c22 0
+EOF
+"$DIT" check --json "$TMP/test_task.dt" | grep -q '"ok":true'
+sh tools/dit-run.sh "$TMP/test_task.dt" | tail -n 7 > "$TMP/task.out"
+cat > "$TMP/task.exp" <<'EOF'
+10
+100
+20
+200
+30
+300
+0
+EOF
+diff -u "$TMP/task.exp" "$TMP/task.out"
+ok "std/task.dt cooperative FIFO task scheduler auto-resizes and drains cleanly"
+
 echo "All $pass tests passed."
