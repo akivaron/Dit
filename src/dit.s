@@ -5317,7 +5317,12 @@ compile_emit_expr:
     add     x19, x19, #1
 .Lcm_no_q:
     mov     w26, #0                 // binary operands are NOT tail
-    // General register peephole: if both operands are single slots '0'/'1'
+    // General register peephole: <op> <slot 0..7> #<imm> (zero stack push/pop!)
+    cbnz    w25, .Lcm_skip_si
+    bl      try_emit_slot_imm
+    cbnz    x0, .Lcm_si_done
+.Lcm_skip_si:
+    // General register peephole: if both operands are single slots '0'..'7'
     // skip str/ldr [sp] completely!
     bl      try_load_slot_pair
     cbnz    x0, .Lcm_have_pair
@@ -5336,6 +5341,11 @@ compile_emit_expr:
     add     x0, x0, cg_pop_bin@PAGEOFF
     bl      emit_cstr
 .Lcm_have_pair:
+    b       .Lcm_do_bin
+.Lcm_si_done:
+    mov     x0, #0
+    b       .Lcm_ret
+.Lcm_do_bin:
 
     cbnz    w25, .Lcm_chk
     cmp     w24, #'+'
@@ -5461,55 +5471,197 @@ compile_emit_expr:
     ldp     x29, x30, [sp], #48
     ret
 
-// try_load_slot_pair: if [x19] is ('0'|'1') followed by ('0'|'1'),
-// emit `mov w9, w19/20; mov w10, w19/20`, advance x19 by 2, return x0=1.
-try_load_slot_pair:
-    stp     x29, x30, [sp, #-16]!
+// try_emit_slot_imm: when w24 is (+,-,=,!,<,>), if [x19] is slot '0'..'7'
+// followed by optional spaces and '#<imm>' (0..65535), emit register-direct op
+// with ZERO stack push/pop. Returns x0=1 if emitted, 0 otherwise.
+try_emit_slot_imm:
+    stp     x29, x30, [sp, #-48]!
     mov     x29, sp
+    stp     x19, x24, [sp, #16]
+    stp     x25, x26, [sp, #32]
+
+    // Check op is +, -, =, !, <, >
+    cmp     w24, #'+'
+    b.eq    .Ltsi_op_ok
+    cmp     w24, #'-'
+    b.eq    .Ltsi_op_ok
+    cmp     w24, #'='
+    b.eq    .Ltsi_op_ok
+    cmp     w24, #'!'
+    b.eq    .Ltsi_op_ok
+    cmp     w24, #'<'
+    b.eq    .Ltsi_op_ok
+    cmp     w24, #'>'
+    b.ne    .Ltsi_no
+.Ltsi_op_ok:
+    bl      skip_hspace
+    cmp     x19, x20
+    b.ge    .Ltsi_no
+    ldrb    w0, [x19], #1
+    sub     w25, w0, #'0'           // slot 0..7
+    cmp     w25, #7
+    b.hi    .Ltsi_no
+    bl      skip_hspace
+    cmp     x19, x20
+    b.ge    .Ltsi_no
+    ldrb    w0, [x19], #1
+    cmp     w0, #'#'
+    b.ne    .Ltsi_no
+    cmp     x19, x20
+    b.ge    .Ltsi_no
+    ldrb    w0, [x19]
+    sub     w1, w0, #'0'
+    cmp     w1, #9
+    b.hi    .Ltsi_no
+    bl      parse_i32_dec
+    cmp     w0, #0
+    b.lt    .Ltsi_no
+    mov     w26, w0                 // imm >= 0
+    add     w25, w25, #19           // ARM64 register w19..w26
+
+    cmp     w24, #'+'
+    b.eq    .Ltsi_add
+    cmp     w24, #'-'
+    b.eq    .Ltsi_sub
+
+    // Comparison: =, !, <, >
+    cmp     w26, #4095
+    b.hi    .Ltsi_cmp_big
+    adrp    x0, cg_cmp_w@PAGE
+    add     x0, x0, cg_cmp_w@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      emit_i32_dec
+    adrp    x0, cg_comma_hash@PAGE
+    add     x0, x0, cg_comma_hash@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      emit_i32_dec
+    b       .Ltsi_cset
+.Ltsi_cmp_big:
+    mov     w1, #65535
+    cmp     w26, w1
+    b.hi    .Ltsi_no
+    adrp    x0, cg_ld10_imm@PAGE
+    add     x0, x0, cg_ld10_imm@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      emit_i32_dec
+    mov     w0, #'\n'
+    strb    w0, [x21], #1
+    adrp    x0, cg_cmp_w@PAGE
+    add     x0, x0, cg_cmp_w@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      emit_i32_dec
+    adrp    x0, cg_comma_w10@PAGE
+    add     x0, x0, cg_comma_w10@PAGEOFF
+    bl      emit_cstr
+.Ltsi_cset:
+    mov     w0, #'\n'
+    strb    w0, [x21], #1
+    cmp     w24, #'='
+    b.eq    .Ltsi_eq
+    cmp     w24, #'!'
+    b.eq    .Ltsi_ne
+    cmp     w24, #'<'
+    b.eq    .Ltsi_lt
+    adrp    x0, cg_gt@PAGE
+    add     x0, x0, cg_gt@PAGEOFF
+    b       .Ltsi_ec
+.Ltsi_eq:
+    adrp    x0, cg_eq@PAGE
+    add     x0, x0, cg_eq@PAGEOFF
+    b       .Ltsi_ec
+.Ltsi_ne:
+    adrp    x0, cg_ne@PAGE
+    add     x0, x0, cg_ne@PAGEOFF
+    b       .Ltsi_ec
+.Ltsi_lt:
+    adrp    x0, cg_lt@PAGE
+    add     x0, x0, cg_lt@PAGEOFF
+.Ltsi_ec:
+    bl      emit_cstr
+    b       .Ltsi_yes
+
+.Ltsi_add:
+    cmp     w26, #4095
+    b.hi    .Ltsi_no
+    adrp    x0, cg_add_w0_w@PAGE
+    add     x0, x0, cg_add_w0_w@PAGEOFF
+    b       .Ltsi_arith
+.Ltsi_sub:
+    cmp     w26, #4095
+    b.hi    .Ltsi_no
+    adrp    x0, cg_sub_w0_w@PAGE
+    add     x0, x0, cg_sub_w0_w@PAGEOFF
+.Ltsi_arith:
+    bl      emit_cstr
+    mov     x0, x25
+    bl      emit_i32_dec
+    adrp    x0, cg_comma_hash@PAGE
+    add     x0, x0, cg_comma_hash@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      emit_i32_dec
+    mov     w0, #'\n'
+    strb    w0, [x21], #1
+.Ltsi_yes:
+    mov     x0, #1
+    ldp     x29, x30, [sp]
+    ldr     x24, [sp, #24]
+    ldp     x25, x26, [sp, #32]
+    add     sp, sp, #48
+    ret
+.Ltsi_no:
+    ldp     x25, x26, [sp, #32]
+    ldp     x19, x24, [sp, #16]
+    mov     x0, #0
+    ldp     x29, x30, [sp], #48
+    ret
+
+// try_load_slot_pair: if [x19] is ('0'..'7') followed by ('0'..'7'),
+// emit `mov w9, w<19+a>; mov w10, w<19+b>`, advance x19 by 2, return x0=1.
+try_load_slot_pair:
+    stp     x29, x30, [sp, #-32]!
+    mov     x29, sp
+    stp     x24, x25, [sp, #16]
     add     x2, x19, #1
     cmp     x2, x20
     b.ge    .Ltlsp_no
     ldrb    w0, [x19]
-    cmp     w0, #'0'
-    b.eq    .Ltlsp_c1
-    cmp     w0, #'1'
-    b.ne    .Ltlsp_no
-.Ltlsp_c1:
+    sub     w24, w0, #'0'
+    cmp     w24, #7
+    b.hi    .Ltlsp_no
     ldrb    w1, [x2]
-    cmp     w1, #'0'
-    b.eq    .Ltlsp_yes
-    cmp     w1, #'1'
-    b.ne    .Ltlsp_no
-.Ltlsp_yes:
+    sub     w25, w1, #'0'
+    cmp     w25, #7
+    b.hi    .Ltlsp_no
     add     x19, x19, #2
-    stp     x1, xzr, [sp, #-16]!
-    cmp     w0, #'0'
-    b.eq    .Ltlsp_x0
-    adrp    x0, cg_ld9_s1@PAGE
-    add     x0, x0, cg_ld9_s1@PAGEOFF
-    b       .Ltlsp_ex
-.Ltlsp_x0:
-    adrp    x0, cg_ld9_s0@PAGE
-    add     x0, x0, cg_ld9_s0@PAGEOFF
-.Ltlsp_ex:
+    add     w24, w24, #19
+    add     w25, w25, #19
+    adrp    x0, cg_ld9_w@PAGE
+    add     x0, x0, cg_ld9_w@PAGEOFF
     bl      emit_cstr
-    ldp     x1, xzr, [sp], #16
-    cmp     w1, #'0'
-    b.eq    .Ltlsp_y0
-    adrp    x0, cg_ld10_s1@PAGE
-    add     x0, x0, cg_ld10_s1@PAGEOFF
-    b       .Ltlsp_ey
-.Ltlsp_y0:
-    adrp    x0, cg_ld10_s0@PAGE
-    add     x0, x0, cg_ld10_s0@PAGEOFF
-.Ltlsp_ey:
+    mov     x0, x24
+    bl      emit_i32_dec
+    mov     w0, #'\n'
+    strb    w0, [x21], #1
+    adrp    x0, cg_ld10_w@PAGE
+    add     x0, x0, cg_ld10_w@PAGEOFF
     bl      emit_cstr
+    mov     x0, x25
+    bl      emit_i32_dec
+    mov     w0, #'\n'
+    strb    w0, [x21], #1
     mov     x0, #1
-    ldp     x29, x30, [sp], #16
+    ldp     x24, x25, [sp, #16]
+    ldp     x29, x30, [sp], #32
     ret
 .Ltlsp_no:
     mov     x0, #0
-    ldp     x29, x30, [sp], #16
+    ldp     x24, x25, [sp, #16]
+    ldp     x29, x30, [sp], #32
     ret
 
 // try_emit_closed_form: matches `~<0#1 1 c<id> -0#1 +10` (with optional spaces)
@@ -5529,7 +5681,22 @@ try_emit_closed_form:
     bl      skip_hspace
     ldrb    w0, [x19], #1
     cmp     w0, #'<'
+    b.eq    .Ltcf_lt
+    cmp     w0, #'='
     b.ne    .Ltcf_no
+    bl      skip_hspace
+    ldrb    w0, [x19], #1
+    cmp     w0, #'0'
+    b.ne    .Ltcf_no
+    bl      skip_hspace
+    ldrb    w0, [x19], #1
+    cmp     w0, #'#'
+    b.ne    .Ltcf_no
+    ldrb    w0, [x19], #1
+    cmp     w0, #'0'
+    b.ne    .Ltcf_no
+    b       .Ltcf_after_cond
+.Ltcf_lt:
     bl      skip_hspace
     ldrb    w0, [x19], #1
     cmp     w0, #'0'
@@ -5541,6 +5708,7 @@ try_emit_closed_form:
     ldrb    w0, [x19], #1
     cmp     w0, #'1'
     b.ne    .Ltcf_no
+.Ltcf_after_cond:
     bl      skip_hspace
     ldrb    w0, [x19], #1
     cmp     w0, #'1'
@@ -8840,6 +9008,18 @@ cg_pop_bin:     .asciz "    ldr w9, [sp], #16\n    mov w10, w0\n"
 cg_call_prep:   .asciz "    mov w1, w0\n    ldr w0, [sp], #16\n    bl _dit_f"
 cg_tc_lbl:      .asciz ".Ltc_f"
 cg_tco_jump:    .asciz "    mov w20, w0\n    ldr w19, [sp], #16\n    b .Ltc_f"
+cg_ld9_w:       .asciz "    mov w9, w"
+cg_ld10_w:      .asciz "    mov w10, w"
+cg_add_w0_w:    .asciz "    add w0, w"
+cg_sub_w0_w:    .asciz "    sub w0, w"
+cg_cmp_w:       .asciz "    cmp w"
+cg_comma_hash:  .asciz ", #"
+cg_comma_w10:   .asciz ", w10"
+cg_ld10_imm:    .asciz "    mov w10, #"
+cg_eq:          .asciz "    cset w0, eq\n"
+cg_ne:          .asciz "    cset w0, ne\n"
+cg_lt:          .asciz "    cset w0, lt\n"
+cg_gt:          .asciz "    cset w0, gt\n"
 cg_ld9_s0:      .asciz "    mov w9, w19\n"
 cg_ld9_s1:      .asciz "    mov w9, w20\n"
 cg_ld10_s0:     .asciz "    mov w10, w19\n"
