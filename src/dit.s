@@ -9059,4 +9059,4 @@ imp_seen_cnt:   .space 8
 imp_mod_off:    .space 4
 .align 4
 str_pool_ptr:   .space 8
-str_pool:       .space 8192
+str_pool:       .space 65536

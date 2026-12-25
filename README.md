@@ -1,65 +1,53 @@
 <div align="center">
 
-<img src="docs/assets/dit.jpg" alt="Dit... Tolongin Dit..." width="360">
+<img src="docs/assets/dit.jpg" alt="Dit... Tolongin Dit..." width="320">
 
 # Dit
 
-**An ultra-compact, AI-native systems programming language built from scratch in pure ARM64 macOS Assembly.**
+**An ultra-compact, AI-native systems programming language — bootstrapped in pure ARM64 Assembly and self-hosted in Dit.**
 
-*"Dit... tolongin Dit..."* — inspired by the meme, built so AI agents can write dense, fast native code while humans still read and edit clean Rust-like views.
-
-[Why Dit](#why-dit) · [Benchmarks](#benchmarks) · [Quickstart](#quickstart) · [Examples](#examples) · [CLI](#cli-commands) · [Roadmap](ROADMAP.md)
+[Quickstart](#quickstart) · [How It Works](#how-it-works) · [Examples](#examples) · [CLI](#cli-commands) · [For AI Agents](#for-ai-agents) · [Benchmarks](#benchmarks)
 
 </div>
 
 ---
 
-## Why Dit?
+## What is Dit?
 
-Most programming languages optimize for human typing. **Dit flips the paradigm**:
+Most languages are designed for humans to type. **Dit** is designed so AI agents write tiny, dense code (5×–17× smaller than Rust or Go), while humans can still render and edit clean Rust-like views when needed.
 
-- **Ultra-compact AI-native syntax.** Programs are stored as dense, ASCII-only `.dt` or ultra-compact `.dtu` source files (**5×–17× smaller** than equivalent Rust or Go), dramatically reducing LLM context window and token usage.
-- **Lossless 3-view architecture.**
-  ```text
-  .dtu (ultra-compact)  <── compact / expand ──>  .dt (canonical AI source)
-                                                     ├── check [--json] / map / show
-                                                     ├── test (built-in runner)
-                                                     ├── compile (native ARM64 .s)
-                                                     └── render / pack --map  <──>  Rust-like view (human)
-  ```
-  Optional `*.dt.map` sidecars store real function and parameter names so humans can audit and edit familiar code without bloating AI context.
-- **Pure ARM64 Assembly bootstrap (zero C).** The entire Dit `0.13.0-alpha` compiler (`build/dit`, **93 KB**) and native `kqueue` file watcher (`build/dit-watch`, **17 KB**) are written in pure ARM64 macOS assembly using direct `svc #0x80` syscalls — zero compiler warnings.
-- **Tiny standalone native binaries.** `examples/hello.dt`, `examples/cat.dt`, `examples/write.dt`, `examples/echo.dt`, `examples/args.dt`, `examples/clock.dt`, `examples/array.dt`, `examples/struct.dt`, `examples/vec.dt`, `examples/enum.dt`, `examples/arena.dt`, `examples/net.dt`, and `examples/http.dt` compile to **17 KB** standalone ARM64 Mach-O executables with zero C runtime and zero `printf` dependency.
-- **Fast execution by design.** The compiler includes a general register peephole (`try_load_slot_pair`), general tail-call optimization (`TCO`), `O(1)` 64-bit-safe closed-form reduction for triangular-sum recursion, and an LLVM IR backend (`dit llvm`, incl. `if/else` `br i1` + `phi`, `S`/`L`/`W`, `M`, `H`/`[`/`]`, `:`/`.`, `V`/`^`/`l`, `E`/`e`/`d`, and checked ops `+?`/`-?`/`*?`/`/?` with `@llvm.trap()`) verified with `clang -O3`.
-- **Turing-complete with memory & ownership safety.** Supports multi-digit functions (`f0`–`f63`), variable-arity calls (0–4 args), 8 register-allocated local slots (`0`–`7` → `w19`–`w26`), `let`/mutation (`L`), `while` loops (`W`), `if/else` (`~`), multi-statement sequences (`S`), recursion (`c<id>`), 64 KB bump/arena allocation (`H`), bounds-checked arrays (`[` / `]`), struct fields (`.` / `:`), `Vec<i32>` (`V` / `^` / `l`), tagged-union enums (`E` / `e` / `d`), zero-cost compile-time move checking (`M`), and raw syscall I/O (`P"..."`, `p`, `I`, `a`, `A`, `R"..."`, `O"..."`, `T`, `N`, `Z`).
-- **Enforced typed effects.** Functions declare side effects directly in their signature: `@i` (stdio/stdin/argv), `@f` (filesystem read/write), `@t` (clock), and `@n` (TCP socket). Missing effect declarations are rejected at check time with line-numbered JSON diagnostics.
-- **Recursive namespaced modules & native `kqueue` hot reload.** `u <path.dt> [+<offset>]` handles transitive deduplicated imports with collision-free ID offsets; `build/dit-watch` uses Darwin `kqueue` (`EVFILT_VNODE`) with 0% idle CPU.
-- **AI-agent-first tooling.** Inspired by [`anomalyco/blood`](https://github.com/anomalyco/blood), Dit ships `dit map`, `dit show <id>`, `dit guide`, `dit check --json`, and [`skills/dit/SKILL.md`](skills/dit/SKILL.md).
+- **Pure ARM64 bootstrap (zero C):** `build/dit` (**93 KB**) and the `kqueue` watcher `build/dit-watch` (**17 KB**) are written in pure macOS ARM64 assembly.
+- **Self-hosted & portable:** `compiler/ditc.dt` (**15 KB**, 10 pure-Dit functions) compiles **itself** to a byte-for-byte fixed point (`stage1.ll == stage2.ll`). Its portable LLVM IR bootstrap (`compiler/ditc.ll`, **297 KB**) builds on Linux, Windows, and macOS with `clang -O3`.
+- **Tiny native binaries:** Standalone programs compile to ~**17 KB** Mach-O executables with zero C runtime.
+- **Safe by default:** Checked arithmetic (`+? -? *? /?`), bounds-checked arrays/Vecs, zero-cost move checking (`M`), and enforced effect tags (`@i`, `@f`, `@t`, `@n`).
 
-## Benchmarks
+## How It Works
 
-Measured on **Apple Silicon (macOS ARM64)** comparing `dit v0.6+` (with TCO, register peephole, and closed-form reduction) against `rustc 1.93.1 (-O)` and `go 1.26.4` on `sum_to(10000, 0)` × **5,000** runs (best of 7):
+Dit uses three lossless views of the same program:
 
-| Metric | **Dit** | Rust (`-O`) | Go (`1.26.4`) |
-|---|---:|---:|---:|
-| **Source size** | **18 B** (`.dtu`) / 28 B (`.dt`) | 312 B | 242 B |
-| **Compile time** | **139.8 ms** | 766.4 ms | 2,210.7 ms |
-| **Binary size** | **16.9 KB** | 465 KB | 2.21 MB |
-| **Runtime** | **3.21 ms** | 3.37 ms | 263.22 ms |
+```text
+.dtu (ultra-compact)  <── compact / expand ──>  .dt (canonical source)
+                                                   ├── check [--json] / map / show / test
+                                                   ├── compile (native ARM64) | llvm (LLVM IR)
+                                                   └── render / pack --map  <──>  Rust-like view (human)
+```
 
-> *Honesty note:* The `3.21 ms` result on `sum_to` comes from the `O(1)` closed-form pass matching LLVM's Gauss-series optimization on Rust, combined with Dit's 27× smaller binary startup. General-purpose large-program optimization (via an LLVM IR `--release` backend) is planned on the [ROADMAP.md](ROADMAP.md).
+- **`.dt`** — canonical ASCII source of truth.
+- **`.dtu`** — ultra-compact storage/token format.
+- **`.dt.map`** — optional symbol map storing real function and parameter names for human-readable views.
 
 ## Quickstart
 
-Requires **macOS on Apple Silicon** with Xcode Command Line Tools (`as`, `ld`).
+### macOS Apple Silicon (no `clang` required)
 
 ```sh
-make                          # builds build/dit (93 KB) and build/dit-watch (17 KB)
-make test                     # runs all 95 end-to-end tests including native ARM64, ditc & clang -O3
-make run-file FILE=examples/hello.dt   # check -> compile -> assemble -> link -> run
+make                                  # builds build/dit (93 KB) and build/dit-watch (17 KB)
+make test                             # runs all 96 end-to-end tests
+make run-file FILE=examples/hello.dt  # check -> compile -> assemble -> link -> run
+make watch FILE=examples/app.dt       # native kqueue hot-reload watcher
 ```
 
-### Cross-OS Bootstrap (Linux / Windows / macOS, no macOS required)
+### Linux / Windows / macOS (portable LLVM IR bootstrap)
 
 ```sh
 clang -O3 -x ir compiler/ditc.ll -o ditc
@@ -67,19 +55,11 @@ printf '%s\n' 'f0 ii>i +01' | ./ditc > add.ll
 clang -O3 -x ir -c add.ll -o add.o
 ```
 
-`compiler/ditc.ll` is generated directly from the pure-Dit self-hosted prototype `compiler/ditc.dt` via `dit llvm` and uses portable LLVM IR (`@getchar` / `@putchar`).
-
-For **Linux ARM64 without `clang` or `libc`**, `compiler/ditc-linux-arm64.dt` emits pure ELF64 AArch64 GNU assembly (`_start`, `svc #0` syscalls `63`/`64`/`93`):
+### Linux ARM64 (no `clang`, no `libc`)
 
 ```sh
 ./ditc-linux < examples/loop.dt > loop.s
 as -o loop.o loop.s && ld -o loop loop.o && ./loop
-```
-
-Hot reload watcher:
-
-```sh
-make watch FILE=examples/app.dt
 ```
 
 ## Examples
@@ -90,15 +70,13 @@ make watch FILE=examples/app.dt
 f0 >v@i P"Hello, Dit!\n"
 ```
 
-Compiles to a **17 KB** standalone native binary that prints `Hello, Dit!`.
-
 ### While Loop (`examples/loop.dt` — 47 bytes)
 
 ```text
 f0 >v@i S L0#1 S L1#0 S W<0#6 S L1+10 L0+0#1 p 1
 ```
 
-Rendered via `./build/dit render examples/loop.dt examples/loop.dt.map`:
+Rendered for humans (`dit render examples/loop.dt examples/loop.dt.map`):
 
 ```rust
 fn main() -> () /* @i */ {
@@ -110,62 +88,68 @@ fn main() -> () /* @i */ {
 }
 ```
 
-Output when compiled & executed: `15`.
-
-### File I/O, Stdin Pipe, CLI Args, Clock & Bounds-Checked Arrays
+### Common One-Liners
 
 ```text
-f0 >v@f R"examples/hello.dt"                                    # file read (29 B)
-f0 >v@f S O"out.txt" "hi from dit!\n" R"out.txt"                # file write + read
-f0 >v@i I                                                       # stdin -> stdout pipe (9 B)
-f0 >v@i S p a A                                                 # print argc + argv[1] (15 B)
-f0 >v@it p T                                                    # live Unix timestamp (13 B)
-f0 >v@i S [#0 #42 S [#1 #58 p +]#0 ]#1                          # bounds-checked array -> 100
+f0 >v@f R"examples/hello.dt"                      # read file to stdout
+f0 >v@f S O"out.txt" "hi!\n" R"out.txt"           # write then read file
+f0 >v@i I                                         # pipe stdin -> stdout
+f0 >v@i S p a A                                   # print argc and argv[1]
+f0 >v@it p T                                      # print Unix timestamp
+f0 >v@i S [#0 #42 S [#1 #58 p +]#0 ]#1            # bounds-checked array -> 100
 ```
-
-### Ultra-Compact Math (`examples/math.dtu` — 30 bytes for 5 functions)
-
-```text
-2?+?01
-2+01
-2b=01
-2-01
-2?/?01
-```
-
-Includes `checked_add`, `add`, `eq`, `sub`, and `checked_div` — expandable losslessly back to canonical `.dt` with `dit expand` and rendered to Rust-like code with `dit render`.
 
 ## CLI Commands
 
-| Command | Description |
+| Command | Purpose |
 |---|---|
-| `dit check [--json] [file.dt]` | Validate IDs, types, effects (`@i/@f/@n/@t/@m`), and slot bounds with line numbers |
-| `dit map [file.dt]` | Print compact signature-only overview (token-saving for AI agents) |
-| `dit show <id> [file.dt]` | Print a single function definition `f<id>` |
-| `dit compact [file.dt]` | Encode canonical `.dt` to ultra-compact `.dtu` |
-| `dit expand [file.dtu]` | Expand ultra-compact `.dtu` back to canonical `.dt` |
+| `dit check [--json] [file.dt]` | Validate syntax, types, effects, moves, and slot bounds |
+| `dit map [file.dt]` | List compact function signatures (saves tokens) |
+| `dit show <id> [file.dt]` | Print a single function `f<id>` |
+| `dit compact [file.dt]` / `expand [file.dtu]` | Convert between `.dt` and `.dtu` |
 | `dit render [file.dt] [file.dt.map]` | Render `.dt` to human-editable Rust-like code |
-| `dit pack [--map out.dt.map] [file.rs]` | Pack human-edited Rust-like code back to `.dt` (+ `.dt.map`) |
+| `dit pack [--map out.dt.map] [file.rs]` | Pack Rust-like code back to `.dt` (+ `.dt.map`) |
 | `dit compile [file.dt]` | Emit native macOS ARM64 assembly (`.s`) |
-| `dit llvm [file.dt]` | Emit LLVM IR (`.ll`) verified with `clang -O3` |
-| `dit test [file.dt]` | Run built-in `t<id>` assertions with hardware overflow checks |
-| `dit guide` | Print compact AI agent cheat sheet |
+| `dit llvm [file.dt]` | Emit portable LLVM IR (`.ll`) |
+| `dit test [file.dt]` | Run inline `t<id>` assertions |
+| `dit guide` | Print the compact AI-agent cheat sheet |
 | `dit version` | Print compiler version (`0.13.0-alpha`) |
-| `dit help` | Print CLI usage |
 
-## Documentation
+## For AI Agents
 
-- [SPEC.md](SPEC.md) — language specification
-- [ROADMAP.md](ROADMAP.md) — current status and milestones toward v1.0
-- [skills/dit/SKILL.md](skills/dit/SKILL.md) — compact coding-agent skill
+- **Entry point:** Read [`skills/dit/SKILL.md`](skills/dit/SKILL.md) or run `build/dit guide`.
+- **Save context:** Use `dit map` and `dit show <id>` before reading full files.
+- **Verify edits:** Always run `dit check --json <file.dt>` and check `"ok":true`.
+- **Effects (after return type, omit if pure):** `@i` stdio/stdin/argv, `@f` filesystem, `@t` clock, `@n` TCP/HTTP.
+- **Syntax essentials:** Prefix notation. `f<id> <params>><ret>[@eff] <body>`. Slots `0`–`7`, literals `#<n>`, calls `c<id>`, `S` seq, `L` let, `W` while, `~` if/else, `M` move, `H` alloc, `[`/`]` array, `:`/`.` struct, `V`/`^`/`l` fixed Vec, `D`/`G`/`g`/`l` dynamic Vec, `E`/`e`/`d` enum, `q`/`w` byte I/O, `P`/`p`/`I`/`R`/`O`/`T`/`N`/`Z` syscalls.
+- **Key files:**
+  - `src/dit.s` — pure macOS ARM64 stage-0 compiler
+  - `compiler/ditc.dt` — fixed-point self-hosted compiler (emits LLVM IR, enforces `@i/@f/@t`)
+  - `compiler/ditc.ll` — committed portable LLVM IR bootstrap
+  - `compiler/ditc-linux-arm64.dt` — pure Linux AArch64 ELF64 backend
+  - `tools/dit-watch.s` — native `kqueue` file watcher
+  - [SPEC.md](SPEC.md) — full language spec · [ROADMAP.md](ROADMAP.md) — current progress
+
+## Benchmarks
+
+Apple Silicon (macOS ARM64), `sum_to(10000, 0)` × **5,000** runs (best of 7):
+
+| Metric | **Dit** | Rust (`-O`) | Go (`1.26.4`) |
+|---|---:|---:|---:|
+| **Source size** | **18 B** (`.dtu`) / 28 B (`.dt`) | 312 B | 242 B |
+| **Compile time** | **139.8 ms** | 766.4 ms | 2,210.7 ms |
+| **Binary size** | **16.9 KB** | 465 KB | 2.21 MB |
+| **Runtime** | **3.21 ms** | 3.37 ms | 263.22 ms |
+
+> *Note:* The `sum_to` benchmark hits Dit's `O(1)` closed-form reduction (matching LLVM's Gauss-series optimization on Rust). It is a micro-benchmark, not a claim about all workloads.
 
 ## Status
 
-Dit is an active **alpha compiler (`v0.13.0-alpha`)** with **95/95 end-to-end tests passing**, including **true fixed-point self-hosting** (`compiler/ditc.dt` **14 KB**, 10 pure-Dit functions: `stage1.ll == stage2.ll` byte-for-byte!), the portable cross-OS bootstrap `compiler/ditc.ll` (**278 KB**), and the pure Linux ARM64 ELF64 backend `compiler/ditc-linux-arm64.dt` (zero `clang`, zero `libc`). It is not yet recommended for production workloads.
+Dit is an active **alpha (`v0.13.0-alpha`)** with **96/96 end-to-end tests passing**. It is not yet recommended for production workloads.
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+MIT License — see [LICENSE](LICENSE).
 
 ## Disclaimer
 

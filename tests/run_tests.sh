@@ -662,7 +662,7 @@ ok "self-hosted ditc compiles V/^/l, E/e/d, M, and checked ops (+? -? *? /?) und
 
 # 50. Self-hosted ditc compiles p, I, T, R, O (portable libc I/O) and runs end-to-end
 cat > "$TMP/ditc_io.dt" <<'EOF'
-f0 >v@i S p #42 S O"/tmp/dit_io_test.txt" "hello-ditc" R"/tmp/dit_io_test.txt"
+f0 >v@if S p #42 S O"/tmp/dit_io_test.txt" "hello-ditc" R"/tmp/dit_io_test.txt"
 f1 >v@i I
 f2 >i@t T
 EOF
@@ -685,5 +685,11 @@ grep -q 'mov x8, #93' "$TMP/loop_linux.s"
 grep -q 'svc #0' "$TMP/loop_linux.s"
 grep -q 'bl _dit_pi' "$TMP/loop_linux.s"
 ok "compiler/ditc-linux-arm64.dt emits pure Linux AArch64 ELF64 assembly (zero clang, zero libc)"
+
+# 52. Self-hosted ditc statically enforces @i, @f, @t effects and reports exact errors
+printf '%s\n' 'f0 >v P"hi"' | "$TMP/ditc_portable" | grep -q 'ERROR: missing required effect @i'
+printf '%s\n' 'f0 >v R"a"' | "$TMP/ditc_portable" | grep -q 'ERROR: missing required effect @f'
+printf '%s\n' 'f0 >i T' | "$TMP/ditc_portable" | grep -q 'ERROR: missing required effect @t'
+ok "self-hosted ditc enforces @i, @f, @t effects with clear error reporting"
 
 echo "All $pass tests passed."
