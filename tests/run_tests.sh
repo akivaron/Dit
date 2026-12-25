@@ -12,8 +12,8 @@ ok() {
 }
 
 # 1. Version
-"$DIT" version | grep -q "0.11.0-alpha"
-ok "version prints 0.11.0-alpha"
+"$DIT" version | grep -q "0.12.0-alpha"
+ok "version prints 0.12.0-alpha"
 
 # 2. Map (signature overview)
 "$DIT" map examples/math.dt > "$TMP/map.out"
@@ -361,5 +361,14 @@ ok "bounds-checked array load traps cleanly on out-of-bounds index (exit 2)"
 "$DIT" llvm examples/math.dt > "$TMP/math.ll"
 clang -O3 -x ir -c "$TMP/math.ll" -o "$TMP/math_ll.o"
 ok "dit llvm emits valid LLVM IR compiled by clang -O3"
+
+# 22. v0.12.0-alpha module import deduplication
+cat > "$TMP/dup_imp.dt" <<'EOF'
+u examples/math.dt
+u examples/math.dt
+f5 ii>i c1 0 1
+EOF
+"$DIT" check --json "$TMP/dup_imp.dt" | grep -q '{"ok":true,"functions":6,"errors":\[\]}'
+ok "module import deduplicates repeated u examples/math.dt cleanly"
 
 echo "All $pass tests passed."

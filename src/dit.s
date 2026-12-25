@@ -410,11 +410,13 @@ load_input_arg:
 // Expands lines of the form `u <path.dt>` in in_buf by splicing `f...` lines
 // from each imported file into in_buf (single level, zero bloat).
 resolve_imports:
-    stp     x29, x30, [sp, #-64]!
+    stp     x29, x30, [sp, #-96]!
     mov     x29, sp
     stp     x19, x20, [sp, #16]
     stp     x21, x22, [sp, #32]
     stp     x23, x24, [sp, #48]
+    stp     x25, x26, [sp, #64]
+    stp     x27, x28, [sp, #80]
 
     // Quick scan: if no line starts with "u ", return unchanged immediately
     adrp    x19, in_buf@PAGE
@@ -462,6 +464,9 @@ resolve_imports:
     add     x20, x19, x22           // end of copy
     adrp    x21, in_buf@PAGE
     add     x21, x21, in_buf@PAGEOFF // dst in_buf
+    mov     x25, #0                 // seen_count = 0
+    adrp    x26, param_names@PAGE
+    add     x26, x26, param_names@PAGEOFF // reuse 10*64B slot table
 
 .Limp_line:
     cmp     x19, x20
@@ -501,6 +506,33 @@ resolve_imports:
     bl      skip_to_eol
 .Limp_path_done:
     strb    wzr, [x23, x24]
+
+    // Deduplicate: skip if tmp_ident already in param_names[0..x25)
+    mov     x27, #0
+.Limp_dedup:
+    cmp     x27, x25
+    b.ge    .Limp_add_seen
+    adrp    x0, tmp_ident@PAGE
+    add     x0, x0, tmp_ident@PAGEOFF
+    lsl     x28, x27, #6
+    add     x1, x26, x28
+    bl      str_eq
+    cbnz    x0, .Limp_line          // already imported — skip!
+    add     x27, x27, #1
+    b       .Limp_dedup
+.Limp_add_seen:
+    cmp     x25, #10
+    b.ge    .Limp_load_mod
+    lsl     x28, x25, #6
+    add     x1, x26, x28
+    adrp    x0, tmp_ident@PAGE
+    add     x0, x0, tmp_ident@PAGEOFF
+.Limp_cp_seen:
+    ldrb    w2, [x0], #1
+    strb    w2, [x1], #1
+    cbnz    w2, .Limp_cp_seen
+    add     x25, x25, #1
+.Limp_load_mod:
 
     // Read module file into mod_buf
     adrp    x0, tmp_ident@PAGE
@@ -559,10 +591,12 @@ resolve_imports:
 .Limp_err:
     mov     x0, #-1
 .Limp_ret:
+    ldp     x27, x28, [sp, #80]
+    ldp     x25, x26, [sp, #64]
     ldp     x23, x24, [sp, #48]
     ldp     x21, x22, [sp, #32]
     ldp     x19, x20, [sp, #16]
-    ldp     x29, x30, [sp], #64
+    ldp     x29, x30, [sp], #96
     ret
 
 flush_out:
@@ -5531,7 +5565,7 @@ ll_call_4:      .asciz ")\n"
 
 .section __TEXT,__const
 .align 2
-msg_version:    .ascii "dit 0.11.0-alpha (arm64-apple-darwin)\n"
+msg_version:    .ascii "dit 0.12.0-alpha (arm64-apple-darwin)\n"
 .equ msg_version_len, . - msg_version
 
 msg_usage:      .ascii "dit v0.6 — AI-Native Compact Language (ARM64 Assembly Bootstrap)\nusage:\n  dit check   [--json] [file.dt]\n  dit map     [file.dt]\n  dit show    <id> [file.dt]\n  dit compact [file.dt]\n  dit expand  [file.dtu]\n  dit render  [file.dt] [file.dt.map]\n  dit pack    [--map out.dt.map] [file.rs]\n  dit compile [file.dt]\n  dit test    [file.dt]\n  dit guide\n  dit version\n  dit help\n"

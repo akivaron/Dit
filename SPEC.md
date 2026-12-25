@@ -1,4 +1,4 @@
-# Dit Specification v0.10.0-alpha (AI-Native Compact Language)
+# Dit Specification v0.12.0-alpha (AI-Native Compact Language)
 
 Dit is an ultra-compact, AI-first systems language with dual-view bidirectional tooling and a pure ARM64 macOS native backend (52 KB compiler, zero C code).
 
@@ -52,4 +52,4 @@ t<id> <fn_id> <arg0> <arg1> <expected|none>  # built-in assertion
 
 ## 4. CLI Commands
 
-`check [--json]`, `map`, `show <id>`, `compact`, `expand`, `render`, `pack [--map out.dt.map]`, `compile`, `test`, `guide`, `version`, `help`.
+`check [--json]`, `map`, `show <id>`, `compact`, `expand`, `render`, `pack [--map out.dt.map]`, `compile`, `llvm`, `test`, `guide`, `version`, `help`.
