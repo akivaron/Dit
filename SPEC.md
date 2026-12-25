@@ -1,88 +1,55 @@
-# Dit Specification v0.6 (AI-Native Compact Language)
+# Dit Specification v1.5.0-alpha (AI-Native Compact Language)
 
-Dit is an ultra-compact, AI-first systems language with dual-view bidirectional tooling and a pure ARM64 macOS native backend.
+Dit is an ultra-compact, AI-first systems language with dual-view bidirectional tooling and a pure ARM64 macOS native backend (52 KB compiler, zero C code).
 
 ## Architecture (3 Views)
 
-- **`*.dtu`** — ultra-compact format for maximum context/token savings (default `i32` arity shorthand, implicit function IDs, stripped spaces).
-- **`*.dt`** — canonical ASCII source of truth used by `check`, `test`, `compile`, `map`, and `show`.
-- **`*.dt.map`** — optional symbol map storing human function & parameter names for lossless `render` ↔ `pack`.
+- **`*.dtu`** — ultra-compact format (`dit compact` / `dit expand`).
+- **`*.dt`** — canonical ASCII source of truth (`check`, `test`, `compile`, `map`, `show`).
+- **`*.dt.map`** — optional symbol map storing human function & parameter names (`render` / `pack --map`).
 
-## 1. Types
+## 1. Types & Effects
 
-| Code | Human (Rust-like) |
+- Types: `i` (`i32`), `I` (`i64`), `u` (`u32`), `U` (`u64`), `b` (`bool`), `s` (`String`), `v` (`()`), `?T` (`Option<T>`), `!T` (`Result<T, E>`).
+- Effects (optional `@<eff>` after return type, omit = pure):
+  - `@i` — stdio / stdin pipe / argv print (enforced for `P`, `p`, `I`, `A`).
+  - `@f` — filesystem read/write (enforced for `R`, `O`).
+  - `@t` — clock (enforced for `T`).
+  - `@n`, `@m` — reserved effect tags.
+
+## 2. Declarations & Modules
+
+```text
+u <path.dt>                                  # splice f... lines from module
+f<id> <param_types>><ret_type>[@<eff>] <expr> # id: 0..9
+t<id> <fn_id> <arg0> <arg1> <expected|none>  # built-in assertion
+```
+
+## 3. Expressions & Statements (Prefix, No Parens)
+
+| Token | Meaning |
 |---|---|
-| `i` | `i32` |
-| `I` | `i64` |
-| `u` | `u32` |
-| `U` | `u64` |
-| `b` | `bool` |
-| `s` | `String` |
-| `v` | `()` |
-| `?T` | `Option<T>` |
-| `!T` | `Result<T, E>` |
+| `0`..`3` | Register-allocated param/local slot (`w19`..`w22`) |
+| `#<n>` | Signed 32-bit integer literal |
+| `+?` `-?` `*?` `/?` | Checked arithmetic (`T, T -> ?T`) |
+| `+` `-` `*` `/` | Arithmetic (`T, T -> T`) |
+| `=` `!` `<` `>` | Comparison (`T, T -> b`) |
+| `~ <c> <t> <e>` | Conditional branch (`if`/`else`) |
+| `S <e1> <e2>` | Multi-statement sequence |
+| `L <slot> <val>` | Let / mutate local slot (`0`..`3`) |
+| `W <cond> <body>` | `while` loop |
+| `c<id> <a0> <a1>` | Call function `f<id>` (supports recursion + TCO) |
+| `[ <idx> <val>` | Bounds-checked array store (`0 <= idx < 1024`, traps exit `2`) |
+| `] <idx>` | Bounds-checked array load (`0 <= idx < 1024`, traps exit `2`) |
+| `P"<str>"` | Print string literal (`@i`) |
+| `p <expr>` | Print signed `i32` + newline (`@i`) |
+| `I` | Stream `stdin -> stdout` (`@i`) |
+| `a` | Return `argc` (`i32`) |
+| `A` | Print `argv[1]` + newline (`@i`) |
+| `R"<path>"` | Read file & print to stdout (`@f`) |
+| `O"<path>" "<data>"` | Write file (`@f`) |
+| `T` | Current Unix epoch seconds (`@t`) |
 
-## 2. Typed Effects
+## 4. CLI Commands
 
-Optional 1-character effect tags placed immediately after the return type using `@`:
-
-`@i` (stdio), `@f` (fs), `@n` (network), `@t` (clock), `@m` (mutable state). Omitting `@` marks a **pure** function.
-
-## 3. Function Declaration
-
-**Canonical (`.dt`):**
-```text
-f<id> <param_types>><ret_type>[@<effects>] <expr>
-```
-
-**Ultra-compact (`.dtu`):**
-Line index `0, 1, 2, ...` is the implicit function ID. For all-`i32` parameters:
-- `<arity><expr>` → `(<arity> x i32) -> i32`
-- `<arity>?<expr>` → `(<arity> x i32) -> Option<i32>`
-- `<arity>!<expr>` → `(<arity> x i32) -> Result<i32, E>`
-- `<arity>b<expr>` → `(<arity> x i32) -> bool`
-
-Spaces between fixed-arity prefix tokens are stripped (except after `#<digits>` when followed by a digit or `-`).
-
-Non-`i32` or effect-annotated signatures remain explicit (lossless fallback).
-
-## 4. Prefix Expressions (no parentheses)
-
-| Compact | Meaning | Human (Rust-like) |
-|---|---|---|
-| `0`..`9` | Parameter slot | `a`, `b`, ... |
-| `#<n>` | Signed 32-bit integer literal | `42`, `-5` |
-| `+?` `-?` `*?` `/?` | Checked arithmetic (`T, T -> ?T`) | `e1.checked_add(e2)`, ... |
-| `+` `-` `*` `/` | Arithmetic (`T, T -> T`) | `e1 + e2`, ... |
-| `=` `!` `<` `>` | Comparison (`T, T -> b`) | `e1 == e2`, ... |
-| `~ <cond> <then> <else>` | Conditional branch (`b, T, T -> T`) | `if cond { then } else { else }` |
-| `c<id> <a0> <a1>` | Call function `f<id>` (recursion supported) | `name(a0, a1)` |
-
-## 5. Built-in Tests
-
-```text
-t<id> <fn_id> <arg0> <arg1> <expected|none>
-```
-
-## 6. Sidecar Symbol Map (`*.dt.map`)
-
-```text
-<id>=<fn_name>:<param0>,<param1>,...
-```
-
-## 7. CLI Commands
-
-| Command | Purpose |
-|---|---|
-| `dit check [--json] [file.dt]` | Static checker for IDs, types, effects, and slot bounds |
-| `dit map [file.dt]` | Print compact signature map without bodies |
-| `dit show <id> [file.dt]` | Print a single function definition `f<id>` |
-| `dit compact [file.dt]` | Encode canonical `.dt` to ultra-compact `.dtu` |
-| `dit expand [file.dtu]` | Expand ultra-compact `.dtu` back to canonical `.dt` |
-| `dit render [file.dt] [file.dt.map]` | Render `.dt` to human-editable Rust-like code |
-| `dit pack [--map out.dt.map] [file.rs]` | Pack human-edited Rust-like code back to `.dt` (+ `.dt.map`) |
-| `dit compile [file.dt]` | Emit native macOS ARM64 assembly (`.s`) |
-| `dit test [file.dt]` | Run built-in `t<id>` tests directly in ARM64 |
-| `dit guide` | Print compact AI agent cheat sheet |
-| `dit version` | Print version |
-| `dit help` | Print usage |
+`check [--json]`, `map`, `show <id>`, `compact`, `expand`, `render`, `pack [--map out.dt.map]`, `compile`, `test`, `guide`, `version`, `help`.

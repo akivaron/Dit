@@ -3,39 +3,23 @@ name: dit
 description: Write, check, test, compact, expand, render, pack, and compile ultra-compact AI-native Dit (.dt / .dtu) programs.
 ---
 
-# Dit v0.6
+# Dit v1.5.0-alpha
 
-Ultra-compact ASCII-only language for AI agents with optional `*.dt.map` human symbol maps and a pure ARM64 macOS backend.
+Pure ARM64 macOS compiler (52 KB, zero C). 49/49 end-to-end tests passing.
 
-## Workflow
-- Survey signatures cheaply: `dit map file.dt`
-- Inspect one function: `dit show 2 file.dt`
-- Type/effect/slot check (JSON for agents): `dit check --json file.dt`
-- Compress / decompress ultra form: `dit compact file.dt` / `dit expand file.dtu`
-- Run built-in tests: `dit test file.dt`
-- Emit native ARM64 assembly: `dit compile file.dt`
-- Human audit/edit round-trip: `dit render file.dt file.dt.map` -> edit -> `dit pack --map file.dt.map edited.rs > file.dt`
-- Cheat sheet: `dit guide`
+## Commands
+- `dit map file.dt` | `dit show <id> file.dt` | `dit guide`
+- `dit check [--json] file.dt` (line-numbered errors + enforced `@i`, `@f`, `@t` effects)
+- `dit test file.dt` (hardware overflow + div-by-zero checks)
+- `dit compact file.dt` / `dit expand file.dtu`
+- `dit render file.dt file.dt.map` / `dit pack --map file.dt.map edited.rs`
+- `dit compile file.dt` (AAPCS64 + TCO + register peephole + `O(1)` Gauss reduction)
+- `make run-file FILE=file.dt` | `make watch FILE=file.dt`
 
-## Syntax (v0.6)
-- **Canonical (`.dt`):** `f<id> <ptypes>><ret>[@<eff>] <expr>`
-- **Ultra (`.dtu`):** implicit line ID, default `i32` arity (`2`=`ii>i`, `2?`=`ii>?i`, `2!`=`ii>!i`, `2b`=`ii>b`), no spaces between fixed-arity tokens (space only after `#<n>` before a digit/`-`).
-- **Types:** `i` `i32`, `I` `i64`, `u` `u32`, `U` `u64`, `b` `bool`, `s` `String`, `v` `()`, `?T` `Option<T>`, `!T` `Result<T, E>`
-- **Effects (omit = pure):** `@i` stdio, `@f` fs, `@n` net, `@t` clock, `@m` state
-- **Prefix expr:** `0`..`9` slot, `#<n>` int lit, `+? -? *? /?` checked ops, `+ - * /` arith, `= ! < >` cmp, `~ <c> <t> <e>` if/else, `c<id> <a0> <a1>` call
-- **Test:** `t<id> <fn> <a0> <a1> <exp|none>`
-- **Symbol map:** `<id>=<fn_name>:<param0>,<param1>,...`
-
-## Example
-Canonical (`math.dt`):
-```text
-f0 ii>?i +?01
-f1 ii>i +01
-f2 ii>b =01
-```
-Ultra (`math.dtu`):
-```text
-2?+?01
-2+01
-2b=01
-```
+## Syntax Summary
+- Module: `u path.dt` | Func: `f<id> <ptypes>><ret>[@eff] <expr>` | Test: `t<id> <fn> <a0> <a1> <exp|none>`
+- Types: `i` `i32`, `I` `i64`, `u` `u32`, `U` `u64`, `b` `bool`, `s` `String`, `v` `()`, `?T`, `!T`
+- Effects: `@i` stdio/stdin/argv, `@f` fs read/write, `@t` clock
+- Control/Data: `0..3` slots, `#<n>` int, `S` seq, `L <slot> <val>` let/assign, `W <c> <b>` while, `~ <c> <t> <e>` if/else, `c<id> <a> <b>` call, `[ <i> <v>` store, `] <i>` load (bounds-checked)
+- Ops: `+? -? *? /?` checked, `+ - * /` arith, `= ! < >` cmp
+- Syscalls: `P"..."` print, `p <e>` println int, `I` stdin->stdout, `a` argc, `A` print argv[1], `R"p"` cat file, `O"p" "d"` write file, `T` unix time
