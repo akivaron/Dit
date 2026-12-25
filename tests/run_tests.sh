@@ -12,8 +12,8 @@ ok() {
 }
 
 # 1. Version
-"$DIT" version | grep -q "0.12.0-alpha"
-ok "version prints 0.12.0-alpha"
+"$DIT" version | grep -q "0.13.0-alpha"
+ok "version prints 0.13.0-alpha"
 
 # 2. Map (signature overview)
 "$DIT" map examples/math.dt > "$TMP/map.out"
@@ -370,5 +370,22 @@ f5 ii>i c1 0 1
 EOF
 "$DIT" check --json "$TMP/dup_imp.dt" | grep -q '{"ok":true,"functions":6,"errors":\[\]}'
 ok "module import deduplicates repeated u examples/math.dt cleanly"
+
+# 23. v0.13.0-alpha expanded dit pack round-trip (I/O + if/else)
+"$DIT" render examples/hello.dt examples/hello.dt.map | "$DIT" pack > "$TMP/hello.pk"
+diff -u examples/hello.dt "$TMP/hello.pk"
+ok "round-trip hello.dt render -> pack preserves @i and P\"...\""
+
+"$DIT" render examples/echo.dt | "$DIT" pack > "$TMP/echo.pk"
+diff -u examples/echo.dt "$TMP/echo.pk"
+ok "round-trip echo.dt render -> pack preserves @i and I"
+
+"$DIT" render examples/cat.dt | "$DIT" pack > "$TMP/cat.pk"
+diff -u examples/cat.dt "$TMP/cat.pk"
+ok "round-trip cat.dt render -> pack preserves @f and R\"...\""
+
+printf '%s\n' 'fn max(a: i32, b: i32) -> i32 { if a < b { b } else { a } }' | "$DIT" pack > "$TMP/max.pk"
+[ "$(cat "$TMP/max.pk")" = "f0 ii>i ~<01 1 0" ]
+ok "dit pack encodes if/else expression to 'f0 ii>i ~<01 1 0'"
 
 echo "All $pass tests passed."

@@ -4736,11 +4736,172 @@ cmd_pack_exec:
     b.ne    .Lpk_err
     bl      skip_ws_all
 
+    // Check for keyword/syscall bodies before falling back to <ident>.method / <ident> op <ident>
+    mov     x26, x19                // save body start for backtrack
+    bl      read_ident_tmp
+
+    // print("...") -> P"..."
+    adrp    x0, tmp_ident@PAGE
+    add     x0, x0, tmp_ident@PAGEOFF
+    adrp    x1, pk_print@PAGE
+    add     x1, x1, pk_print@PAGEOFF
+    bl      str_eq
+    cbnz    x0, .Lpk_do_print
+
+    // read_print("...") -> R"..."
+    adrp    x0, tmp_ident@PAGE
+    add     x0, x0, tmp_ident@PAGEOFF
+    adrp    x1, pk_cat@PAGE
+    add     x1, x1, pk_cat@PAGEOFF
+    bl      str_eq
+    cbnz    x0, .Lpk_do_cat
+
+    // pipe_stdin() -> I
+    adrp    x0, tmp_ident@PAGE
+    add     x0, x0, tmp_ident@PAGEOFF
+    adrp    x1, pk_stdin@PAGE
+    add     x1, x1, pk_stdin@PAGEOFF
+    bl      str_eq
+    cbnz    x0, .Lpk_do_stdin
+
+    // time_now() -> T
+    adrp    x0, tmp_ident@PAGE
+    add     x0, x0, tmp_ident@PAGEOFF
+    adrp    x1, pk_time@PAGE
+    add     x1, x1, pk_time@PAGEOFF
+    bl      str_eq
+    cbnz    x0, .Lpk_do_time
+
+    // if <lhs> <op> <rhs> { <then> } else { <else> } -> ~<op><l><r> <t> <e>
+    adrp    x0, tmp_ident@PAGE
+    add     x0, x0, tmp_ident@PAGEOFF
+    adrp    x1, pk_if@PAGE
+    add     x1, x1, pk_if@PAGEOFF
+    bl      str_eq
+    cbnz    x0, .Lpk_do_if
+
+    // Fall through to existing parameter lookup using tmp_ident
+    bl      lookup_param_slot
+    cmp     x0, #0
+    b.lt    .Lpk_err
+    mov     x24, x0
+    b       .Lpk_after_lhs
+
+.Lpk_do_print:
+    mov     w0, #'P'
+    b       .Lpk_cp_str_call
+.Lpk_do_cat:
+    mov     w0, #'R'
+.Lpk_cp_str_call:
+    strb    w0, [x21], #1
+    cmp     x19, x20
+    b.ge    .Lpk_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'('
+    b.ne    .Lpk_err
+    cmp     x19, x20
+    b.ge    .Lpk_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'"'
+    b.ne    .Lpk_err
+    strb    w0, [x21], #1
+.Lpk_cps_loop:
+    cmp     x19, x20
+    b.ge    .Lpk_err
+    ldrb    w0, [x19], #1
+    strb    w0, [x21], #1
+    cmp     w0, #'"'
+    b.ne    .Lpk_cps_loop
+    b       .Lpk_end_body
+
+.Lpk_do_stdin:
+    mov     w0, #'I'
+    strb    w0, [x21], #1
+    b       .Lpk_end_body
+
+.Lpk_do_time:
+    mov     w0, #'T'
+    strb    w0, [x21], #1
+    b       .Lpk_end_body
+
+.Lpk_do_if:
+    mov     w0, #'~'
+    strb    w0, [x21], #1
+    bl      skip_hspace
+    // condition: <lhs> <op> <rhs>
     bl      read_ident_tmp
     bl      lookup_param_slot
     cmp     x0, #0
     b.lt    .Lpk_err
     mov     x24, x0
+    bl      skip_hspace
+    ldrb    w0, [x19], #1
+    cmp     w0, #'<'
+    b.eq    .Lpk_if_op
+    cmp     w0, #'>'
+    b.eq    .Lpk_if_op
+    cmp     w0, #'='
+    b.ne    .Lpk_if_ne
+    add     x19, x19, #1
+    b       .Lpk_if_op
+.Lpk_if_ne:
+    cmp     w0, #'!'
+    b.ne    .Lpk_err
+    add     x19, x19, #1
+.Lpk_if_op:
+    strb    w0, [x21], #1
+    bl      skip_hspace
+    bl      read_ident_tmp
+    bl      lookup_param_slot
+    cmp     x0, #0
+    b.lt    .Lpk_err
+    mov     x25, x0
+    add     w0, w24, #'0'
+    strb    w0, [x21], #1
+    add     w0, w25, #'0'
+    strb    w0, [x21], #1
+    mov     w0, #' '
+    strb    w0, [x21], #1
+    // { <then_slot> }
+.Lpk_if_lb1:
+    cmp     x19, x20
+    b.ge    .Lpk_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'{'
+    b.ne    .Lpk_if_lb1
+    bl      skip_ws_all
+    bl      read_ident_tmp
+    bl      lookup_param_slot
+    cmp     x0, #0
+    b.lt    .Lpk_err
+    add     w0, w0, #'0'
+    strb    w0, [x21], #1
+    mov     w0, #' '
+    strb    w0, [x21], #1
+    // else { <else_slot> }
+.Lpk_if_lb2:
+    cmp     x19, x20
+    b.ge    .Lpk_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'{'
+    b.ne    .Lpk_if_lb2
+    bl      skip_ws_all
+    bl      read_ident_tmp
+    bl      lookup_param_slot
+    cmp     x0, #0
+    b.lt    .Lpk_err
+    add     w0, w0, #'0'
+    strb    w0, [x21], #1
+    // Skip inner '}' of else branch before .Lpk_end_body skips outer '}'
+.Lpk_if_rb:
+    cmp     x19, x20
+    b.ge    .Lpk_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'}'
+    b.ne    .Lpk_if_rb
+    b       .Lpk_end_body
+
+.Lpk_after_lhs:
 
     bl      skip_hspace
     cmp     x19, x20
@@ -5408,6 +5569,11 @@ m_cadd:         .asciz "checked_add"
 m_csub:         .asciz "checked_sub"
 m_cmul:         .asciz "checked_mul"
 m_cdiv:         .asciz "checked_div"
+pk_print:       .asciz "print"
+pk_cat:         .asciz "read_print"
+pk_stdin:       .asciz "pipe_stdin"
+pk_time:        .asciz "time_now"
+pk_if:          .asciz "if"
 
 str_ck_ok1:     .asciz "ok: "
 str_ck_ok2:     .asciz " functions checked\n"
@@ -5565,7 +5731,7 @@ ll_call_4:      .asciz ")\n"
 
 .section __TEXT,__const
 .align 2
-msg_version:    .ascii "dit 0.12.0-alpha (arm64-apple-darwin)\n"
+msg_version:    .ascii "dit 0.13.0-alpha (arm64-apple-darwin)\n"
 .equ msg_version_len, . - msg_version
 
 msg_usage:      .ascii "dit v0.6 — AI-Native Compact Language (ARM64 Assembly Bootstrap)\nusage:\n  dit check   [--json] [file.dt]\n  dit map     [file.dt]\n  dit show    <id> [file.dt]\n  dit compact [file.dt]\n  dit expand  [file.dtu]\n  dit render  [file.dt] [file.dt.map]\n  dit pack    [--map out.dt.map] [file.rs]\n  dit compile [file.dt]\n  dit test    [file.dt]\n  dit guide\n  dit version\n  dit help\n"
