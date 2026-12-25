@@ -12,8 +12,8 @@ ok() {
 }
 
 # 1. Version
-"$DIT" version | grep -q "1.3.0-alpha"
-ok "version prints 1.3.0-alpha"
+"$DIT" version | grep -q "1.4.0-alpha"
+ok "version prints 1.4.0-alpha"
 
 # 2. Map (signature overview)
 "$DIT" map examples/math.dt > "$TMP/map.out"
@@ -321,5 +321,24 @@ ld -arch arm64 -lSystem -syslibroot "$SDK" -e _main -o "$TMP/echo" "$TMP/echo.o"
 echo "piped into dit" | "$TMP/echo" > "$TMP/echo.out"
 [ "$(cat "$TMP/echo.out")" = "piped into dit" ]
 ok "standalone ARM64 echo.dt streams stdin -> stdout (9-byte source!)"
+
+# 19. v1.4.0-alpha runtime CLI args: a (argc) and A (println argv[1], enforces @i)
+printf '%s\n' 'f0 >v A' | "$DIT" check --json > "$TMP/err_arg.json" || true
+grep -q '"error":"missing required effect @i"' "$TMP/err_arg.json"
+ok "check --json enforces @i effect for A argv[1] print"
+
+"$DIT" check --json examples/args.dt | grep -q '{"ok":true,"functions":1,"errors":\[\]}'
+ok "check --json validates examples/args.dt"
+
+"$DIT" compile examples/args.dt > "$TMP/args.s"
+as -arch arm64 -o "$TMP/args.o" "$TMP/args.s"
+ld -arch arm64 -lSystem -syslibroot "$SDK" -e _main -o "$TMP/args" "$TMP/args.o"
+"$TMP/args" hello_dit > "$TMP/args.out"
+cat > "$TMP/args.exp" <<'EOF'
+2
+hello_dit
+EOF
+diff -u "$TMP/args.exp" "$TMP/args.out"
+ok "standalone ARM64 args.dt prints argc (2) and argv[1] ('hello_dit')"
 
 echo "All $pass tests passed."

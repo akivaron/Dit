@@ -1482,6 +1482,26 @@ check_expr:
     b       .Lce_ret
 
 .Lce_not_stdin:
+    // argc (i32): a
+    cmp     w27, #'a'
+    b.ne    .Lce_not_argc
+    mov     w0, #'i'
+    mov     w1, #0
+    b       .Lce_ret
+
+.Lce_not_argc:
+    // print argv[1] + newline: A (enforces @i effect!)
+    cmp     w27, #'A'
+    b.ne    .Lce_not_argv
+    adrp    x0, err_has_io@PAGE
+    add     x0, x0, err_has_io@PAGEOFF
+    ldrb    w0, [x0]
+    cbz     w0, .Lce_no_io
+    mov     w0, #'v'
+    mov     w1, #0
+    b       .Lce_ret
+
+.Lce_not_argv:
     // Unix timestamp (seconds): T (enforces @t effect!)
     cmp     w27, #'T'
     b.ne    .Lce_not_time
@@ -1750,6 +1770,9 @@ cmd_compile_exec:
     adrp    x0, need_in_flag@PAGE
     add     x0, x0, need_in_flag@PAGEOFF
     strb    wzr, [x0]
+    adrp    x0, need_arg_flag@PAGE
+    add     x0, x0, need_arg_flag@PAGEOFF
+    strb    wzr, [x0]
 
     adrp    x0, cg_header@PAGE
     add     x0, x0, cg_header@PAGEOFF
@@ -1896,9 +1919,18 @@ cmd_compile_exec:
     adrp    x0, need_in_flag@PAGE
     add     x0, x0, need_in_flag@PAGEOFF
     ldrb    w0, [x0]
-    cbz     w0, .Lcg_emit_pool
+    cbz     w0, .Lcg_chk_arg
     adrp    x0, cg_in_helper@PAGE
     add     x0, x0, cg_in_helper@PAGEOFF
+    bl      emit_cstr
+
+.Lcg_chk_arg:
+    adrp    x0, need_arg_flag@PAGE
+    add     x0, x0, need_arg_flag@PAGEOFF
+    ldrb    w0, [x0]
+    cbz     w0, .Lcg_emit_pool
+    adrp    x0, cg_arg_helper@PAGE
+    add     x0, x0, cg_arg_helper@PAGEOFF
     bl      emit_cstr
 
 .Lcg_emit_pool:
@@ -2294,6 +2326,34 @@ compile_emit_expr:
     b       .Lcm_ret
 
 .Lcm_not_stdin:
+    // argc (i32): a
+    cmp     w24, #'a'
+    b.ne    .Lcm_not_argc
+    adrp    x0, need_arg_flag@PAGE
+    add     x0, x0, need_arg_flag@PAGEOFF
+    mov     w1, #1
+    strb    w1, [x0]
+    adrp    x0, cg_argc@PAGE
+    add     x0, x0, cg_argc@PAGEOFF
+    bl      emit_cstr
+    mov     x0, #0
+    b       .Lcm_ret
+
+.Lcm_not_argc:
+    // print argv[1] + newline: A
+    cmp     w24, #'A'
+    b.ne    .Lcm_not_argv
+    adrp    x0, need_arg_flag@PAGE
+    add     x0, x0, need_arg_flag@PAGEOFF
+    mov     w1, #1
+    strb    w1, [x0]
+    adrp    x0, cg_call_argv@PAGE
+    add     x0, x0, cg_call_argv@PAGEOFF
+    bl      emit_cstr
+    mov     x0, #0
+    b       .Lcm_ret
+
+.Lcm_not_argv:
     // Unix timestamp (seconds): T -> Darwin SYS_GETTIMEOFDAY (116)
     cmp     w24, #'T'
     b.ne    .Lcm_not_time
@@ -3499,6 +3559,26 @@ render_emit_expr:
     b       .Lre_ret
 
 .Lre_not_stdin:
+    // argc: a
+    cmp     w25, #'a'
+    b.ne    .Lre_not_argc
+    adrp    x0, str_argc@PAGE
+    add     x0, x0, str_argc@PAGEOFF
+    bl      emit_cstr
+    mov     x0, #0
+    b       .Lre_ret
+
+.Lre_not_argc:
+    // print argv[1]: A
+    cmp     w25, #'A'
+    b.ne    .Lre_not_argv
+    adrp    x0, str_argv1@PAGE
+    add     x0, x0, str_argv1@PAGEOFF
+    bl      emit_cstr
+    mov     x0, #0
+    b       .Lre_ret
+
+.Lre_not_argv:
     // Unix timestamp: T
     cmp     w25, #'T'
     b.ne    .Lre_not_time
@@ -4839,6 +4919,8 @@ str_cat_open:   .asciz "read_print(\""
 str_wf_open:    .asciz "write_file(\""
 str_wf_mid:     .asciz "\", \""
 str_stdin_echo: .asciz "pipe_stdin()"
+str_argc:       .asciz "argc()"
+str_argv1:      .asciz "println_arg1()"
 str_time_now:   .asciz "time_now()"
 str_print_close: .asciz "\")"
 
@@ -4880,7 +4962,10 @@ cg_ld10_s1:     .asciz "    mov w10, w20\n"
 cg_gauss_1:     .asciz "    cmp w19, #1\n    b.lt .Lcf_end_"
 cg_gauss_2:     .asciz "\n    sxtw x2, w19\n    add x3, x2, #1\n    mul x2, x2, x3\n    lsr x2, x2, #1\n    add w20, w20, w2\n.Lcf_end_"
 cg_gauss_3:     .asciz ":\n    mov w0, w20\n    ldp x21, x22, [sp, #32]\n    ldp x19, x20, [sp, #16]\n    ldp x29, x30, [sp], #48\n    ret\n"
-cg_main_stub:   .asciz "\n.globl _main\n_main:\n    stp x29, x30, [sp, #-16]!\n    mov x29, sp\n    bl _dit_f0\n    mov x0, #0\n    mov x16, #1\n    svc #0x80\n"
+cg_main_stub:   .asciz "\n.globl _main\n_main:\n    stp x29, x30, [sp, #-16]!\n    mov x29, sp\n    adrp x9, dit_argc@PAGE\n    str x0, [x9, dit_argc@PAGEOFF]\n    adrp x9, dit_argv@PAGE\n    str x1, [x9, dit_argv@PAGEOFF]\n    bl _dit_f0\n    mov x0, #0\n    mov x16, #1\n    svc #0x80\n\n.section __DATA,__bss\n.align 3\ndit_argc: .space 8\ndit_argv: .space 8\n.section __TEXT,__text,regular,pure_instructions\n.align 2\n"
+cg_argc:        .asciz "    adrp x9, dit_argc@PAGE\n    ldr w0, [x9, dit_argc@PAGEOFF]\n"
+cg_call_argv:   .asciz "    bl _dit_print_arg1\n    mov w0, #0\n"
+cg_arg_helper:  .asciz "\n_dit_print_arg1:\n    stp x29, x30, [sp, #-16]!\n    mov x29, sp\n    adrp x9, dit_argc@PAGE\n    ldr x9, [x9, dit_argc@PAGEOFF]\n    cmp x9, #2\n    b.lt .Lpa_done\n    adrp x9, dit_argv@PAGE\n    ldr x9, [x9, dit_argv@PAGEOFF]\n    ldr x1, [x9, #8]\n    mov x2, #0\n.Lpa_len:\n    ldrb w3, [x1, x2]\n    cbz w3, .Lpa_wr\n    add x2, x2, #1\n    b .Lpa_len\n.Lpa_wr:\n    mov x0, #1\n    mov x16, #4\n    svc #0x80\n    sub sp, sp, #16\n    mov w3, #'\n'\n    strb w3, [sp]\n    mov x0, #1\n    mov x1, sp\n    mov x2, #1\n    mov x16, #4\n    svc #0x80\n    add sp, sp, #16\n.Lpa_done:\n    ldp x29, x30, [sp], #16\n    ret\n"
 cg_call_pi:     .asciz "    bl _dit_print_i32\n    mov w0, #0\n"
 cg_pi_helper:   .asciz "\n_dit_print_i32:\n    stp x29, x30, [sp, #-48]!\n    mov x29, sp\n    add x1, sp, #40\n    mov w6, #'\n'\n    strb w6, [x1, #-1]!\n    mov w2, #1\n    mov w3, #0\n    cmp w0, #0\n    b.ge .Lpi_pos\n    neg w0, w0\n    mov w3, #1\n.Lpi_pos:\n    mov w4, #10\n.Lpi_div:\n    udiv w5, w0, w4\n    msub w6, w5, w4, w0\n    add w6, w6, #'0'\n    strb w6, [x1, #-1]!\n    add w2, w2, #1\n    mov w0, w5\n    cbnz w0, .Lpi_div\n    cbz w3, .Lpi_wr\n    mov w6, #'-'\n    strb w6, [x1, #-1]!\n    add w2, w2, #1\n.Lpi_wr:\n    mov x0, #1\n    mov x16, #4\n    svc #0x80\n    ldp x29, x30, [sp], #48\n    ret\n"
 cg_const_hdr:   .asciz "\n.section __TEXT,__const\n.align 2\n"
@@ -4933,7 +5018,7 @@ cg_op_cdiv7:    .asciz ":\n    mov w0, #0\n    mov w1, #0\n.Lend_cd_"
 
 .section __TEXT,__const
 .align 2
-msg_version:    .ascii "dit 1.3.0-alpha (arm64-apple-darwin)\n"
+msg_version:    .ascii "dit 1.4.0-alpha (arm64-apple-darwin)\n"
 .equ msg_version_len, . - msg_version
 
 msg_usage:      .ascii "dit v0.6 — AI-Native Compact Language (ARM64 Assembly Bootstrap)\nusage:\n  dit check   [--json] [file.dt]\n  dit map     [file.dt]\n  dit show    <id> [file.dt]\n  dit compact [file.dt]\n  dit expand  [file.dtu]\n  dit render  [file.dt] [file.dt.map]\n  dit pack    [--map out.dt.map] [file.rs]\n  dit compile [file.dt]\n  dit test    [file.dt]\n  dit guide\n  dit version\n  dit help\n"
@@ -4972,6 +5057,7 @@ need_pi_flag:   .space 1
 need_cat_flag:  .space 1
 need_wr_flag:   .space 1
 need_in_flag:   .space 1
+need_arg_flag:  .space 1
 .align 4
 str_pool_ptr:   .space 8
 str_pool:       .space 8192
