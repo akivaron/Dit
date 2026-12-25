@@ -559,4 +559,44 @@ out=$(sh tools/dit-run.sh examples/enum.dt | tail -n 1)
 [ "$out" = "42" ]
 ok "standalone ARM64 enum.dt matches tag==1 and extracts payload -> 42"
 
+# 41. dit llvm lowers M <slot> (zero-cost move) compiled with clang -O3
+printf '%s\n' 'f0 i>i M0' | "$DIT" llvm > "$TMP/mv.ll"
+clang -O3 -x ir -c "$TMP/mv.ll" -o "$TMP/mv_ll.o"
+ok "dit llvm lowers M <slot> (zero-cost move) with clang -O3"
+
+# 42. dit llvm lowers H (arena alloc), [ (store), ] (load) verified by clang -O3
+printf '%s\n' 'f0 ii>i S L2 H#4 S [2 #42 ]2' | "$DIT" llvm > "$TMP/arr.ll"
+clang -O3 -x ir -c "$TMP/arr.ll" -o "$TMP/arr_ll.o"
+ok "dit llvm lowers H / [ / ] (arena + array) cleanly with clang -O3"
+
+# 43. dit llvm lowers : / . (struct fields), V / ^ / l (Vec), E / e / d (enum), checked ops (+? -? *? /?)
+printf '%s\n' 'f0 ii>i S L2 H#2 S :0 2 #30 S :1 2 #12 + .0 2 .1 2' | "$DIT" llvm > "$TMP/struct.ll"
+clang -O3 -x ir -c "$TMP/struct.ll" -o "$TMP/struct_ll.o"
+ok "dit llvm lowers : / . (struct fields) cleanly with clang -O3"
+
+printf '%s\n' 'f0 ii>i S L2 V#3 S ^2 #10 S ^2 #20 l 2' | "$DIT" llvm > "$TMP/vec.ll"
+clang -O3 -x ir -c "$TMP/vec.ll" -o "$TMP/vec_ll.o"
+ok "dit llvm lowers V / ^ / l (Vec) cleanly with clang -O3"
+
+printf '%s\n' 'f0 ii>i S L2 E#1 #42 ~ = e 2 #1 d 2 #0' | "$DIT" llvm > "$TMP/enum.ll"
+clang -O3 -x ir -c "$TMP/enum.ll" -o "$TMP/enum_ll.o"
+ok "dit llvm lowers E / e / d (enum) cleanly with clang -O3"
+
+printf '%s\n' 'f0 ii>?i +?01' | "$DIT" llvm > "$TMP/cadd.ll"
+clang -O3 -x ir -c "$TMP/cadd.ll" -o "$TMP/cadd_ll.o"
+printf '%s\n' 'f0 ii>?i -?01' | "$DIT" llvm > "$TMP/csub.ll"
+clang -O3 -x ir -c "$TMP/csub.ll" -o "$TMP/csub_ll.o"
+printf '%s\n' 'f0 ii>?i *?01' | "$DIT" llvm > "$TMP/cmul.ll"
+clang -O3 -x ir -c "$TMP/cmul.ll" -o "$TMP/cmul_ll.o"
+printf '%s\n' 'f0 ii>?i /?01' | "$DIT" llvm > "$TMP/cdiv.ll"
+clang -O3 -x ir -c "$TMP/cdiv.ll" -o "$TMP/cdiv_ll.o"
+ok "dit llvm lowers checked ops (+? -? *? /?) with trap branches under clang -O3"
+
+# 44. Recursive dit pack round-trip for S / L / W / [ / ] / : / . / V / ^ / l / E / e / d / Z
+for ex in array struct vec enum http seq loop; do
+    "$DIT" render "examples/$ex.dt" | "$DIT" pack > "$TMP/rt_$ex.dt"
+    "$DIT" check --json "$TMP/rt_$ex.dt" | grep -q '"ok":true'
+done
+ok "recursive dit pack round-trips array, struct, vec, enum, http, seq, loop cleanly"
+
 echo "All $pass tests passed."

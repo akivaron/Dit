@@ -2685,7 +2685,432 @@ llvm_emit_expr:
     b       .Lle_ret
 
 .Lle_not_while:
-    // Binary op (+,-,*,/,=,<,>,!)
+    // Move ownership: M <slot> -> zero-cost load from %s<slot>
+    cmp     w24, #'M'
+    b.ne    .Lle_not_move
+    cmp     x19, x20
+    b.ge    .Lle_err
+    ldrb    w25, [x19], #1
+    sub     w25, w25, #'0'
+    cmp     w25, #7
+    b.hi    .Lle_err
+    mov     x26, x23
+    add     x23, x23, #1
+    adrp    x0, ll_tmp_pfx@PAGE
+    add     x0, x0, ll_tmp_pfx@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      emit_i32_dec
+    adrp    x0, ll_load_s@PAGE
+    add     x0, x0, ll_load_s@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      emit_i32_dec
+    mov     w0, #'\n'
+    strb    w0, [x21], #1
+    mov     x0, x26
+    b       .Lle_ret
+
+.Lle_not_move:
+    // Arena alloc: H <count> -> base index
+    cmp     w24, #'H'
+    b.ne    .Lle_not_alloc
+    bl      llvm_emit_expr
+    cmp     x0, #-1
+    b.eq    .Lle_ret
+    mov     x25, x0                 // count ref
+    mov     x26, x23                // base temp
+    add     x23, x23, #1
+    adrp    x0, ll_tmp_pfx@PAGE
+    add     x0, x0, ll_tmp_pfx@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      emit_i32_dec
+    adrp    x0, ll_ld_hp@PAGE
+    add     x0, x0, ll_ld_hp@PAGEOFF
+    bl      emit_cstr
+    mov     x24, x23                // next hp temp
+    add     x23, x23, #1
+    adrp    x0, ll_tmp_pfx@PAGE
+    add     x0, x0, ll_tmp_pfx@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x24
+    bl      emit_i32_dec
+    adrp    x0, ll_add@PAGE
+    add     x0, x0, ll_add@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      llvm_emit_val
+    adrp    x0, str_comma_sp@PAGE
+    add     x0, x0, str_comma_sp@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      llvm_emit_val
+    mov     w0, #'\n'
+    strb    w0, [x21], #1
+    adrp    x0, ll_st_hp_1@PAGE
+    add     x0, x0, ll_st_hp_1@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x24
+    bl      llvm_emit_val
+    adrp    x0, ll_st_hp_2@PAGE
+    add     x0, x0, ll_st_hp_2@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    b       .Lle_ret
+
+.Lle_not_alloc:
+    // Array load: ] <idx>
+    cmp     w24, #']'
+    b.ne    .Lle_not_aget
+    bl      llvm_emit_expr
+    cmp     x0, #-1
+    b.eq    .Lle_ret
+    mov     x25, x0                 // idx ref
+    mov     x26, x23                // ptr temp
+    add     x23, x23, #1
+    adrp    x0, ll_tmp_pfx@PAGE
+    add     x0, x0, ll_tmp_pfx@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      emit_i32_dec
+    adrp    x0, ll_gep@PAGE
+    add     x0, x0, ll_gep@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      llvm_emit_val
+    mov     w0, #'\n'
+    strb    w0, [x21], #1
+    mov     x25, x23                // val temp
+    add     x23, x23, #1
+    adrp    x0, ll_tmp_pfx@PAGE
+    add     x0, x0, ll_tmp_pfx@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      emit_i32_dec
+    adrp    x0, ll_ld_ptr@PAGE
+    add     x0, x0, ll_ld_ptr@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      emit_i32_dec
+    mov     w0, #'\n'
+    strb    w0, [x21], #1
+    mov     x0, x25
+    b       .Lle_ret
+
+.Lle_not_aget:
+    // Array store: [ <idx> <val>
+    cmp     w24, #'['
+    b.ne    .Lle_not_aset
+    bl      llvm_emit_expr
+    cmp     x0, #-1
+    b.eq    .Lle_ret
+    mov     x25, x0                 // idx ref
+    stp     x25, xzr, [sp, #-16]!
+    bl      llvm_emit_expr
+    ldp     x25, xzr, [sp], #16
+    cmp     x0, #-1
+    b.eq    .Lle_ret
+    mov     x24, x0                 // val ref
+    mov     x26, x23                // ptr temp
+    add     x23, x23, #1
+    adrp    x0, ll_tmp_pfx@PAGE
+    add     x0, x0, ll_tmp_pfx@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      emit_i32_dec
+    adrp    x0, ll_gep@PAGE
+    add     x0, x0, ll_gep@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      llvm_emit_val
+    mov     w0, #'\n'
+    strb    w0, [x21], #1
+    adrp    x0, ll_store_1@PAGE
+    add     x0, x0, ll_store_1@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x24
+    bl      llvm_emit_val
+    adrp    x0, ll_st_ptr@PAGE
+    add     x0, x0, ll_st_ptr@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      emit_i32_dec
+    mov     w0, #'\n'
+    strb    w0, [x21], #1
+    adrp    x0, ll_last_lit@PAGE
+    add     x0, x0, ll_last_lit@PAGEOFF
+    str     wzr, [x0]
+    mov     x0, #-200
+    b       .Lle_ret
+
+.Lle_not_aset:
+    // Struct field store: :<field> <base> <val>
+    cmp     w24, #':'
+    b.ne    .Lle_not_fset
+    cmp     x19, x20
+    b.ge    .Lle_err
+    ldrb    w25, [x19], #1
+    sub     w25, w25, #'0'
+    cmp     w25, #9
+    b.hi    .Lle_err
+    stp     x25, xzr, [sp, #-16]!
+    bl      llvm_emit_expr          // base -> x0
+    ldp     x25, xzr, [sp], #16
+    cmp     x0, #-1
+    b.eq    .Lle_ret
+    stp     x25, x0, [sp, #-16]!    // save field, base
+    bl      llvm_emit_expr          // val -> x0
+    ldp     x25, x26, [sp], #16     // x25=field, x26=base
+    cmp     x0, #-1
+    b.eq    .Lle_ret
+    mov     x24, x0                 // x24=val
+    mov     x0, x26
+    mov     x1, x25
+    bl      llvm_emit_add_const     // idx -> x0
+    mov     x1, x24
+    bl      llvm_emit_mem_store
+    adrp    x0, ll_last_lit@PAGE
+    add     x0, x0, ll_last_lit@PAGEOFF
+    str     wzr, [x0]
+    mov     x0, #-200
+    b       .Lle_ret
+
+.Lle_not_fset:
+    // Struct field load: .<field> <base>
+    cmp     w24, #'.'
+    b.ne    .Lle_not_fget
+    cmp     x19, x20
+    b.ge    .Lle_err
+    ldrb    w25, [x19], #1
+    sub     w25, w25, #'0'
+    cmp     w25, #9
+    b.hi    .Lle_err
+    stp     x25, xzr, [sp, #-16]!
+    bl      llvm_emit_expr          // base -> x0
+    ldp     x25, xzr, [sp], #16
+    cmp     x0, #-1
+    b.eq    .Lle_ret
+    mov     x1, x25
+    bl      llvm_emit_add_const     // idx -> x0
+    bl      llvm_emit_mem_load      // val -> x0
+    b       .Lle_ret
+
+.Lle_not_fget:
+    // Vec new: V <cap> -> base index ([base]=cap, [base+1]=0)
+    cmp     w24, #'V'
+    b.ne    .Lle_not_vnew
+    bl      llvm_emit_expr          // cap -> x0
+    cmp     x0, #-1
+    b.eq    .Lle_ret
+    mov     x25, x0                 // cap ref
+    // base = load @dit_hp
+    mov     x26, x23
+    add     x23, x23, #1
+    adrp    x0, ll_tmp_pfx@PAGE
+    add     x0, x0, ll_tmp_pfx@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      emit_i32_dec
+    adrp    x0, ll_ld_hp@PAGE
+    add     x0, x0, ll_ld_hp@PAGEOFF
+    bl      emit_cstr
+    // t1 = base + cap
+    mov     x24, x23
+    add     x23, x23, #1
+    adrp    x0, ll_tmp_pfx@PAGE
+    add     x0, x0, ll_tmp_pfx@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x24
+    bl      emit_i32_dec
+    adrp    x0, ll_add@PAGE
+    add     x0, x0, ll_add@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      llvm_emit_val
+    adrp    x0, str_comma_sp@PAGE
+    add     x0, x0, str_comma_sp@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      llvm_emit_val
+    mov     w0, #'\n'
+    strb    w0, [x21], #1
+    // next = t1 + 2
+    mov     x0, x24
+    mov     x1, #2
+    bl      llvm_emit_add_const
+    mov     x24, x0
+    // store next, ptr @dit_hp
+    adrp    x0, ll_st_hp_1@PAGE
+    add     x0, x0, ll_st_hp_1@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x24
+    bl      llvm_emit_val
+    adrp    x0, ll_st_hp_2@PAGE
+    add     x0, x0, ll_st_hp_2@PAGEOFF
+    bl      emit_cstr
+    // dit_mem[base] = cap
+    mov     x0, x26
+    mov     x1, x25
+    bl      llvm_emit_mem_store
+    // dit_mem[base + 1] = 0
+    mov     x0, x26
+    mov     x1, #1
+    bl      llvm_emit_add_const
+    adrp    x1, ll_last_lit@PAGE
+    add     x1, x1, ll_last_lit@PAGEOFF
+    str     wzr, [x1]
+    mov     x1, #-200
+    bl      llvm_emit_mem_store
+    mov     x0, x26
+    b       .Lle_ret
+
+.Lle_not_vnew:
+    // Vec push: ^ <vec> <val>
+    cmp     w24, #'^'
+    b.ne    .Lle_not_vpush
+    bl      llvm_emit_expr          // vec -> x0
+    cmp     x0, #-1
+    b.eq    .Lle_ret
+    stp     x0, xzr, [sp, #-16]!    // save vec
+    bl      llvm_emit_expr          // val -> x0
+    ldp     x25, xzr, [sp], #16     // x25=vec
+    cmp     x0, #-1
+    b.eq    .Lle_ret
+    mov     x24, x0                 // x24=val
+    // len_idx = vec + 1
+    mov     x0, x25
+    mov     x1, #1
+    bl      llvm_emit_add_const
+    mov     x26, x0                 // x26=len_idx
+    // len = dit_mem[len_idx]
+    stp     x24, x25, [sp, #-16]!
+    stp     x26, xzr, [sp, #-16]!
+    mov     x0, x26
+    bl      llvm_emit_mem_load      // len -> x0
+    ldp     x26, xzr, [sp], #16
+    ldp     x24, x25, [sp], #16
+    stp     x24, x0, [sp, #-16]!    // save val, len
+    stp     x26, x25, [sp, #-16]!   // save len_idx, vec
+    // t1 = vec + len
+    mov     x24, x23
+    add     x23, x23, #1
+    mov     x26, x0                 // len
+    adrp    x0, ll_tmp_pfx@PAGE
+    add     x0, x0, ll_tmp_pfx@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x24
+    bl      emit_i32_dec
+    adrp    x0, ll_add@PAGE
+    add     x0, x0, ll_add@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      llvm_emit_val
+    adrp    x0, str_comma_sp@PAGE
+    add     x0, x0, str_comma_sp@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      llvm_emit_val
+    mov     w0, #'\n'
+    strb    w0, [x21], #1
+    // dst_idx = t1 + 2
+    mov     x0, x24
+    mov     x1, #2
+    bl      llvm_emit_add_const
+    ldp     x26, x25, [sp], #16     // x26=len_idx, x25=vec
+    ldp     x24, x25, [sp], #16     // x24=val, x25=len
+    stp     x26, x25, [sp, #-16]!   // save len_idx, len
+    mov     x1, x24
+    bl      llvm_emit_mem_store     // dit_mem[dst_idx] = val
+    ldp     x26, x25, [sp], #16     // x26=len_idx, x25=len
+    // next_len = len + 1
+    mov     x0, x25
+    mov     x1, #1
+    bl      llvm_emit_add_const
+    mov     x1, x0
+    mov     x0, x26
+    bl      llvm_emit_mem_store     // dit_mem[len_idx] = next_len
+    adrp    x0, ll_last_lit@PAGE
+    add     x0, x0, ll_last_lit@PAGEOFF
+    str     wzr, [x0]
+    mov     x0, #-200
+    b       .Lle_ret
+
+.Lle_not_vpush:
+    // Vec len: l <vec> and Enum payload: d <val> -> dit_mem[base + 1]
+    cmp     w24, #'l'
+    b.eq    .Lle_load_p1
+    cmp     w24, #'d'
+    b.eq    .Lle_load_p1
+    // Enum tag: e <val> -> dit_mem[val]
+    cmp     w24, #'e'
+    b.ne    .Lle_not_etag
+    bl      llvm_emit_expr
+    cmp     x0, #-1
+    b.eq    .Lle_ret
+    bl      llvm_emit_mem_load
+    b       .Lle_ret
+.Lle_load_p1:
+    bl      llvm_emit_expr
+    cmp     x0, #-1
+    b.eq    .Lle_ret
+    mov     x1, #1
+    bl      llvm_emit_add_const
+    bl      llvm_emit_mem_load
+    b       .Lle_ret
+
+.Lle_not_etag:
+    // Enum construct: E <tag> <payload> -> base ([base]=tag, [base+1]=payload)
+    cmp     w24, #'E'
+    b.ne    .Lle_not_enew
+    bl      llvm_emit_expr          // tag -> x0
+    cmp     x0, #-1
+    b.eq    .Lle_ret
+    stp     x0, xzr, [sp, #-16]!    // save tag
+    bl      llvm_emit_expr          // payload -> x0
+    ldp     x25, xzr, [sp], #16     // x25=tag
+    cmp     x0, #-1
+    b.eq    .Lle_ret
+    mov     x24, x0                 // x24=payload
+    // base = load @dit_hp
+    mov     x26, x23
+    add     x23, x23, #1
+    adrp    x0, ll_tmp_pfx@PAGE
+    add     x0, x0, ll_tmp_pfx@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      emit_i32_dec
+    adrp    x0, ll_ld_hp@PAGE
+    add     x0, x0, ll_ld_hp@PAGEOFF
+    bl      emit_cstr
+    // next = base + 2
+    mov     x0, x26
+    mov     x1, #2
+    bl      llvm_emit_add_const
+    stp     x24, x25, [sp, #-16]!   // save payload, tag
+    mov     x24, x0
+    adrp    x0, ll_st_hp_1@PAGE
+    add     x0, x0, ll_st_hp_1@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x24
+    bl      llvm_emit_val
+    adrp    x0, ll_st_hp_2@PAGE
+    add     x0, x0, ll_st_hp_2@PAGEOFF
+    bl      emit_cstr
+    ldp     x24, x25, [sp], #16     // x24=payload, x25=tag
+    mov     x0, x26
+    mov     x1, x25
+    bl      llvm_emit_mem_store     // dit_mem[base] = tag
+    mov     x0, x26
+    mov     x1, #1
+    bl      llvm_emit_add_const
+    mov     x1, x24
+    bl      llvm_emit_mem_store     // dit_mem[base + 1] = payload
+    mov     x0, x26
+    b       .Lle_ret
+
+.Lle_not_enew:
+    // Binary op (+,-,*,/,=,<,>,!) and checked ops (+?,-?,*?,/?)
     mov     w25, #0
     ldrb    w0, [x19]
     cmp     w0, #'?'
@@ -2695,15 +3120,150 @@ llvm_emit_expr:
 .Lle_no_q:
     cmp     w24, #'c'
     b.eq    .Lle_call
+    stp     x25, xzr, [sp, #-16]!   // save checked flag
     bl      llvm_emit_expr
     cmp     x0, #-1
-    b.eq    .Lle_ret
+    b.eq    .Lle_bin_err
     mov     x25, x0                 // lhs ref
+    stp     x25, xzr, [sp, #-16]!
     bl      llvm_emit_expr
+    ldp     x25, xzr, [sp], #16
     cmp     x0, #-1
-    b.eq    .Lle_ret
+    b.eq    .Lle_bin_err
     mov     x26, x0                 // rhs ref
+    ldp     x0, xzr, [sp], #16      // x0 = checked flag
+    cbnz    x0, .Lle_checked_op
+    b       .Lle_bin_emit
+.Lle_bin_err:
+    add     sp, sp, #16
+    b       .Lle_ret
 
+.Lle_checked_op:
+    cmp     w24, #'/'
+    b.eq    .Lle_cdiv
+    cmp     w24, #'+'
+    b.eq    .Lle_cadd
+    cmp     w24, #'-'
+    b.eq    .Lle_csub
+    cmp     w24, #'*'
+    b.eq    .Lle_cmul
+    b       .Lle_bin_emit
+
+.Lle_cadd:
+    adrp    x0, ll_sadd_ov@PAGE
+    add     x0, x0, ll_sadd_ov@PAGEOFF
+    b       .Lle_cov_emit
+.Lle_csub:
+    adrp    x0, ll_ssub_ov@PAGE
+    add     x0, x0, ll_ssub_ov@PAGEOFF
+    b       .Lle_cov_emit
+.Lle_cmul:
+    adrp    x0, ll_smul_ov@PAGE
+    add     x0, x0, ll_smul_ov@PAGEOFF
+.Lle_cov_emit:
+    // %t<ov> = call { i32, i1 } @llvm.s<op>.with.overflow.i32(i32 lhs, i32 rhs)
+    mov     x24, x0                 // intrinsic name
+    stp     x24, xzr, [sp, #-16]!
+    mov     x24, x23                // ov tuple temp
+    add     x23, x23, #1
+    adrp    x0, ll_tmp_pfx@PAGE
+    add     x0, x0, ll_tmp_pfx@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x24
+    bl      emit_i32_dec
+    ldp     x0, xzr, [sp], #16
+    bl      emit_cstr
+    mov     x0, x25
+    bl      llvm_emit_val
+    adrp    x0, ll_call_3@PAGE
+    add     x0, x0, ll_call_3@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      llvm_emit_val
+    adrp    x0, ll_call_4@PAGE
+    add     x0, x0, ll_call_4@PAGEOFF
+    bl      emit_cstr
+    // %t<res> = extractvalue { i32, i1 } %t<ov>, 0
+    mov     x25, x23
+    add     x23, x23, #1
+    adrp    x0, ll_tmp_pfx@PAGE
+    add     x0, x0, ll_tmp_pfx@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      emit_i32_dec
+    adrp    x0, ll_ext0@PAGE
+    add     x0, x0, ll_ext0@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x24
+    bl      emit_i32_dec
+    adrp    x0, ll_ext0_end@PAGE
+    add     x0, x0, ll_ext0_end@PAGEOFF
+    bl      emit_cstr
+    // %t<flag> = extractvalue { i32, i1 } %t<ov>, 1
+    mov     x26, x23
+    add     x23, x23, #1
+    adrp    x0, ll_tmp_pfx@PAGE
+    add     x0, x0, ll_tmp_pfx@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      emit_i32_dec
+    adrp    x0, ll_ext1@PAGE
+    add     x0, x0, ll_ext1@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x24
+    bl      emit_i32_dec
+    adrp    x0, ll_ext1_end@PAGE
+    add     x0, x0, ll_ext1_end@PAGEOFF
+    bl      emit_cstr
+    // br i1 %t<flag>, label %Ltrap_<flag>, label %Lok_<flag>
+    mov     x0, x26
+    bl      llvm_emit_trap_br
+    mov     x0, x25
+    b       .Lle_ret
+
+.Lle_cdiv:
+    // %t<flag> = icmp eq i32 rhs, 0
+    mov     x24, x23
+    add     x23, x23, #1
+    adrp    x0, ll_tmp_pfx@PAGE
+    add     x0, x0, ll_tmp_pfx@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x24
+    bl      emit_i32_dec
+    adrp    x0, ll_eq0@PAGE
+    add     x0, x0, ll_eq0@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      llvm_emit_val
+    adrp    x0, ll_ne0_end@PAGE
+    add     x0, x0, ll_ne0_end@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x24
+    bl      llvm_emit_trap_br
+    // Safe sdiv
+    mov     x24, x23
+    add     x23, x23, #1
+    adrp    x0, ll_tmp_pfx@PAGE
+    add     x0, x0, ll_tmp_pfx@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x24
+    bl      emit_i32_dec
+    adrp    x0, ll_sdiv@PAGE
+    add     x0, x0, ll_sdiv@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      llvm_emit_val
+    adrp    x0, str_comma_sp@PAGE
+    add     x0, x0, str_comma_sp@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      llvm_emit_val
+    mov     w0, #'\n'
+    strb    w0, [x21], #1
+    mov     x0, x24
+    b       .Lle_ret
+
+.Lle_bin_emit:
     // Allocate new SSA temp t<x23>
     adrp    x0, ll_tmp_pfx@PAGE
     add     x0, x0, ll_tmp_pfx@PAGEOFF
@@ -2849,6 +3409,158 @@ llvm_emit_expr:
     ldp     x26, xzr, [sp, #32]
     ldp     x24, x25, [sp, #16]
     ldp     x29, x30, [sp], #48
+    ret
+
+// llvm_emit_add_const(x0 = base_ref, x1 = imm) -> x0 = ref
+llvm_emit_add_const:
+    cbz     x1, .Llac_ret
+    stp     x29, x30, [sp, #-32]!
+    mov     x29, sp
+    stp     x24, x25, [sp, #16]
+    mov     x24, x0                 // base ref
+    mov     x25, x1                 // imm
+    mov     x0, x23                 // out temp
+    add     x23, x23, #1
+    stp     x0, xzr, [sp, #-16]!
+    adrp    x0, ll_tmp_pfx@PAGE
+    add     x0, x0, ll_tmp_pfx@PAGEOFF
+    bl      emit_cstr
+    ldr     x0, [sp]
+    bl      emit_i32_dec
+    adrp    x0, ll_add@PAGE
+    add     x0, x0, ll_add@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x24
+    bl      llvm_emit_val
+    adrp    x0, str_comma_sp@PAGE
+    add     x0, x0, str_comma_sp@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      emit_i32_dec
+    mov     w0, #'\n'
+    strb    w0, [x21], #1
+    ldp     x0, xzr, [sp], #16
+    ldp     x24, x25, [sp, #16]
+    ldp     x29, x30, [sp], #32
+.Llac_ret:
+    ret
+
+// llvm_emit_mem_load(x0 = idx_ref) -> x0 = val_temp
+llvm_emit_mem_load:
+    stp     x29, x30, [sp, #-32]!
+    mov     x29, sp
+    stp     x24, x25, [sp, #16]
+    mov     x24, x0                 // idx ref
+    mov     x25, x23                // ptr temp
+    add     x23, x23, #1
+    adrp    x0, ll_tmp_pfx@PAGE
+    add     x0, x0, ll_tmp_pfx@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      emit_i32_dec
+    adrp    x0, ll_gep@PAGE
+    add     x0, x0, ll_gep@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x24
+    bl      llvm_emit_val
+    mov     w0, #'\n'
+    strb    w0, [x21], #1
+    mov     x24, x23                // val temp
+    add     x23, x23, #1
+    adrp    x0, ll_tmp_pfx@PAGE
+    add     x0, x0, ll_tmp_pfx@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x24
+    bl      emit_i32_dec
+    adrp    x0, ll_ld_ptr@PAGE
+    add     x0, x0, ll_ld_ptr@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      emit_i32_dec
+    mov     w0, #'\n'
+    strb    w0, [x21], #1
+    mov     x0, x24
+    ldp     x24, x25, [sp, #16]
+    ldp     x29, x30, [sp], #32
+    ret
+
+// llvm_emit_mem_store(x0 = idx_ref, x1 = val_ref)
+llvm_emit_mem_store:
+    stp     x29, x30, [sp, #-48]!
+    mov     x29, sp
+    stp     x24, x25, [sp, #16]
+    stp     x26, xzr, [sp, #32]
+    mov     x24, x0                 // idx ref
+    mov     x25, x1                 // val ref
+    mov     x26, x23                // ptr temp
+    add     x23, x23, #1
+    adrp    x0, ll_tmp_pfx@PAGE
+    add     x0, x0, ll_tmp_pfx@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      emit_i32_dec
+    adrp    x0, ll_gep@PAGE
+    add     x0, x0, ll_gep@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x24
+    bl      llvm_emit_val
+    mov     w0, #'\n'
+    strb    w0, [x21], #1
+    adrp    x0, ll_store_1@PAGE
+    add     x0, x0, ll_store_1@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      llvm_emit_val
+    adrp    x0, ll_st_ptr@PAGE
+    add     x0, x0, ll_st_ptr@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      emit_i32_dec
+    mov     w0, #'\n'
+    strb    w0, [x21], #1
+    ldp     x26, xzr, [sp, #32]
+    ldp     x24, x25, [sp, #16]
+    ldp     x29, x30, [sp], #48
+    ret
+
+// llvm_emit_trap_br(x0 = flag_temp)
+llvm_emit_trap_br:
+    stp     x29, x30, [sp, #-32]!
+    mov     x29, sp
+    stp     x24, xzr, [sp, #16]
+    mov     x24, x0
+    adrp    x0, ll_br_1@PAGE
+    add     x0, x0, ll_br_1@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x24
+    bl      emit_i32_dec
+    adrp    x0, ll_tbr_2@PAGE
+    add     x0, x0, ll_tbr_2@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x24
+    bl      emit_i32_dec
+    adrp    x0, ll_tbr_3@PAGE
+    add     x0, x0, ll_tbr_3@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x24
+    bl      emit_i32_dec
+    mov     w0, #'\n'
+    strb    w0, [x21], #1
+    adrp    x0, ll_trap_lbl@PAGE
+    add     x0, x0, ll_trap_lbl@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x24
+    bl      emit_i32_dec
+    adrp    x0, ll_trap_body@PAGE
+    add     x0, x0, ll_trap_body@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x24
+    bl      emit_i32_dec
+    adrp    x0, cg_colon_nl@PAGE
+    add     x0, x0, cg_colon_nl@PAGEOFF
+    bl      emit_cstr
+    ldp     x24, xzr, [sp, #16]
+    ldp     x29, x30, [sp], #32
     ret
 
 // ============================================================
@@ -5931,450 +6643,10 @@ cmd_pack_exec:
     ldrb    w0, [x19], #1
     cmp     w0, #'{'
     b.ne    .Lpk_err
-    bl      skip_ws_all
 
-    // Check for keyword/syscall bodies before falling back to <ident>.method / <ident> op <ident>
-    mov     x26, x19                // save body start for backtrack
-    bl      read_ident_tmp
-
-    // print("...") -> P"..."
-    adrp    x0, tmp_ident@PAGE
-    add     x0, x0, tmp_ident@PAGEOFF
-    adrp    x1, pk_print@PAGE
-    add     x1, x1, pk_print@PAGEOFF
-    bl      str_eq
-    cbnz    x0, .Lpk_do_print
-
-    // read_print("...") -> R"..."
-    adrp    x0, tmp_ident@PAGE
-    add     x0, x0, tmp_ident@PAGEOFF
-    adrp    x1, pk_cat@PAGE
-    add     x1, x1, pk_cat@PAGEOFF
-    bl      str_eq
-    cbnz    x0, .Lpk_do_cat
-
-    // write_file("...", "...") -> O"..." "..."
-    adrp    x0, tmp_ident@PAGE
-    add     x0, x0, tmp_ident@PAGEOFF
-    adrp    x1, pk_wf@PAGE
-    add     x1, x1, pk_wf@PAGEOFF
-    bl      str_eq
-    cbnz    x0, .Lpk_do_wf
-
-    // println(<ident>) -> p <slot>
-    adrp    x0, tmp_ident@PAGE
-    add     x0, x0, tmp_ident@PAGEOFF
-    adrp    x1, pk_println@PAGE
-    add     x1, x1, pk_println@PAGEOFF
-    bl      str_eq
-    cbnz    x0, .Lpk_do_println
-
-    // tcp_probe() -> N
-    adrp    x0, tmp_ident@PAGE
-    add     x0, x0, tmp_ident@PAGEOFF
-    adrp    x1, pk_tcp@PAGE
-    add     x1, x1, pk_tcp@PAGEOFF
-    bl      str_eq
-    cbnz    x0, .Lpk_do_tcp
-
-    // alloc(<n>) -> H#<n>
-    adrp    x0, tmp_ident@PAGE
-    add     x0, x0, tmp_ident@PAGEOFF
-    adrp    x1, pk_alloc@PAGE
-    add     x1, x1, pk_alloc@PAGEOFF
-    bl      str_eq
-    cbnz    x0, .Lpk_do_alloc
-
-    // move(<ident>) -> M<slot>
-    adrp    x0, tmp_ident@PAGE
-    add     x0, x0, tmp_ident@PAGEOFF
-    adrp    x1, pk_move@PAGE
-    add     x1, x1, pk_move@PAGEOFF
-    bl      str_eq
-    cbnz    x0, .Lpk_do_move
-
-    // pipe_stdin() -> I
-    adrp    x0, tmp_ident@PAGE
-    add     x0, x0, tmp_ident@PAGEOFF
-    adrp    x1, pk_stdin@PAGE
-    add     x1, x1, pk_stdin@PAGEOFF
-    bl      str_eq
-    cbnz    x0, .Lpk_do_stdin
-
-    // time_now() -> T
-    adrp    x0, tmp_ident@PAGE
-    add     x0, x0, tmp_ident@PAGEOFF
-    adrp    x1, pk_time@PAGE
-    add     x1, x1, pk_time@PAGEOFF
-    bl      str_eq
-    cbnz    x0, .Lpk_do_time
-
-    // if <lhs> <op> <rhs> { <then> } else { <else> } -> ~<op><l><r> <t> <e>
-    adrp    x0, tmp_ident@PAGE
-    add     x0, x0, tmp_ident@PAGEOFF
-    adrp    x1, pk_if@PAGE
-    add     x1, x1, pk_if@PAGEOFF
-    bl      str_eq
-    cbnz    x0, .Lpk_do_if
-
-    // Fall through to existing parameter lookup using tmp_ident
-    bl      lookup_param_slot
+    bl      pack_emit_seq
     cmp     x0, #0
     b.lt    .Lpk_err
-    mov     x24, x0
-    b       .Lpk_after_lhs
-
-.Lpk_do_print:
-    mov     w0, #'P'
-    b       .Lpk_cp_str_call
-.Lpk_do_cat:
-    mov     w0, #'R'
-.Lpk_cp_str_call:
-    strb    w0, [x21], #1
-    cmp     x19, x20
-    b.ge    .Lpk_err
-    ldrb    w0, [x19], #1
-    cmp     w0, #'('
-    b.ne    .Lpk_err
-    cmp     x19, x20
-    b.ge    .Lpk_err
-    ldrb    w0, [x19], #1
-    cmp     w0, #'"'
-    b.ne    .Lpk_err
-    strb    w0, [x21], #1
-.Lpk_cps_loop:
-    cmp     x19, x20
-    b.ge    .Lpk_err
-    ldrb    w0, [x19], #1
-    strb    w0, [x21], #1
-    cmp     w0, #'"'
-    b.ne    .Lpk_cps_loop
-    b       .Lpk_end_body
-
-.Lpk_do_stdin:
-    mov     w0, #'I'
-    strb    w0, [x21], #1
-    b       .Lpk_end_body
-
-.Lpk_do_time:
-    mov     w0, #'T'
-    strb    w0, [x21], #1
-    b       .Lpk_end_body
-
-.Lpk_do_tcp:
-    mov     w0, #'N'
-    strb    w0, [x21], #1
-    b       .Lpk_end_body
-
-.Lpk_do_alloc:
-    mov     w0, #'H'
-    strb    w0, [x21], #1
-    mov     w0, #'#'
-    strb    w0, [x21], #1
-    cmp     x19, x20
-    b.ge    .Lpk_err
-    ldrb    w0, [x19], #1
-    cmp     w0, #'('
-    b.ne    .Lpk_err
-    bl      skip_hspace
-.Lpk_al_nc:
-    cmp     x19, x20
-    b.ge    .Lpk_err
-    ldrb    w0, [x19], #1
-    cmp     w0, #')'
-    b.eq    .Lpk_end_body
-    strb    w0, [x21], #1
-    b       .Lpk_al_nc
-
-.Lpk_do_move:
-    mov     w0, #'M'
-    strb    w0, [x21], #1
-    cmp     x19, x20
-    b.ge    .Lpk_err
-    ldrb    w0, [x19], #1
-    cmp     w0, #'('
-    b.ne    .Lpk_err
-    bl      skip_hspace
-    bl      read_ident_tmp
-    bl      lookup_param_slot
-    cmp     x0, #0
-    b.lt    .Lpk_err
-    add     w0, w0, #'0'
-    strb    w0, [x21], #1
-    b       .Lpk_end_body
-
-.Lpk_do_wf:
-    mov     w0, #'O'
-    strb    w0, [x21], #1
-    cmp     x19, x20
-    b.ge    .Lpk_err
-    ldrb    w0, [x19], #1
-    cmp     w0, #'('
-    b.ne    .Lpk_err
-    cmp     x19, x20
-    b.ge    .Lpk_err
-    ldrb    w0, [x19], #1
-    cmp     w0, #'"'
-    b.ne    .Lpk_err
-    strb    w0, [x21], #1
-.Lpk_wf_p:
-    cmp     x19, x20
-    b.ge    .Lpk_err
-    ldrb    w0, [x19], #1
-    strb    w0, [x21], #1
-    cmp     w0, #'"'
-    b.ne    .Lpk_wf_p
-    mov     w0, #' '
-    strb    w0, [x21], #1
-.Lpk_wf_s:
-    cmp     x19, x20
-    b.ge    .Lpk_err
-    ldrb    w0, [x19], #1
-    cmp     w0, #'"'
-    b.ne    .Lpk_wf_s
-    strb    w0, [x21], #1
-.Lpk_wf_d:
-    cmp     x19, x20
-    b.ge    .Lpk_err
-    ldrb    w0, [x19], #1
-    strb    w0, [x21], #1
-    cmp     w0, #'"'
-    b.ne    .Lpk_wf_d
-    b       .Lpk_end_body
-
-.Lpk_do_println:
-    mov     w0, #'p'
-    strb    w0, [x21], #1
-    mov     w0, #' '
-    strb    w0, [x21], #1
-    cmp     x19, x20
-    b.ge    .Lpk_err
-    ldrb    w0, [x19], #1
-    cmp     w0, #'('
-    b.ne    .Lpk_err
-    bl      skip_hspace
-    ldrb    w0, [x19]
-    sub     w1, w0, #'0'
-    cmp     w1, #9
-    b.ls    .Lpk_pl_num
-    cmp     w0, #'-'
-    b.eq    .Lpk_pl_num
-    bl      read_ident_tmp
-    bl      lookup_param_slot
-    cmp     x0, #0
-    b.lt    .Lpk_err
-    add     w0, w0, #'0'
-    strb    w0, [x21], #1
-    b       .Lpk_end_body
-.Lpk_pl_num:
-    mov     w0, #'#'
-    strb    w0, [x21], #1
-.Lpk_pl_nc:
-    cmp     x19, x20
-    b.ge    .Lpk_err
-    ldrb    w0, [x19], #1
-    cmp     w0, #')'
-    b.eq    .Lpk_end_body
-    strb    w0, [x21], #1
-    b       .Lpk_pl_nc
-
-.Lpk_do_if:
-    mov     w0, #'~'
-    strb    w0, [x21], #1
-    bl      skip_hspace
-    // condition: <lhs> <op> <rhs>
-    bl      read_ident_tmp
-    bl      lookup_param_slot
-    cmp     x0, #0
-    b.lt    .Lpk_err
-    mov     x24, x0
-    bl      skip_hspace
-    ldrb    w0, [x19], #1
-    cmp     w0, #'<'
-    b.eq    .Lpk_if_op
-    cmp     w0, #'>'
-    b.eq    .Lpk_if_op
-    cmp     w0, #'='
-    b.ne    .Lpk_if_ne
-    add     x19, x19, #1
-    b       .Lpk_if_op
-.Lpk_if_ne:
-    cmp     w0, #'!'
-    b.ne    .Lpk_err
-    add     x19, x19, #1
-.Lpk_if_op:
-    strb    w0, [x21], #1
-    bl      skip_hspace
-    bl      read_ident_tmp
-    bl      lookup_param_slot
-    cmp     x0, #0
-    b.lt    .Lpk_err
-    mov     x25, x0
-    add     w0, w24, #'0'
-    strb    w0, [x21], #1
-    add     w0, w25, #'0'
-    strb    w0, [x21], #1
-    mov     w0, #' '
-    strb    w0, [x21], #1
-    // { <then_slot> }
-.Lpk_if_lb1:
-    cmp     x19, x20
-    b.ge    .Lpk_err
-    ldrb    w0, [x19], #1
-    cmp     w0, #'{'
-    b.ne    .Lpk_if_lb1
-    bl      skip_ws_all
-    bl      read_ident_tmp
-    bl      lookup_param_slot
-    cmp     x0, #0
-    b.lt    .Lpk_err
-    add     w0, w0, #'0'
-    strb    w0, [x21], #1
-    mov     w0, #' '
-    strb    w0, [x21], #1
-    // else { <else_slot> }
-.Lpk_if_lb2:
-    cmp     x19, x20
-    b.ge    .Lpk_err
-    ldrb    w0, [x19], #1
-    cmp     w0, #'{'
-    b.ne    .Lpk_if_lb2
-    bl      skip_ws_all
-    bl      read_ident_tmp
-    bl      lookup_param_slot
-    cmp     x0, #0
-    b.lt    .Lpk_err
-    add     w0, w0, #'0'
-    strb    w0, [x21], #1
-    // Skip inner '}' of else branch before .Lpk_end_body skips outer '}'
-.Lpk_if_rb:
-    cmp     x19, x20
-    b.ge    .Lpk_err
-    ldrb    w0, [x19], #1
-    cmp     w0, #'}'
-    b.ne    .Lpk_if_rb
-    b       .Lpk_end_body
-
-.Lpk_after_lhs:
-
-    bl      skip_hspace
-    cmp     x19, x20
-    b.ge    .Lpk_err
-    ldrb    w0, [x19]
-    cmp     w0, #'.'
-    b.eq    .Lpk_method_call
-
-    add     x19, x19, #1
-    cmp     w0, #'+'
-    b.eq    .Lpk_op_single
-    cmp     w0, #'-'
-    b.eq    .Lpk_op_single
-    cmp     w0, #'*'
-    b.eq    .Lpk_op_single
-    cmp     w0, #'/'
-    b.eq    .Lpk_op_single
-    cmp     w0, #'<'
-    b.eq    .Lpk_op_single
-    cmp     w0, #'>'
-    b.eq    .Lpk_op_single
-    cmp     w0, #'='
-    b.eq    .Lpk_op_eq
-    cmp     w0, #'!'
-    b.eq    .Lpk_op_ne
-    b       .Lpk_err
-.Lpk_op_eq:
-    cmp     x19, x20
-    b.ge    .Lpk_err
-    ldrb    w1, [x19], #1
-    cmp     w1, #'='
-    b.ne    .Lpk_err
-    mov     w0, #'='
-    b       .Lpk_op_single
-.Lpk_op_ne:
-    cmp     x19, x20
-    b.ge    .Lpk_err
-    ldrb    w1, [x19], #1
-    cmp     w1, #'='
-    b.ne    .Lpk_err
-    mov     w0, #'!'
-.Lpk_op_single:
-    strb    w0, [x21], #1
-    bl      skip_hspace
-    bl      read_ident_tmp
-    bl      lookup_param_slot
-    cmp     x0, #0
-    b.lt    .Lpk_err
-    mov     x25, x0
-    add     w0, w24, #'0'
-    strb    w0, [x21], #1
-    add     w0, w25, #'0'
-    strb    w0, [x21], #1
-    b       .Lpk_end_body
-
-.Lpk_method_call:
-    add     x19, x19, #1
-    bl      read_ident_tmp
-    adrp    x0, tmp_ident@PAGE
-    add     x0, x0, tmp_ident@PAGEOFF
-    adrp    x1, m_cadd@PAGE
-    add     x1, x1, m_cadd@PAGEOFF
-    bl      str_eq
-    cbnz    x0, .Lpk_m_add
-    adrp    x0, tmp_ident@PAGE
-    add     x0, x0, tmp_ident@PAGEOFF
-    adrp    x1, m_csub@PAGE
-    add     x1, x1, m_csub@PAGEOFF
-    bl      str_eq
-    cbnz    x0, .Lpk_m_sub
-    adrp    x0, tmp_ident@PAGE
-    add     x0, x0, tmp_ident@PAGEOFF
-    adrp    x1, m_cmul@PAGE
-    add     x1, x1, m_cmul@PAGEOFF
-    bl      str_eq
-    cbnz    x0, .Lpk_m_mul
-    adrp    x0, tmp_ident@PAGE
-    add     x0, x0, tmp_ident@PAGEOFF
-    adrp    x1, m_cdiv@PAGE
-    add     x1, x1, m_cdiv@PAGEOFF
-    bl      str_eq
-    cbnz    x0, .Lpk_m_div
-    b       .Lpk_err
-.Lpk_m_add:
-    mov     w0, #'+'
-    b       .Lpk_m_emit
-.Lpk_m_sub:
-    mov     w0, #'-'
-    b       .Lpk_m_emit
-.Lpk_m_mul:
-    mov     w0, #'*'
-    b       .Lpk_m_emit
-.Lpk_m_div:
-    mov     w0, #'/'
-.Lpk_m_emit:
-    strb    w0, [x21], #1
-    mov     w0, #'?'
-    strb    w0, [x21], #1
-    cmp     x19, x20
-    b.ge    .Lpk_err
-    ldrb    w0, [x19], #1
-    cmp     w0, #'('
-    b.ne    .Lpk_err
-    bl      skip_hspace
-    bl      read_ident_tmp
-    bl      lookup_param_slot
-    cmp     x0, #0
-    b.lt    .Lpk_err
-    mov     x25, x0
-    bl      skip_hspace
-    cmp     x19, x20
-    b.ge    .Lpk_err
-    ldrb    w0, [x19], #1
-    cmp     w0, #')'
-    b.ne    .Lpk_err
-    add     w0, w24, #'0'
-    strb    w0, [x21], #1
-    add     w0, w25, #'0'
-    strb    w0, [x21], #1
 
 .Lpk_end_body:
 .Lpk_find_rbrace:
@@ -6388,6 +6660,988 @@ cmd_pack_exec:
     strb    w0, [x27], #1
     add     x22, x22, #1
     b       .Lpk_fn_loop
+
+// buf_shift_insert(x0=start, x1=prefix_ptr, x2=prefix_len)
+// Shifts [start, x21) right by prefix_len, copies prefix_ptr at start, advances x21.
+buf_shift_insert:
+    cmp     x2, #0
+    b.eq    .Lbsi_ret
+    mov     x3, x21                 // old end
+    add     x4, x21, x2             // new end
+    mov     x21, x4
+.Lbsi_mv:
+    cmp     x3, x0
+    b.le    .Lbsi_cp
+    sub     x3, x3, #1
+    sub     x4, x4, #1
+    ldrb    w5, [x3]
+    strb    w5, [x4]
+    b       .Lbsi_mv
+.Lbsi_cp:
+    mov     x3, #0
+.Lbsi_cp_l:
+    cmp     x3, x2
+    b.ge    .Lbsi_ret
+    ldrb    w5, [x1, x3]
+    strb    w5, [x0, x3]
+    add     x3, x3, #1
+    b       .Lbsi_cp_l
+.Lbsi_ret:
+    ret
+
+// pack_get_or_alloc_slot(): lookup tmp_ident in param_names, else allocate slot x23++
+pack_get_or_alloc_slot:
+    stp     x29, x30, [sp, #-16]!
+    mov     x29, sp
+    bl      lookup_param_slot
+    cmp     x0, #0
+    b.ge    .Lpgs_ret
+    cmp     x23, #8
+    b.ge    .Lpgs_err
+    adrp    x1, param_names@PAGE
+    add     x1, x1, param_names@PAGEOFF
+    lsl     x2, x23, #6
+    add     x1, x1, x2
+    adrp    x2, tmp_ident@PAGE
+    add     x2, x2, tmp_ident@PAGEOFF
+    mov     x3, #0
+.Lpgs_cp:
+    ldrb    w4, [x2, x3]
+    strb    w4, [x1, x3]
+    cbz     w4, .Lpgs_done
+    add     x3, x3, #1
+    cmp     x3, #63
+    b.lt    .Lpgs_cp
+    strb    wzr, [x1, x3]
+.Lpgs_done:
+    mov     x0, x23
+    add     x23, x23, #1
+    b       .Lpgs_ret
+.Lpgs_err:
+    mov     x0, #-1
+.Lpgs_ret:
+    ldp     x29, x30, [sp], #16
+    ret
+
+// pack_emit_seq(): parses e1; e2; ... -> S e1 S e2 ...
+pack_emit_seq:
+    stp     x29, x30, [sp, #-32]!
+    mov     x29, sp
+    stp     x24, xzr, [sp, #16]
+    bl      skip_ws_all
+    mov     x24, x21
+    bl      pack_emit_expr
+    cmp     x0, #0
+    b.lt    .Lps_ret
+    bl      skip_ws_all
+    cmp     x19, x20
+    b.ge    .Lps_ok
+    ldrb    w0, [x19]
+    cmp     w0, #';'
+    b.ne    .Lps_ok
+    add     x19, x19, #1
+    sub     sp, sp, #16
+    mov     w0, #'S'
+    strb    w0, [sp]
+    mov     w0, #' '
+    strb    w0, [sp, #1]
+    mov     x0, x24
+    mov     x1, sp
+    mov     x2, #2
+    bl      buf_shift_insert
+    add     sp, sp, #16
+    mov     w0, #' '
+    strb    w0, [x21], #1
+    bl      pack_emit_seq
+    b       .Lps_ret
+.Lps_ok:
+    mov     x0, #0
+.Lps_ret:
+    ldp     x24, xzr, [sp, #16]
+    ldp     x29, x30, [sp], #32
+    ret
+
+// pack_emit_expr(): atom followed by optional postfix (.fN, .fN=, .push, .len, .tag, .data, .checked_*) or binary op
+pack_emit_expr:
+    stp     x29, x30, [sp, #-48]!
+    mov     x29, sp
+    stp     x24, x25, [sp, #16]
+    stp     x26, xzr, [sp, #32]
+
+    bl      skip_ws_all
+    mov     x24, x21                // start of lhs
+    bl      pack_emit_atom
+    cmp     x0, #0
+    b.lt    .Lpe_ret
+
+.Lpe_post_loop:
+    bl      skip_hspace
+    cmp     x19, x20
+    b.ge    .Lpe_ok
+    ldrb    w0, [x19]
+    cmp     w0, #'.'
+    b.ne    .Lpe_check_bin
+
+    // Check .f<digit>
+    add     x1, x19, #2
+    cmp     x1, x20
+    b.ge    .Lpe_method
+    ldrb    w1, [x19, #1]
+    cmp     w1, #'f'
+    b.ne    .Lpe_method
+    ldrb    w25, [x19, #2]
+    sub     w2, w25, #'0'
+    cmp     w2, #9
+    b.hi    .Lpe_method
+    add     x19, x19, #3
+    bl      skip_hspace
+    cmp     x19, x20
+    b.ge    .Lpe_fget
+    ldrb    w0, [x19]
+    cmp     w0, #'='
+    b.ne    .Lpe_fget
+    add     x1, x19, #1
+    cmp     x1, x20
+    b.ge    .Lpe_fset
+    ldrb    w1, [x19, #1]
+    cmp     w1, #'='
+    b.eq    .Lpe_fget
+.Lpe_fset:
+    add     x19, x19, #1
+    sub     sp, sp, #16
+    mov     w0, #':'
+    strb    w0, [sp]
+    strb    w25, [sp, #1]
+    mov     w0, #' '
+    strb    w0, [sp, #2]
+    mov     x0, x24
+    mov     x1, sp
+    mov     x2, #3
+    bl      buf_shift_insert
+    add     sp, sp, #16
+    mov     w0, #' '
+    strb    w0, [x21], #1
+    bl      pack_emit_expr
+    b       .Lpe_ret
+.Lpe_fget:
+    sub     sp, sp, #16
+    mov     w0, #'.'
+    strb    w0, [sp]
+    strb    w25, [sp, #1]
+    mov     w0, #' '
+    strb    w0, [sp, #2]
+    mov     x0, x24
+    mov     x1, sp
+    mov     x2, #3
+    bl      buf_shift_insert
+    add     sp, sp, #16
+    b       .Lpe_post_loop
+
+.Lpe_method:
+    add     x19, x19, #1
+    bl      read_ident_tmp
+
+    // .checked_add / _sub / _mul / _div
+    adrp    x0, tmp_ident@PAGE
+    add     x0, x0, tmp_ident@PAGEOFF
+    adrp    x1, m_cadd@PAGE
+    add     x1, x1, m_cadd@PAGEOFF
+    bl      str_eq
+    cbnz    x0, .Lpe_m_add
+    adrp    x0, tmp_ident@PAGE
+    add     x0, x0, tmp_ident@PAGEOFF
+    adrp    x1, m_csub@PAGE
+    add     x1, x1, m_csub@PAGEOFF
+    bl      str_eq
+    cbnz    x0, .Lpe_m_sub
+    adrp    x0, tmp_ident@PAGE
+    add     x0, x0, tmp_ident@PAGEOFF
+    adrp    x1, m_cmul@PAGE
+    add     x1, x1, m_cmul@PAGEOFF
+    bl      str_eq
+    cbnz    x0, .Lpe_m_mul
+    adrp    x0, tmp_ident@PAGE
+    add     x0, x0, tmp_ident@PAGEOFF
+    adrp    x1, m_cdiv@PAGE
+    add     x1, x1, m_cdiv@PAGEOFF
+    bl      str_eq
+    cbnz    x0, .Lpe_m_div
+
+    // .push(<val>) -> ^<vec> <val>
+    adrp    x0, tmp_ident@PAGE
+    add     x0, x0, tmp_ident@PAGEOFF
+    adrp    x1, pk_push@PAGE
+    add     x1, x1, pk_push@PAGEOFF
+    bl      str_eq
+    cbnz    x0, .Lpe_m_push
+
+    // .len() -> l<vec>
+    adrp    x0, tmp_ident@PAGE
+    add     x0, x0, tmp_ident@PAGEOFF
+    adrp    x1, pk_len@PAGE
+    add     x1, x1, pk_len@PAGEOFF
+    bl      str_eq
+    cbnz    x0, .Lpe_m_len
+
+    // .tag -> e<val>
+    adrp    x0, tmp_ident@PAGE
+    add     x0, x0, tmp_ident@PAGEOFF
+    adrp    x1, pk_tag@PAGE
+    add     x1, x1, pk_tag@PAGEOFF
+    bl      str_eq
+    cbnz    x0, .Lpe_m_tag
+
+    // .data -> d<val>
+    adrp    x0, tmp_ident@PAGE
+    add     x0, x0, tmp_ident@PAGEOFF
+    adrp    x1, pk_data@PAGE
+    add     x1, x1, pk_data@PAGEOFF
+    bl      str_eq
+    cbnz    x0, .Lpe_m_data
+    b       .Lpe_err
+
+.Lpe_m_add:
+    mov     w25, #'+'
+    b       .Lpe_m_chk
+.Lpe_m_sub:
+    mov     w25, #'-'
+    b       .Lpe_m_chk
+.Lpe_m_mul:
+    mov     w25, #'*'
+    b       .Lpe_m_chk
+.Lpe_m_div:
+    mov     w25, #'/'
+.Lpe_m_chk:
+    cmp     x19, x20
+    b.ge    .Lpe_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'('
+    b.ne    .Lpe_err
+    sub     x26, x21, x24           // lhs len
+    sub     sp, sp, #16
+    strb    w25, [sp]
+    mov     w0, #'?'
+    strb    w0, [sp, #1]
+    mov     x0, x24
+    mov     x1, sp
+    mov     x2, #2
+    bl      buf_shift_insert
+    add     sp, sp, #16
+    cmp     x26, #1
+    b.eq    .Lpe_chk_rhs
+    mov     w0, #' '
+    strb    w0, [x21], #1
+.Lpe_chk_rhs:
+    bl      pack_emit_expr
+    cmp     x0, #0
+    b.lt    .Lpe_ret
+    bl      skip_hspace
+    cmp     x19, x20
+    b.ge    .Lpe_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #')'
+    b.ne    .Lpe_err
+    b       .Lpe_post_loop
+
+.Lpe_m_push:
+    cmp     x19, x20
+    b.ge    .Lpe_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'('
+    b.ne    .Lpe_err
+    sub     sp, sp, #16
+    mov     w0, #'^'
+    strb    w0, [sp]
+    mov     x0, x24
+    mov     x1, sp
+    mov     x2, #1
+    bl      buf_shift_insert
+    add     sp, sp, #16
+    mov     w0, #' '
+    strb    w0, [x21], #1
+    bl      pack_emit_expr
+    cmp     x0, #0
+    b.lt    .Lpe_ret
+    bl      skip_hspace
+    cmp     x19, x20
+    b.ge    .Lpe_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #')'
+    b.ne    .Lpe_err
+    b       .Lpe_post_loop
+
+.Lpe_m_len:
+    cmp     x19, x20
+    b.ge    .Lpe_len_ins
+    ldrb    w0, [x19]
+    cmp     w0, #'('
+    b.ne    .Lpe_len_ins
+    add     x19, x19, #1
+    cmp     x19, x20
+    b.ge    .Lpe_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #')'
+    b.ne    .Lpe_err
+.Lpe_len_ins:
+    sub     sp, sp, #16
+    mov     w0, #'l'
+    strb    w0, [sp]
+    mov     x0, x24
+    mov     x1, sp
+    mov     x2, #1
+    bl      buf_shift_insert
+    add     sp, sp, #16
+    b       .Lpe_post_loop
+
+.Lpe_m_tag:
+    sub     sp, sp, #16
+    mov     w0, #'e'
+    strb    w0, [sp]
+    mov     x0, x24
+    mov     x1, sp
+    mov     x2, #1
+    bl      buf_shift_insert
+    add     sp, sp, #16
+    b       .Lpe_post_loop
+
+.Lpe_m_data:
+    sub     sp, sp, #16
+    mov     w0, #'d'
+    strb    w0, [sp]
+    mov     x0, x24
+    mov     x1, sp
+    mov     x2, #1
+    bl      buf_shift_insert
+    add     sp, sp, #16
+    b       .Lpe_post_loop
+
+.Lpe_check_bin:
+    cmp     w0, #'+'
+    b.eq    .Lpe_bin_1
+    cmp     w0, #'-'
+    b.eq    .Lpe_bin_1
+    cmp     w0, #'*'
+    b.eq    .Lpe_bin_1
+    cmp     w0, #'/'
+    b.eq    .Lpe_bin_1
+    cmp     w0, #'<'
+    b.eq    .Lpe_bin_1
+    cmp     w0, #'>'
+    b.eq    .Lpe_bin_1
+    cmp     w0, #'='
+    b.eq    .Lpe_bin_eq
+    cmp     w0, #'!'
+    b.eq    .Lpe_bin_ne
+    b       .Lpe_ok
+.Lpe_bin_eq:
+    add     x1, x19, #1
+    cmp     x1, x20
+    b.ge    .Lpe_ok
+    ldrb    w1, [x19, #1]
+    cmp     w1, #'='
+    b.ne    .Lpe_ok
+    add     x19, x19, #2
+    mov     w25, #'='
+    b       .Lpe_bin_do
+.Lpe_bin_ne:
+    add     x1, x19, #1
+    cmp     x1, x20
+    b.ge    .Lpe_ok
+    ldrb    w1, [x19, #1]
+    cmp     w1, #'='
+    b.ne    .Lpe_ok
+    add     x19, x19, #2
+    mov     w25, #'!'
+    b       .Lpe_bin_do
+.Lpe_bin_1:
+    mov     w25, w0
+    add     x19, x19, #1
+.Lpe_bin_do:
+    sub     x26, x21, x24           // lhs len
+    cmp     x26, #1
+    b.eq    .Lpe_bin_compact
+    // Non-compact lhs: "<op> <lhs> <rhs>"
+    sub     sp, sp, #16
+    strb    w25, [sp]
+    mov     w0, #' '
+    strb    w0, [sp, #1]
+    mov     x0, x24
+    mov     x1, sp
+    mov     x2, #2
+    bl      buf_shift_insert
+    add     sp, sp, #16
+    mov     w0, #' '
+    strb    w0, [x21], #1
+    bl      pack_emit_expr
+    b       .Lpe_ret
+.Lpe_bin_compact:
+    // Single-byte lhs (slot digit): "<op><lhs><rhs>" (matching math.dt and ~<01 1 0)
+    sub     sp, sp, #16
+    strb    w25, [sp]
+    mov     x0, x24
+    mov     x1, sp
+    mov     x2, #1
+    bl      buf_shift_insert
+    add     sp, sp, #16
+    bl      pack_emit_expr
+    b       .Lpe_ret
+
+.Lpe_ok:
+    mov     x0, #0
+    b       .Lpe_ret
+.Lpe_err:
+    mov     x0, #-1
+.Lpe_ret:
+    ldp     x26, xzr, [sp, #32]
+    ldp     x24, x25, [sp, #16]
+    ldp     x29, x30, [sp], #48
+    ret
+
+// pack_emit_atom(): literals, keywords, syscalls, mem[], Vec::with_cap, Enum, let, while, if, slots
+pack_emit_atom:
+    stp     x29, x30, [sp, #-48]!
+    mov     x29, sp
+    stp     x24, x25, [sp, #16]
+    stp     x26, xzr, [sp, #32]
+
+    bl      skip_ws_all
+    cmp     x19, x20
+    b.ge    .Lpa_err
+
+    // Integer literal: digits or -digits -> #<num>
+    ldrb    w0, [x19]
+    sub     w1, w0, #'0'
+    cmp     w1, #9
+    b.ls    .Lpa_num
+    cmp     w0, #'-'
+    b.ne    .Lpa_ident
+    add     x1, x19, #1
+    cmp     x1, x20
+    b.ge    .Lpa_err
+    ldrb    w1, [x1]
+    sub     w1, w1, #'0'
+    cmp     w1, #9
+    b.hi    .Lpa_err
+.Lpa_num:
+    mov     w0, #'#'
+    strb    w0, [x21], #1
+    ldrb    w0, [x19]
+    cmp     w0, #'-'
+    b.ne    .Lpa_num_digits
+    strb    w0, [x21], #1
+    add     x19, x19, #1
+.Lpa_num_digits:
+    cmp     x19, x20
+    b.ge    .Lpa_ok
+    ldrb    w0, [x19]
+    sub     w1, w0, #'0'
+    cmp     w1, #9
+    b.hi    .Lpa_ok
+    strb    w0, [x21], #1
+    add     x19, x19, #1
+    b       .Lpa_num_digits
+
+.Lpa_ident:
+    bl      read_ident_tmp
+
+    // print("...") -> P"..."
+    adrp    x0, tmp_ident@PAGE
+    add     x0, x0, tmp_ident@PAGEOFF
+    adrp    x1, pk_print@PAGE
+    add     x1, x1, pk_print@PAGEOFF
+    bl      str_eq
+    cbnz    x0, .Lpa_do_print
+
+    // read_print("...") -> R"..."
+    adrp    x0, tmp_ident@PAGE
+    add     x0, x0, tmp_ident@PAGEOFF
+    adrp    x1, pk_cat@PAGE
+    add     x1, x1, pk_cat@PAGEOFF
+    bl      str_eq
+    cbnz    x0, .Lpa_do_cat
+
+    // write_file("...", "...") -> O"..." "..."
+    adrp    x0, tmp_ident@PAGE
+    add     x0, x0, tmp_ident@PAGEOFF
+    adrp    x1, pk_wf@PAGE
+    add     x1, x1, pk_wf@PAGEOFF
+    bl      str_eq
+    cbnz    x0, .Lpa_do_wf
+
+    // println(<expr>) -> p <expr>
+    adrp    x0, tmp_ident@PAGE
+    add     x0, x0, tmp_ident@PAGEOFF
+    adrp    x1, pk_println@PAGE
+    add     x1, x1, pk_println@PAGEOFF
+    bl      str_eq
+    cbnz    x0, .Lpa_do_println
+
+    // tcp_probe() -> N
+    adrp    x0, tmp_ident@PAGE
+    add     x0, x0, tmp_ident@PAGEOFF
+    adrp    x1, pk_tcp@PAGE
+    add     x1, x1, pk_tcp@PAGEOFF
+    bl      str_eq
+    cbnz    x0, .Lpa_do_tcp
+
+    // http_serve(<expr>) -> Z <expr>
+    adrp    x0, tmp_ident@PAGE
+    add     x0, x0, tmp_ident@PAGEOFF
+    adrp    x1, pk_http@PAGE
+    add     x1, x1, pk_http@PAGEOFF
+    bl      str_eq
+    cbnz    x0, .Lpa_do_http
+
+    // alloc(<expr>) -> H<expr>
+    adrp    x0, tmp_ident@PAGE
+    add     x0, x0, tmp_ident@PAGEOFF
+    adrp    x1, pk_alloc@PAGE
+    add     x1, x1, pk_alloc@PAGEOFF
+    bl      str_eq
+    cbnz    x0, .Lpa_do_alloc
+
+    // move(<ident>) -> M<slot>
+    adrp    x0, tmp_ident@PAGE
+    add     x0, x0, tmp_ident@PAGEOFF
+    adrp    x1, pk_move@PAGE
+    add     x1, x1, pk_move@PAGEOFF
+    bl      str_eq
+    cbnz    x0, .Lpa_do_move
+
+    // pipe_stdin() -> I
+    adrp    x0, tmp_ident@PAGE
+    add     x0, x0, tmp_ident@PAGEOFF
+    adrp    x1, pk_stdin@PAGE
+    add     x1, x1, pk_stdin@PAGEOFF
+    bl      str_eq
+    cbnz    x0, .Lpa_do_stdin
+
+    // time_now() -> T
+    adrp    x0, tmp_ident@PAGE
+    add     x0, x0, tmp_ident@PAGEOFF
+    adrp    x1, pk_time@PAGE
+    add     x1, x1, pk_time@PAGEOFF
+    bl      str_eq
+    cbnz    x0, .Lpa_do_time
+
+    // let <name> = <expr> -> L<slot> <expr>
+    adrp    x0, tmp_ident@PAGE
+    add     x0, x0, tmp_ident@PAGEOFF
+    adrp    x1, pk_let@PAGE
+    add     x1, x1, pk_let@PAGEOFF
+    bl      str_eq
+    cbnz    x0, .Lpa_do_let
+
+    // while <cond> { <body> } -> W <cond> <body>
+    adrp    x0, tmp_ident@PAGE
+    add     x0, x0, tmp_ident@PAGEOFF
+    adrp    x1, pk_while@PAGE
+    add     x1, x1, pk_while@PAGEOFF
+    bl      str_eq
+    cbnz    x0, .Lpa_do_while
+
+    // if <cond> { <then> } else { <else> } -> ~<cond> <then> <else>
+    adrp    x0, tmp_ident@PAGE
+    add     x0, x0, tmp_ident@PAGEOFF
+    adrp    x1, pk_if@PAGE
+    add     x1, x1, pk_if@PAGEOFF
+    bl      str_eq
+    cbnz    x0, .Lpa_do_if
+
+    // Vec::with_cap(<expr>) -> V<expr>
+    adrp    x0, tmp_ident@PAGE
+    add     x0, x0, tmp_ident@PAGEOFF
+    adrp    x1, pk_vec@PAGE
+    add     x1, x1, pk_vec@PAGEOFF
+    bl      str_eq
+    cbnz    x0, .Lpa_do_vec
+
+    // Enum(<tag>, <payload>) -> E<tag> <payload>
+    adrp    x0, tmp_ident@PAGE
+    add     x0, x0, tmp_ident@PAGEOFF
+    adrp    x1, pk_enum@PAGE
+    add     x1, x1, pk_enum@PAGEOFF
+    bl      str_eq
+    cbnz    x0, .Lpa_do_enum
+
+    // mem[<idx>] or mem[<idx>] = <val>
+    adrp    x0, tmp_ident@PAGE
+    add     x0, x0, tmp_ident@PAGEOFF
+    adrp    x1, pk_mem@PAGE
+    add     x1, x1, pk_mem@PAGEOFF
+    bl      str_eq
+    cbnz    x0, .Lpa_do_mem
+
+    // Variable / param slot
+    bl      lookup_param_slot
+    cmp     x0, #0
+    b.lt    .Lpa_err
+    add     w0, w0, #'0'
+    strb    w0, [x21], #1
+    b       .Lpa_ok
+
+.Lpa_do_print:
+    mov     w0, #'P'
+    b       .Lpa_cp_str_call
+.Lpa_do_cat:
+    mov     w0, #'R'
+.Lpa_cp_str_call:
+    strb    w0, [x21], #1
+    cmp     x19, x20
+    b.ge    .Lpa_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'('
+    b.ne    .Lpa_err
+    cmp     x19, x20
+    b.ge    .Lpa_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'"'
+    b.ne    .Lpa_err
+    strb    w0, [x21], #1
+.Lpa_cps_loop:
+    cmp     x19, x20
+    b.ge    .Lpa_err
+    ldrb    w0, [x19], #1
+    strb    w0, [x21], #1
+    cmp     w0, #'"'
+    b.ne    .Lpa_cps_loop
+    cmp     x19, x20
+    b.ge    .Lpa_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #')'
+    b.ne    .Lpa_err
+    b       .Lpa_ok
+
+.Lpa_do_stdin:
+    mov     w0, #'I'
+    b       .Lpa_empty_call
+.Lpa_do_time:
+    mov     w0, #'T'
+    b       .Lpa_empty_call
+.Lpa_do_tcp:
+    mov     w0, #'N'
+.Lpa_empty_call:
+    strb    w0, [x21], #1
+    cmp     x19, x20
+    b.ge    .Lpa_ok
+    ldrb    w0, [x19]
+    cmp     w0, #'('
+    b.ne    .Lpa_ok
+    add     x19, x19, #1
+    cmp     x19, x20
+    b.ge    .Lpa_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #')'
+    b.ne    .Lpa_err
+    b       .Lpa_ok
+
+.Lpa_do_wf:
+    mov     w0, #'O'
+    strb    w0, [x21], #1
+    cmp     x19, x20
+    b.ge    .Lpa_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'('
+    b.ne    .Lpa_err
+    cmp     x19, x20
+    b.ge    .Lpa_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'"'
+    b.ne    .Lpa_err
+    strb    w0, [x21], #1
+.Lpa_wf_p:
+    cmp     x19, x20
+    b.ge    .Lpa_err
+    ldrb    w0, [x19], #1
+    strb    w0, [x21], #1
+    cmp     w0, #'"'
+    b.ne    .Lpa_wf_p
+    mov     w0, #' '
+    strb    w0, [x21], #1
+.Lpa_wf_s:
+    cmp     x19, x20
+    b.ge    .Lpa_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'"'
+    b.ne    .Lpa_wf_s
+    strb    w0, [x21], #1
+.Lpa_wf_d:
+    cmp     x19, x20
+    b.ge    .Lpa_err
+    ldrb    w0, [x19], #1
+    strb    w0, [x21], #1
+    cmp     w0, #'"'
+    b.ne    .Lpa_wf_d
+    cmp     x19, x20
+    b.ge    .Lpa_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #')'
+    b.ne    .Lpa_err
+    b       .Lpa_ok
+
+.Lpa_do_println:
+    mov     w0, #'p'
+    strb    w0, [x21], #1
+    mov     w0, #' '
+    strb    w0, [x21], #1
+    b       .Lpa_one_arg_expr
+
+.Lpa_do_http:
+    mov     w0, #'Z'
+    strb    w0, [x21], #1
+    mov     w0, #' '
+    strb    w0, [x21], #1
+    b       .Lpa_one_arg_expr
+
+.Lpa_do_alloc:
+    mov     w0, #'H'
+    strb    w0, [x21], #1
+    b       .Lpa_one_arg_expr
+
+.Lpa_do_vec:
+    // Expect ::with_cap(expr)
+    cmp     x19, x20
+    b.ge    .Lpa_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #':'
+    b.ne    .Lpa_err
+    cmp     x19, x20
+    b.ge    .Lpa_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #':'
+    b.ne    .Lpa_err
+    bl      read_ident_tmp
+    mov     w0, #'V'
+    strb    w0, [x21], #1
+    b       .Lpa_one_arg_expr
+
+.Lpa_one_arg_expr:
+    cmp     x19, x20
+    b.ge    .Lpa_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'('
+    b.ne    .Lpa_err
+    bl      pack_emit_expr
+    cmp     x0, #0
+    b.lt    .Lpa_ret
+    bl      skip_hspace
+    cmp     x19, x20
+    b.ge    .Lpa_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #')'
+    b.ne    .Lpa_err
+    b       .Lpa_ok
+
+.Lpa_do_move:
+    mov     w0, #'M'
+    strb    w0, [x21], #1
+    cmp     x19, x20
+    b.ge    .Lpa_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'('
+    b.ne    .Lpa_err
+    bl      skip_hspace
+    bl      read_ident_tmp
+    bl      lookup_param_slot
+    cmp     x0, #0
+    b.lt    .Lpa_err
+    add     w0, w0, #'0'
+    strb    w0, [x21], #1
+    bl      skip_hspace
+    cmp     x19, x20
+    b.ge    .Lpa_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #')'
+    b.ne    .Lpa_err
+    b       .Lpa_ok
+
+.Lpa_do_enum:
+    mov     w0, #'E'
+    strb    w0, [x21], #1
+    cmp     x19, x20
+    b.ge    .Lpa_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'('
+    b.ne    .Lpa_err
+    bl      pack_emit_expr
+    cmp     x0, #0
+    b.lt    .Lpa_ret
+    bl      skip_hspace
+    cmp     x19, x20
+    b.ge    .Lpa_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #','
+    b.ne    .Lpa_err
+    mov     w0, #' '
+    strb    w0, [x21], #1
+    bl      pack_emit_expr
+    cmp     x0, #0
+    b.lt    .Lpa_ret
+    bl      skip_hspace
+    cmp     x19, x20
+    b.ge    .Lpa_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #')'
+    b.ne    .Lpa_err
+    b       .Lpa_ok
+
+.Lpa_do_mem:
+    cmp     x19, x20
+    b.ge    .Lpa_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'['
+    b.ne    .Lpa_err
+    mov     x24, x21
+    bl      pack_emit_expr
+    cmp     x0, #0
+    b.lt    .Lpa_ret
+    bl      skip_hspace
+    cmp     x19, x20
+    b.ge    .Lpa_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #']'
+    b.ne    .Lpa_err
+    bl      skip_hspace
+    cmp     x19, x20
+    b.ge    .Lpa_mem_get
+    ldrb    w0, [x19]
+    cmp     w0, #'='
+    b.ne    .Lpa_mem_get
+    add     x1, x19, #1
+    cmp     x1, x20
+    b.ge    .Lpa_mem_set
+    ldrb    w1, [x19, #1]
+    cmp     w1, #'='
+    b.eq    .Lpa_mem_get
+.Lpa_mem_set:
+    add     x19, x19, #1
+    sub     sp, sp, #16
+    mov     w0, #'['
+    strb    w0, [sp]
+    mov     x0, x24
+    mov     x1, sp
+    mov     x2, #1
+    bl      buf_shift_insert
+    add     sp, sp, #16
+    mov     w0, #' '
+    strb    w0, [x21], #1
+    bl      pack_emit_expr
+    b       .Lpa_ret
+.Lpa_mem_get:
+    sub     sp, sp, #16
+    mov     w0, #']'
+    strb    w0, [sp]
+    mov     x0, x24
+    mov     x1, sp
+    mov     x2, #1
+    bl      buf_shift_insert
+    add     sp, sp, #16
+    b       .Lpa_ok
+
+.Lpa_do_let:
+    bl      skip_hspace
+    bl      read_ident_tmp
+    bl      pack_get_or_alloc_slot
+    cmp     x0, #0
+    b.lt    .Lpa_err
+    mov     x25, x0
+    bl      skip_hspace
+    cmp     x19, x20
+    b.ge    .Lpa_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'='
+    b.ne    .Lpa_err
+    mov     w0, #'L'
+    strb    w0, [x21], #1
+    add     w0, w25, #'0'
+    strb    w0, [x21], #1
+    mov     w0, #' '
+    strb    w0, [x21], #1
+    bl      pack_emit_expr
+    b       .Lpa_ret
+
+.Lpa_do_while:
+    mov     w0, #'W'
+    strb    w0, [x21], #1
+    mov     w0, #' '
+    strb    w0, [x21], #1
+    bl      pack_emit_expr
+    cmp     x0, #0
+    b.lt    .Lpa_ret
+    bl      skip_ws_all
+    cmp     x19, x20
+    b.ge    .Lpa_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'{'
+    b.ne    .Lpa_err
+    mov     w0, #' '
+    strb    w0, [x21], #1
+    bl      pack_emit_seq
+    cmp     x0, #0
+    b.lt    .Lpa_ret
+    bl      skip_ws_all
+    cmp     x19, x20
+    b.ge    .Lpa_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'}'
+    b.ne    .Lpa_err
+    b       .Lpa_ok
+
+.Lpa_do_if:
+    mov     w0, #'~'
+    strb    w0, [x21], #1
+    bl      pack_emit_expr
+    cmp     x0, #0
+    b.lt    .Lpa_ret
+    bl      skip_ws_all
+    cmp     x19, x20
+    b.ge    .Lpa_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'{'
+    b.ne    .Lpa_err
+    mov     w0, #' '
+    strb    w0, [x21], #1
+    bl      pack_emit_seq
+    cmp     x0, #0
+    b.lt    .Lpa_ret
+    bl      skip_ws_all
+    cmp     x19, x20
+    b.ge    .Lpa_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'}'
+    b.ne    .Lpa_err
+    bl      skip_ws_all
+    // skip "else"
+    bl      read_ident_tmp
+    bl      skip_ws_all
+    cmp     x19, x20
+    b.ge    .Lpa_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'{'
+    b.ne    .Lpa_err
+    mov     w0, #' '
+    strb    w0, [x21], #1
+    bl      pack_emit_seq
+    cmp     x0, #0
+    b.lt    .Lpa_ret
+    bl      skip_ws_all
+    cmp     x19, x20
+    b.ge    .Lpa_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'}'
+    b.ne    .Lpa_err
+    b       .Lpa_ok
+
+.Lpa_ok:
+    mov     x0, #0
+    b       .Lpa_ret
+.Lpa_err:
+    mov     x0, #-1
+.Lpa_ret:
+    ldp     x26, xzr, [sp, #32]
+    ldp     x24, x25, [sp, #16]
+    ldp     x29, x30, [sp], #48
+    ret
 
 .Lpk_done:
     adrp    x0, out_buf@PAGE
@@ -6933,6 +8187,16 @@ pk_tcp:         .asciz "tcp_probe"
 pk_alloc:       .asciz "alloc"
 pk_move:        .asciz "move"
 pk_if:          .asciz "if"
+pk_let:         .asciz "let"
+pk_while:       .asciz "while"
+pk_http:        .asciz "http_serve"
+pk_vec:         .asciz "Vec"
+pk_enum:        .asciz "Enum"
+pk_mem:         .asciz "mem"
+pk_push:        .asciz "push"
+pk_len:         .asciz "len"
+pk_tag:         .asciz "tag"
+pk_data:        .asciz "data"
 
 str_ck_ok1:     .asciz "ok: "
 str_ck_ok2:     .asciz " functions checked\n"
@@ -7056,7 +8320,7 @@ cg_mem_helper:  .asciz "\n_dit_oob:\n    mov x0, #2\n    mov x16, #1\n    svc #0
 cg_call_net:    .asciz "    bl _dit_tcp_probe\n"
 cg_net_helper:  .asciz "\n_dit_tcp_probe:\n    mov x0, #2\n    mov x1, #1\n    mov x2, #0\n    mov x16, #97\n    svc #0x80\n    b.cs .Lnp_fail\n    mov x9, x0\n    mov x0, x9\n    mov x16, #6\n    svc #0x80\n    mov w0, #1\n    ret\n.Lnp_fail:\n    mov w0, #0\n    ret\n"
 cg_call_http:   .asciz "    bl _dit_http_serve\n    mov w0, #0\n"
-cg_http_helper: .asciz "\n_dit_http_serve:\n    stp x29, x30, [sp, #-48]!\n    mov x29, sp\n    stp x19, x20, [sp, #16]\n    mov w19, w0\n    mov x0, #2\n    mov x1, #1\n    mov x2, #0\n    mov x16, #97\n    svc #0x80\n    b.cs .Lhs_done\n    mov x20, x0\n    sub sp, sp, #32\n    mov w1, #1\n    str w1, [sp, #16]\n    mov x0, x20\n    mov x1, #0xffff\n    mov x2, #4\n    add x3, sp, #16\n    mov x4, #4\n    mov x16, #105\n    svc #0x80\n    str xzr, [sp]\n    str xzr, [sp, #8]\n    mov w1, #0x0210\n    strh w1, [sp]\n    rev16 w1, w19\n    strh w1, [sp, #2]\n    mov w1, #0x007f\n    movk w1, #0x0100, lsl #16\n    str w1, [sp, #4]\n    mov x0, x20\n    mov x1, sp\n    mov x2, #16\n    mov x16, #104\n    svc #0x80\n    b.cs .Lhs_cl\n    mov x0, x20\n    mov x1, #1\n    mov x16, #106\n    svc #0x80\n    b.cs .Lhs_cl\n    mov x0, x20\n    mov x1, #0\n    mov x2, #0\n    mov x16, #30\n    svc #0x80\n    b.cs .Lhs_cl\n    mov x19, x0\n    adrp x1, dit_http_resp@PAGE\n    add x1, x1, dit_http_resp@PAGEOFF\n    mov x2, #55\n    mov x16, #4\n    svc #0x80\n    mov x0, x19\n    mov x16, #6\n    svc #0x80\n.Lhs_cl:\n    add sp, sp, #32\n    mov x0, x20\n    mov x16, #6\n    svc #0x80\n.Lhs_done:\n    ldp x19, x20, [sp, #16]\n    ldp x29, x30, [sp], #48\n    ret\n\n.section __TEXT,__const\n.align 2\ndit_http_resp: .ascii \"HTTP/1.1 200 OK\\r\\nContent-Length: 16\\r\\n\\r\\nHello from Dit!\\n\"\n.section __TEXT,__text,regular,pure_instructions\n.align 2\n"
+cg_http_helper: .asciz "\n_dit_http_serve:\n    stp x29, x30, [sp, #-48]!\n    mov x29, sp\n    stp x19, x20, [sp, #16]\n    mov w19, w0\n    mov x0, #2\n    mov x1, #1\n    mov x2, #0\n    mov x16, #97\n    svc #0x80\n    b.cs .Lhs_done\n    mov x20, x0\n    sub sp, sp, #544\n    mov w1, #1\n    str w1, [sp, #16]\n    mov x0, x20\n    mov x1, #0xffff\n    mov x2, #4\n    add x3, sp, #16\n    mov x4, #4\n    mov x16, #105\n    svc #0x80\n    str xzr, [sp]\n    str xzr, [sp, #8]\n    mov w1, #0x0210\n    strh w1, [sp]\n    rev16 w1, w19\n    strh w1, [sp, #2]\n    mov w1, #0x007f\n    movk w1, #0x0100, lsl #16\n    str w1, [sp, #4]\n    mov x0, x20\n    mov x1, sp\n    mov x2, #16\n    mov x16, #104\n    svc #0x80\n    b.cs .Lhs_cl\n    mov x0, x20\n    mov x1, #16\n    mov x16, #106\n    svc #0x80\n    b.cs .Lhs_cl\n.Lhs_accept:\n    mov x0, x20\n    mov x1, #0\n    mov x2, #0\n    mov x16, #30\n    svc #0x80\n    b.cs .Lhs_cl\n    mov x19, x0\n    add x1, sp, #32\n    mov x2, #512\n    mov x16, #3\n    svc #0x80\n    // Route: check if request starts with 'GET /health'\n    add x9, sp, #32\n    ldrb w10, [x9, #5]\n    cmp w10, #'h'\n    b.eq .Lhs_health\n    adrp x1, dit_http_resp@PAGE\n    add x1, x1, dit_http_resp@PAGEOFF\n    mov x2, #55\n    b .Lhs_send\n.Lhs_health:\n    adrp x1, dit_http_ok@PAGE\n    add x1, x1, dit_http_ok@PAGEOFF\n    mov x2, #40\n.Lhs_send:\n    mov x0, x19\n    mov x16, #4\n    svc #0x80\n    mov x0, x19\n    mov x16, #6\n    svc #0x80\n    b .Lhs_accept\n.Lhs_cl:\n    add sp, sp, #544\n    mov x0, x20\n    mov x16, #6\n    svc #0x80\n.Lhs_done:\n    ldp x19, x20, [sp, #16]\n    ldp x29, x30, [sp], #48\n    ret\n\n.section __TEXT,__const\n.align 2\ndit_http_resp: .ascii \"HTTP/1.1 200 OK\\r\\nContent-Length: 16\\r\\n\\r\\nHello from Dit!\\n\"\ndit_http_ok:   .ascii \"HTTP/1.1 200 OK\\r\\nContent-Length: 2\\r\\n\\r\\nok\"\n.section __TEXT,__text,regular,pure_instructions\n.align 2\n"
 cg_call_pi:     .asciz "    bl _dit_print_i32\n    mov w0, #0\n"
 cg_pi_helper:   .asciz "\n_dit_print_i32:\n    stp x29, x30, [sp, #-48]!\n    mov x29, sp\n    add x1, sp, #40\n    mov w6, #'\n'\n    strb w6, [x1, #-1]!\n    mov w2, #1\n    mov w3, #0\n    cmp w0, #0\n    b.ge .Lpi_pos\n    neg w0, w0\n    mov w3, #1\n.Lpi_pos:\n    mov w4, #10\n.Lpi_div:\n    udiv w5, w0, w4\n    msub w6, w5, w4, w0\n    add w6, w6, #'0'\n    strb w6, [x1, #-1]!\n    add w2, w2, #1\n    mov w0, w5\n    cbnz w0, .Lpi_div\n    cbz w3, .Lpi_wr\n    mov w6, #'-'\n    strb w6, [x1, #-1]!\n    add w2, w2, #1\n.Lpi_wr:\n    mov x0, #1\n    mov x16, #4\n    svc #0x80\n    ldp x29, x30, [sp], #48\n    ret\n"
 cg_const_hdr:   .asciz "\n.section __TEXT,__const\n.align 2\n"
@@ -7110,7 +8374,25 @@ cg_op_cdiv7:    .asciz ":\n    mov w0, #0\n    mov w1, #0\n.Lend_cd_"
 .section __TEXT,__const
 .align 2
 .section __TEXT,__cstring,cstring_literals
-ll_header:      .asciz "; Generated by dit llvm 0.11.0-alpha\n"
+ll_header:      .asciz "; Generated by dit llvm 0.13.0-alpha\n@dit_mem = internal global [16384 x i32] zeroinitializer\n@dit_hp = internal global i32 0\ndeclare void @llvm.trap()\ndeclare { i32, i1 } @llvm.sadd.with.overflow.i32(i32, i32)\ndeclare { i32, i1 } @llvm.ssub.with.overflow.i32(i32, i32)\ndeclare { i32, i1 } @llvm.smul.with.overflow.i32(i32, i32)\n"
+ll_sadd_ov:     .asciz " = call { i32, i1 } @llvm.sadd.with.overflow.i32(i32 "
+ll_ssub_ov:     .asciz " = call { i32, i1 } @llvm.ssub.with.overflow.i32(i32 "
+ll_smul_ov:     .asciz " = call { i32, i1 } @llvm.smul.with.overflow.i32(i32 "
+ll_ext0:        .asciz " = extractvalue { i32, i1 } %t"
+ll_ext0_end:    .asciz ", 0\n"
+ll_ext1:        .asciz " = extractvalue { i32, i1 } %t"
+ll_ext1_end:    .asciz ", 1\n"
+ll_eq0:         .asciz " = icmp eq i32 "
+ll_tbr_2:       .asciz ", label %Ltrap_"
+ll_tbr_3:       .asciz ", label %Lok_"
+ll_trap_lbl:    .asciz "Ltrap_"
+ll_trap_body:   .asciz ":\n  tail call void @llvm.trap()\n  unreachable\nLok_"
+ll_ld_hp:       .asciz " = load i32, ptr @dit_hp\n"
+ll_st_hp_1:     .asciz "  store i32 "
+ll_st_hp_2:     .asciz ", ptr @dit_hp\n"
+ll_gep:         .asciz " = getelementptr [16384 x i32], ptr @dit_mem, i32 0, i32 "
+ll_ld_ptr:      .asciz " = load i32, ptr %t"
+ll_st_ptr:      .asciz ", ptr %t"
 ll_fn_1:        .asciz "\ndefine i32 @dit_f"
 ll_fn_2:        .asciz "(i32 %p0, i32 %p1) {\nentry:\n"
 ll_ret:         .asciz "  ret i32 "

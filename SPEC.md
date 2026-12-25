@@ -1,6 +1,6 @@
 # Dit Specification v0.13.0-alpha (AI-Native Compact Language)
 
-Dit is an ultra-compact, AI-first systems language with dual-view bidirectional tooling, a pure ARM64 macOS native backend (90 KB compiler, zero C), a native `kqueue` file watcher (`build/dit-watch`, 17 KB), and an LLVM IR backend (`dit llvm`).
+Dit is an ultra-compact, AI-first systems language with dual-view bidirectional tooling, a pure ARM64 macOS native backend (91 KB compiler, zero C), a native `kqueue` file watcher (`build/dit-watch`, 17 KB), and an LLVM IR backend (`dit llvm`).
 
 ## 1. Types & Effects
 
@@ -39,7 +39,7 @@ t<id> <fn_id> <arg0> <arg1> <expected|none>    # built-in assertion
 | `I` / `a` / `A` | Stream stdin->stdout (`@i`) / argc / print argv[1] (`@i`) |
 | `R"<path>"` / `O"<path>" "<data>"` | Read & print file / write file (`@f`) |
 | `T` | Unix epoch seconds (`@t`) |
-| `N` / `Z <port>` | TCP socket probe / single-shot HTTP/1.1 server (`@n`) |
+| `N` / `Z <port>` | TCP socket probe / multi-request HTTP/1.1 server with `/health` routing (`@n`) |
 
 ## 4. CLI Commands
 
