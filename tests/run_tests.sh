@@ -743,4 +743,42 @@ EOF
 diff -u "$TMP/hm.exp" "$TMP/hm.out"
 ok "std/hashmap.dt HashMap<i32,i32> handles collisions, overwrites & lookup (111, 200, -1, 1)"
 
+# 57. Extended std/string.dt (str_slice, str_contains, str_to_i32)
+cat > "$TMP/test_str2.dt" <<'EOF'
+u std/string.dt +10
+f0 >v@i S L0 c10 S c11 0 #104 S c11 0 #101 S c11 0 #108 S c11 0 #108 S c11 0 #111 S L1 c17 0 #1 #4 S c16 1 S w #10 S p c18 0 1 S L2 c10 S c11 2 #45 S c11 2 #52 S c11 2 #50 p c19 2
+EOF
+"$DIT" check --json "$TMP/test_str2.dt" | grep -q '"ok":true'
+sh tools/dit-run.sh "$TMP/test_str2.dt" | tail -n 3 > "$TMP/str2.out"
+cat > "$TMP/str2.exp" <<'EOF'
+ell
+1
+-42
+EOF
+diff -u "$TMP/str2.exp" "$TMP/str2.out"
+ok "std/string.dt str_slice, str_contains, and str_to_i32 -> ell, 1, -42"
+
+# 58. Flow-sensitive cross-branch move checker in src/dit.s
+printf '%s\n' 'f0 ii>i ~<01 M0 M0' | "$DIT" check --json | grep -q '{"ok":true,"functions":1,"errors":\[\]}'
+printf '%s\n' 'f0 ii>i S ~<01 M0 #0 0' | "$DIT" check --json > "$TMP/err_cbm.json" || true
+grep -q '"error":"use after move"' "$TMP/err_cbm.json"
+ok "cross-branch move checker allows disjoint moves and rejects use after branch merge"
+
+# 59. std/i64.dt (multi-limb 64-bit) & std/fixed.dt (Q-decimal fixed-point)
+cat > "$TMP/test_num.dt" <<'EOF'
+u std/i64.dt +10
+u std/fixed.dt +20
+f0 >v@i S L0 c10 #2 #0 S L1 c11 0 0 S p c13 1 S p c14 1 S L2 c23 #3500 #2000 S p c25 2 p c26 2
+EOF
+"$DIT" check --json "$TMP/test_num.dt" | grep -q '"ok":true'
+sh tools/dit-run.sh "$TMP/test_num.dt" | tail -n 4 > "$TMP/num.out"
+cat > "$TMP/num.exp" <<'EOF'
+4
+0
+7
+0
+EOF
+diff -u "$TMP/num.exp" "$TMP/num.out"
+ok "std/i64.dt (4_000_000_000) and std/fixed.dt (3.5 * 2.0 = 7.0) run cleanly"
+
 echo "All $pass tests passed."

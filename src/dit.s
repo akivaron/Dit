@@ -2138,12 +2138,31 @@ check_expr:
     cmp     w0, #'b'
     b.ne    .Lce_ret_err
 .Lce_if_cond_ok:
+    // Save pre-branch slot_moved[0..7] (single 64-bit word!)
+    adrp    x2, slot_moved@PAGE
+    add     x2, x2, slot_moved@PAGEOFF
+    ldr     x3, [x2]
+    stp     x3, xzr, [sp, #-16]!
     bl      check_expr
-    cbz     w0, .Lce_ret
+    cbz     w0, .Lce_if_err_pop
     mov     x28, x0                 // then base
     mov     x27, x1                 // then wrap
+    // Save then_moved, restore pre-branch slot_moved for else branch
+    adrp    x2, slot_moved@PAGE
+    add     x2, x2, slot_moved@PAGEOFF
+    ldr     x3, [x2]                // then_moved
+    ldr     x4, [sp]                // pre_moved
+    str     x4, [x2]
+    str     x3, [sp]
     bl      check_expr
-    cbz     w0, .Lce_ret
+    cbz     w0, .Lce_if_err_pop
+    // Merge: slot_moved = then_moved | else_moved
+    adrp    x2, slot_moved@PAGE
+    add     x2, x2, slot_moved@PAGEOFF
+    ldr     x4, [x2]                // else_moved
+    ldp     x3, xzr, [sp], #16      // then_moved
+    orr     x4, x4, x3
+    str     x4, [x2]
     cmp     w0, #'*'
     b.eq    .Lce_if_use_then
     cmp     w28, #'*'
@@ -2155,6 +2174,9 @@ check_expr:
 .Lce_if_use_then:
     mov     x0, x28
     mov     x1, x27
+    b       .Lce_ret
+.Lce_if_err_pop:
+    add     sp, sp, #16
     b       .Lce_ret
 
 .Lce_not_if:
