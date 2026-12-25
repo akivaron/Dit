@@ -23,7 +23,7 @@
 
 .equ IN_CAP,    65536
 .equ MAP_CAP,   16384
-.equ OUT_CAP,   65536
+.equ OUT_CAP,   1048576
 
 .equ O_WRFLAGS, 0x0601              // O_WRONLY | O_CREAT | O_TRUNC (Darwin)
 .equ FILE_MODE, 0x01a4              // 0644

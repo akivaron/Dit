@@ -627,26 +627,23 @@ out=$(printf 'dit!' | "$TMP/bw")
 [ "$out" = "dit!" ]
 ok "byte I/O ops q/w enforce @i and stream stdin -> stdout byte-by-byte"
 
-# 47. Multi-function recursive self-hosted compiler/ditc.dt (1.8 KB, pure Dit) emits valid LLVM IR compiled by clang -O3
-"$DIT" check --json compiler/ditc.dt | grep -q '{"ok":true,"functions":6,"errors":\[\]}'
+# 47. TRUE fixed-point self-hosting: compiler/ditc.dt compiles itself (stage1.ll == stage2.ll byte-for-byte!)
+"$DIT" check --json compiler/ditc.dt | grep -q '{"ok":true,"functions":10,"errors":\[\]}'
 "$DIT" compile compiler/ditc.dt > "$TMP/ditc.s"
 as -arch arm64 -o "$TMP/ditc.o" "$TMP/ditc.s"
 ld -arch arm64 -lSystem -syslibroot "$SDK" -e _main -o "$TMP/ditc" "$TMP/ditc.o"
-cat > "$TMP/sc_multi.dt" <<'EOF'
-f0 ii>i + * 0 1 #-7
-f1 ii>i < 0 1
-f2 ii>i c0 0 1
-EOF
-"$TMP/ditc" < "$TMP/sc_multi.dt" > "$TMP/sc_multi.ll"
-clang -O3 -x ir -c "$TMP/sc_multi.ll" -o "$TMP/sc_multi.o"
-ok "self-hosted compiler/ditc.dt compiles multi-fn, nested ops, comparisons, signed literals & calls (clang -O3)"
+"$TMP/ditc" < compiler/ditc.dt > "$TMP/stage1.ll"
+clang -O3 -x ir "$TMP/stage1.ll" -o "$TMP/ditc_stage1"
+"$TMP/ditc_stage1" < compiler/ditc.dt > "$TMP/stage2.ll"
+diff -u "$TMP/stage1.ll" "$TMP/stage2.ll"
+ok "TRUE fixed-point self-hosting verified: ditc compiles compiler/ditc.dt (stage1.ll == stage2.ll)"
 
-# 48. Cross-OS portable bootstrap compiler/ditc.ll compiles with clang -O3 and matches build/ditc
+# 48. Cross-OS portable bootstrap compiler/ditc.ll compiles via clang -O3 and matches stage1.ll byte-for-byte
 "$DIT" llvm compiler/ditc.dt > "$TMP/ditc_gen.ll"
 diff -u compiler/ditc.ll "$TMP/ditc_gen.ll"
 clang -O3 -x ir "$TMP/ditc_gen.ll" -o "$TMP/ditc_portable"
-"$TMP/ditc_portable" < "$TMP/sc_multi.dt" > "$TMP/p_multi.ll"
-diff -u "$TMP/sc_multi.ll" "$TMP/p_multi.ll"
-ok "portable compiler/ditc.ll compiles via clang -O3 and matches native build/ditc byte-for-byte"
+"$TMP/ditc_portable" < compiler/ditc.dt > "$TMP/p_stage1.ll"
+diff -u "$TMP/stage1.ll" "$TMP/p_stage1.ll"
+ok "portable compiler/ditc.ll compiles via clang -O3 and matches stage1.ll byte-for-byte"
 
 echo "All $pass tests passed."
