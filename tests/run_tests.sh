@@ -977,4 +977,18 @@ EOF
 diff -u "$TMP/hm_resize.exp" "$TMP/hm_resize.out"
 ok "std/hashmap.dt auto-resizes from cap=4 across 50 keys (0 mismatches, overwrite=888)"
 
+# 76. Socket ops (B/Y/r/s/x) enforce @n effect
+for op_expr in 'B#8080' 'Y#3' 'r#3 #0 #8' 's#3 #0 #8' 'x#3'; do
+    printf 'f0 >v %s\n' "$op_expr" | "$DIT" check --json > "$TMP/err_sock.json" || true
+    grep -q '"error":"missing required effect @n"' "$TMP/err_sock.json"
+done
+ok "socket ops B/Y/r/s/x enforce @n effect in check --json"
+
+# 77. Pure-Dit HTTP/1.1 JSON API (examples/pure_api.dt) checks, compiles, and links cleanly
+"$DIT" check --json examples/pure_api.dt | grep -q '{"ok":true,"functions":1,"errors":\[\]}'
+"$DIT" compile examples/pure_api.dt > "$TMP/pure_api.s"
+as -arch arm64 -o "$TMP/pure_api.o" "$TMP/pure_api.s"
+ld -arch arm64 -lSystem -syslibroot "$SDK" -e _main -o "$TMP/pure_api" "$TMP/pure_api.o"
+ok "pure-Dit HTTP/1.1 JSON API (examples/pure_api.dt) compiles and links cleanly"
+
 echo "All $pass tests passed."
