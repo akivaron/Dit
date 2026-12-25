@@ -132,16 +132,26 @@ f0 >v@i S [#0 #42 S [#1 #58 p +]#0 ]#1            # bounds-checked array -> 100
 
 ## Benchmarks
 
-Apple Silicon (macOS ARM64), `sum_to(10000, 0)` × **5,000** runs (best of 7):
+Measured on **Apple Silicon (macOS ARM64)**, best of 7 runs (all print `50005000`):
 
-| Metric | **Dit** | Rust (`-O`) | Go (`1.26.4`) |
+### Workload A — Recursion `sum_to(10000, 0) × 5000`
+
+| Compiler | Source | Binary | Runtime |
 |---|---:|---:|---:|
-| **Source size** | **18 B** (`.dtu`) / 28 B (`.dt`) | 312 B | 242 B |
-| **Compile time** | **139.8 ms** | 766.4 ms | 2,210.7 ms |
-| **Binary size** | **16.9 KB** | 465 KB | 2.21 MB |
-| **Runtime** | **3.21 ms** | 3.37 ms | 263.22 ms |
+| **Dit native** (`build/dit`) | **83 B** | **16.8 KB** | **3.44 ms** |
+| **Rust (`-O`)** | 197 B | 456.1 KB | 3.83 ms |
+| **Go (`1.26.4`)** | 224 B | 2.43 MB | 265.15 ms |
 
-> *Note:* The `sum_to` benchmark hits Dit's `O(1)` closed-form reduction (matching LLVM's Gauss-series optimization on Rust). It is a micro-benchmark, not a claim about all workloads.
+### Workload B — Tight `while` loop `sum(1..10000) × 500`
+
+| Compiler | Source | Binary | Runtime |
+|---|---:|---:|---:|
+| **ditc (self-hosted) + `clang -O3`** | **91 B** | **32.7 KB** | **3.00 ms** |
+| **Rust (`-O`)** | 246 B | 456.1 KB | 3.45 ms |
+| **Go (`1.26.4`)** | 245 B | 2.43 MB | 7.23 ms |
+| **Dit native** (`build/dit`) | **91 B** | **16.8 KB** | 10.66 ms |
+
+> *Note:* On `sum_to`, Dit native triggers its `O(1)` closed-form reduction (matching LLVM's Gauss-series optimization on Rust). On the raw `while` loop, `Dit native` uses register peepholes (`try_emit_slot_imm` + `try_load_slot_pair`, no LLVM), while `ditc` + `clang -O3` gets full LLVM `-O3` optimization.
 
 ## Status
 
