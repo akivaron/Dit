@@ -12,8 +12,8 @@ ok() {
 }
 
 # 1. Version
-"$DIT" version | grep -q "1.4.0-alpha"
-ok "version prints 1.4.0-alpha"
+"$DIT" version | grep -q "1.5.0-alpha"
+ok "version prints 1.5.0-alpha"
 
 # 2. Map (signature overview)
 "$DIT" map examples/math.dt > "$TMP/map.out"
@@ -340,5 +340,21 @@ hello_dit
 EOF
 diff -u "$TMP/args.exp" "$TMP/args.out"
 ok "standalone ARM64 args.dt prints argc (2) and argv[1] ('hello_dit')"
+
+# 20. v1.5.0-alpha bounds-checked array ops: [ (store) and ] (load)
+"$DIT" check --json examples/array.dt | grep -q '{"ok":true,"functions":1,"errors":\[\]}'
+ok "check --json validates examples/array.dt"
+
+out=$(sh tools/dit-run.sh examples/array.dt | tail -n 1)
+[ "$out" = "100" ]
+ok "standalone ARM64 array.dt stores/loads mem[0]=42, mem[1]=58 -> 100"
+
+printf '%s\n' 'f0 >v@i p ]#1024' | "$DIT" compile > "$TMP/oob.s"
+as -arch arm64 -o "$TMP/oob.o" "$TMP/oob.s"
+ld -arch arm64 -lSystem -syslibroot "$SDK" -e _main -o "$TMP/oob" "$TMP/oob.o"
+rc=0
+"$TMP/oob" || rc=$?
+[ "$rc" -eq 2 ]
+ok "bounds-checked array load traps cleanly on out-of-bounds index (exit 2)"
 
 echo "All $pass tests passed."
