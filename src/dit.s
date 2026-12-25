@@ -401,7 +401,28 @@ load_input_arg:
 .Llia_resolve:
     cmp     x0, #0
     b.lt    .Llia_ret
+    // Run resolve_imports up to 8 passes for transitive/recursive imports
+    stp     x19, x20, [sp, #-16]!
+    mov     x19, #8
+    adrp    x2, imp_seen_cnt@PAGE
+    add     x2, x2, imp_seen_cnt@PAGEOFF
+    str     xzr, [x2]
+.Llia_imp_loop:
+    cbz     x19, .Llia_imp_done
+    adrp    x2, imp_changed@PAGE
+    add     x2, x2, imp_changed@PAGEOFF
+    strb    wzr, [x2]
     bl      resolve_imports
+    cmp     x0, #0
+    b.lt    .Llia_imp_done
+    adrp    x2, imp_changed@PAGE
+    add     x2, x2, imp_changed@PAGEOFF
+    ldrb    w2, [x2]
+    cbz     w2, .Llia_imp_done
+    sub     x19, x19, #1
+    b       .Llia_imp_loop
+.Llia_imp_done:
+    ldp     x19, x20, [sp], #16
 .Llia_ret:
     ldp     x29, x30, [sp], #16
     ret
@@ -464,7 +485,9 @@ resolve_imports:
     add     x20, x19, x22           // end of copy
     adrp    x21, in_buf@PAGE
     add     x21, x21, in_buf@PAGEOFF // dst in_buf
-    mov     x25, #0                 // seen_count = 0
+    adrp    x25, imp_seen_cnt@PAGE
+    add     x25, x25, imp_seen_cnt@PAGEOFF
+    ldr     x25, [x25]              // persistent seen_count across passes
     adrp    x26, param_names@PAGE
     add     x26, x26, param_names@PAGEOFF // reuse 10*64B slot table
 
@@ -507,7 +530,7 @@ resolve_imports:
 .Limp_path_done:
     strb    wzr, [x23, x24]
 
-    // Deduplicate: skip if tmp_ident already in param_names[0..x25)
+    // Deduplicate across recursive passes using imp_seen_cnt + imp_seen_buf
     mov     x27, #0
 .Limp_dedup:
     cmp     x27, x25
@@ -532,6 +555,11 @@ resolve_imports:
     strb    w2, [x1], #1
     cbnz    w2, .Limp_cp_seen
     add     x25, x25, #1
+    // Signal another pass may be needed for transitive `u ...` lines
+    adrp    x0, imp_changed@PAGE
+    add     x0, x0, imp_changed@PAGEOFF
+    mov     w1, #1
+    strb    w1, [x0]
 .Limp_load_mod:
 
     // Read module file into mod_buf
@@ -544,7 +572,7 @@ resolve_imports:
     cmp     x0, #0
     b.lt    .Limp_err
 
-    // Splice only `f...` lines from mod_buf into in_buf
+    // Splice `f...` and `u...` lines from mod_buf into in_buf (for recursive imports)
     adrp    x23, mod_buf@PAGE
     add     x23, x23, mod_buf@PAGEOFF
     add     x24, x23, x0
@@ -553,6 +581,8 @@ resolve_imports:
     b.ge    .Limp_line
     ldrb    w0, [x23]
     cmp     w0, #'f'
+    b.eq    .Limp_mod_cp
+    cmp     w0, #'u'
     b.ne    .Limp_mod_skip
 .Limp_mod_cp:
     cmp     x23, x24
@@ -584,6 +614,9 @@ resolve_imports:
     b       .Limp_line
 
 .Limp_done:
+    adrp    x0, imp_seen_cnt@PAGE
+    add     x0, x0, imp_seen_cnt@PAGEOFF
+    str     x25, [x0]
     adrp    x0, in_buf@PAGE
     add     x0, x0, in_buf@PAGEOFF
     sub     x0, x21, x0
@@ -5774,6 +5807,9 @@ need_arg_flag:  .space 1
 need_mem_flag:  .space 1
 .align 2
 ll_last_lit:    .space 4
+imp_changed:    .space 1
+.align 3
+imp_seen_cnt:   .space 8
 .align 4
 str_pool_ptr:   .space 8
 str_pool:       .space 8192

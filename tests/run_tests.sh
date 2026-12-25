@@ -388,4 +388,18 @@ printf '%s\n' 'fn max(a: i32, b: i32) -> i32 { if a < b { b } else { a } }' | "$
 [ "$(cat "$TMP/max.pk")" = "f0 ii>i ~<01 1 0" ]
 ok "dit pack encodes if/else expression to 'f0 ii>i ~<01 1 0'"
 
+# 24. Recursive transitive module imports (level1 -> level2 -> math.dt)
+cat > "$TMP/level2.dt" <<'EOF'
+u examples/math.dt
+f5 ii>i c1 0 1
+EOF
+cat > "$TMP/level1.dt" <<EOF
+u $TMP/level2.dt
+f6 ii>i c5 0 1
+t0 6 20 22 42
+EOF
+"$DIT" check --json "$TMP/level1.dt" | grep -q '{"ok":true,"functions":7,"errors":\[\]}'
+"$DIT" test "$TMP/level1.dt" | grep -q "passed: 1, failed: 0"
+ok "recursive transitive module imports (level1 -> level2 -> math.dt) pass check & test"
+
 echo "All $pass tests passed."
