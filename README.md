@@ -42,7 +42,7 @@ Dit uses three lossless views of the same program:
 
 ```sh
 make                                  # builds build/dit (93 KB) and build/dit-watch (17 KB)
-make test                             # runs all 103 end-to-end tests
+make test                             # runs all 105 end-to-end tests
 make run-file FILE=examples/hello.dt  # check -> compile -> assemble -> link -> run
 make watch FILE=examples/app.dt       # native kqueue hot-reload watcher
 ```
@@ -158,7 +158,7 @@ Measured on **Apple Silicon (macOS ARM64)**, best of 7 runs (all print `50005000
 
 ## Status
 
-Dit is an active **alpha (`v0.13.0-alpha`)** with **103/103 end-to-end tests passing**. It is not yet recommended for production workloads.
+Dit is an active **alpha (`v0.13.0-alpha`)** with **105/105 end-to-end tests passing**. It is not yet recommended for production workloads.
 
 ## License
 

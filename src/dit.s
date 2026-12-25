@@ -1873,6 +1873,42 @@ check_expr:
     b       .Lce_ret
 
 .Lce_not_alloc:
+    // RAII arena scope auto-drop: k <expr> -> type(<expr>), restores dit_hp on exit
+    cmp     w27, #'k'
+    b.ne    .Lce_not_scope
+    bl      check_expr
+    b       .Lce_ret
+
+.Lce_not_scope:
+    // Native 64-bit fused mul-div: K <a> <b> <c> -> i ((i64(a)*i64(b))/i64(c))
+    cmp     w27, #'K'
+    b.ne    .Lce_not_muldiv
+    bl      check_expr
+    cbz     w0, .Lce_ret
+    cmp     w0, #'*'
+    b.eq    .Lce_k_a
+    cmp     w0, #'i'
+    b.ne    .Lce_ret_err
+.Lce_k_a:
+    bl      check_expr
+    cbz     w0, .Lce_ret
+    cmp     w0, #'*'
+    b.eq    .Lce_k_b
+    cmp     w0, #'i'
+    b.ne    .Lce_ret_err
+.Lce_k_b:
+    bl      check_expr
+    cbz     w0, .Lce_ret
+    cmp     w0, #'*'
+    b.eq    .Lce_k_ok
+    cmp     w0, #'i'
+    b.ne    .Lce_ret_err
+.Lce_k_ok:
+    mov     w0, #'i'
+    mov     w1, #0
+    b       .Lce_ret
+
+.Lce_not_muldiv:
     // Vec new: V <cap> -> i (base index; [base]=cap, [base+1]=len=0, data at base+2)
     cmp     w27, #'V'
     b.ne    .Lce_not_vnew
@@ -2931,6 +2967,89 @@ llvm_emit_expr:
     b       .Lle_ret
 
 .Lle_not_alloc:
+    // RAII arena scope auto-drop: k <expr>
+    cmp     w24, #'k'
+    b.ne    .Lle_not_scope
+    mov     x26, x23
+    add     x23, x23, #1
+    adrp    x0, ll_tmp_pfx@PAGE
+    add     x0, x0, ll_tmp_pfx@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      emit_i32_dec
+    adrp    x0, ll_ld_hp@PAGE
+    add     x0, x0, ll_ld_hp@PAGEOFF
+    bl      emit_cstr
+    stp     x26, xzr, [sp, #-16]!
+    bl      llvm_emit_expr
+    ldp     x26, xzr, [sp], #16
+    cmp     x0, #-1
+    b.eq    .Lle_ret
+    mov     x25, x0
+    adrp    x0, ll_st_hp_1@PAGE
+    add     x0, x0, ll_st_hp_1@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      llvm_emit_val
+    adrp    x0, ll_st_hp_2@PAGE
+    add     x0, x0, ll_st_hp_2@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    b       .Lle_ret
+
+.Lle_not_scope:
+    // Native 64-bit fused mul-div: K <a> <b> <c>
+    cmp     w24, #'K'
+    b.ne    .Lle_not_muldiv
+    bl      llvm_emit_expr          // a
+    cmp     x0, #-1
+    b.eq    .Lle_ret
+    stp     x0, xzr, [sp, #-16]!
+    bl      llvm_emit_expr          // b
+    cmp     x0, #-1
+    b.eq    .Lle_k_err1
+    stp     x0, xzr, [sp, #-16]!
+    bl      llvm_emit_expr          // c
+    cmp     x0, #-1
+    b.eq    .Lle_k_err2
+    mov     x24, x0                 // c
+    ldp     x26, xzr, [sp], #16     // b
+    ldp     x25, xzr, [sp], #16     // a
+    mov     x0, x23
+    add     x23, x23, #1
+    stp     x0, xzr, [sp, #-16]!
+    adrp    x0, ll_tmp_pfx@PAGE
+    add     x0, x0, ll_tmp_pfx@PAGEOFF
+    bl      emit_cstr
+    ldr     x0, [sp]
+    bl      emit_i32_dec
+    adrp    x0, ll_call_kd@PAGE
+    add     x0, x0, ll_call_kd@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      llvm_emit_val
+    adrp    x0, ll_call_3@PAGE
+    add     x0, x0, ll_call_3@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      llvm_emit_val
+    adrp    x0, ll_call_3@PAGE
+    add     x0, x0, ll_call_3@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x24
+    bl      llvm_emit_val
+    adrp    x0, ll_call_4@PAGE
+    add     x0, x0, ll_call_4@PAGEOFF
+    bl      emit_cstr
+    ldp     x0, xzr, [sp], #16
+    b       .Lle_ret
+.Lle_k_err2:
+    add     sp, sp, #16
+.Lle_k_err1:
+    add     sp, sp, #16
+    b       .Lle_ret
+
+.Lle_not_muldiv:
     // Array load: ] <idx>
     cmp     w24, #']'
     b.ne    .Lle_not_aget
@@ -4800,6 +4919,55 @@ compile_emit_expr:
     b       .Lcm_ret
 
 .Lcm_not_alloc:
+    // RAII arena scope auto-drop: k <expr> (save dit_hp, eval <expr>, restore dit_hp)
+    cmp     w24, #'k'
+    b.ne    .Lcm_not_scope
+    adrp    x0, need_mem_flag@PAGE
+    add     x0, x0, need_mem_flag@PAGEOFF
+    mov     w1, #1
+    strb    w1, [x0]
+    adrp    x0, cg_scope_save@PAGE
+    add     x0, x0, cg_scope_save@PAGEOFF
+    bl      emit_cstr
+    mov     w26, #0
+    bl      compile_emit_expr
+    cmp     x0, #0
+    b.lt    .Lcm_ret
+    adrp    x0, cg_scope_rest@PAGE
+    add     x0, x0, cg_scope_rest@PAGEOFF
+    bl      emit_cstr
+    mov     x0, #0
+    b       .Lcm_ret
+
+.Lcm_not_scope:
+    // Native 64-bit fused mul-div: K <a> <b> <c> -> w0 = (i64(a)*i64(b))/i64(c)
+    cmp     w24, #'K'
+    b.ne    .Lcm_not_muldiv
+    mov     w26, #0
+    bl      compile_emit_expr       // a -> w0
+    cmp     x0, #0
+    b.lt    .Lcm_ret
+    adrp    x0, cg_push@PAGE
+    add     x0, x0, cg_push@PAGEOFF
+    bl      emit_cstr
+    mov     w26, #0
+    bl      compile_emit_expr       // b -> w0
+    cmp     x0, #0
+    b.lt    .Lcm_ret
+    adrp    x0, cg_push@PAGE
+    add     x0, x0, cg_push@PAGEOFF
+    bl      emit_cstr
+    mov     w26, #0
+    bl      compile_emit_expr       // c -> w0
+    cmp     x0, #0
+    b.lt    .Lcm_ret
+    adrp    x0, cg_muldiv64@PAGE
+    add     x0, x0, cg_muldiv64@PAGEOFF
+    bl      emit_cstr
+    mov     x0, #0
+    b       .Lcm_ret
+
+.Lcm_not_muldiv:
     // Vec new: V <cap> -> w0 = base index
     cmp     w24, #'V'
     b.ne    .Lcm_not_vnew
@@ -9312,6 +9480,9 @@ cg_aset:        .asciz "    ldr w9, [sp], #16\n    cmp w9, #65536\n    b.hs _dit
 cg_aget:        .asciz "    cmp w0, #65536\n    b.hs _dit_oob\n    adrp x10, dit_mem@PAGE\n    add x10, x10, dit_mem@PAGEOFF\n    ldr w0, [x10, w0, uxtw #2]\n"
 cg_add_off:     .asciz "    add w0, w0, #"
 cg_alloc:       .asciz "    adrp x10, dit_hp@PAGE\n    ldr w9, [x10, dit_hp@PAGEOFF]\n    add w11, w9, w0\n    cmp w11, #65536\n    b.hi _dit_oob\n    str w11, [x10, dit_hp@PAGEOFF]\n    mov w0, w9\n"
+cg_scope_save:  .asciz "    adrp x10, dit_hp@PAGE\n    ldr w9, [x10, dit_hp@PAGEOFF]\n    str w9, [sp, #-16]!\n"
+cg_scope_rest:  .asciz "    ldr w9, [sp], #16\n    adrp x10, dit_hp@PAGE\n    str w9, [x10, dit_hp@PAGEOFF]\n"
+cg_muldiv64:    .asciz "    ldr w10, [sp], #16\n    ldr w9, [sp], #16\n    sxtw x9, w9\n    sxtw x10, w10\n    sxtw x11, w0\n    mul x9, x9, x10\n    sdiv x0, x9, x11\n"
 cg_vnew:        .asciz "    adrp x10, dit_hp@PAGE\n    ldr w9, [x10, dit_hp@PAGEOFF]\n    add w11, w9, w0\n    add w11, w11, #2\n    cmp w11, #65536\n    b.hi _dit_oob\n    str w11, [x10, dit_hp@PAGEOFF]\n    adrp x10, dit_mem@PAGE\n    add x10, x10, dit_mem@PAGEOFF\n    str w0, [x10, w9, uxtw #2]\n    add w11, w9, #1\n    str wzr, [x10, w11, uxtw #2]\n    mov w0, w9\n"
 cg_vpush:       .asciz "    ldr w9, [sp], #16\n    add w12, w9, #2\n    cmp w12, #65536\n    b.hi _dit_oob\n    adrp x10, dit_mem@PAGE\n    add x10, x10, dit_mem@PAGEOFF\n    ldr w11, [x10, w9, uxtw #2]\n    add w12, w9, #1\n    ldr w13, [x10, w12, uxtw #2]\n    cmp w13, w11\n    b.hs _dit_oob\n    add w14, w9, w13\n    add w14, w14, #2\n    str w0, [x10, w14, uxtw #2]\n    add w13, w13, #1\n    str w13, [x10, w12, uxtw #2]\n    mov w0, #0\n"
 cg_vlen:        .asciz "    add w0, w0, #1\n    cmp w0, #65536\n    b.hs _dit_oob\n    adrp x10, dit_mem@PAGE\n    add x10, x10, dit_mem@PAGEOFF\n    ldr w0, [x10, w0, uxtw #2]\n"
@@ -9385,7 +9556,7 @@ cg_op_cdiv7:    .asciz ":\n    mov w0, #0\n    mov w1, #0\n.Lend_cd_"
 .section __TEXT,__const
 .align 2
 .section __TEXT,__cstring,cstring_literals
-ll_header:      .asciz "; Generated by dit llvm 0.13.0-alpha\n@dit_mem = internal global [65536 x i32] zeroinitializer\n@dit_hp = internal global i32 0\ndeclare i32 @getchar()\ndeclare i32 @putchar(i32)\ndeclare void @llvm.trap()\ndeclare { i32, i1 } @llvm.sadd.with.overflow.i32(i32, i32)\ndeclare { i32, i1 } @llvm.ssub.with.overflow.i32(i32, i32)\ndeclare { i32, i1 } @llvm.smul.with.overflow.i32(i32, i32)\ndefine internal void @dit_dpush(i32 %v, i32 %val) {\nentry:\n  %pc = getelementptr [65536 x i32], ptr @dit_mem, i32 0, i32 %v\n  %cap = load i32, ptr %pc\n  %li = add i32 %v, 1\n  %pl = getelementptr [65536 x i32], ptr @dit_mem, i32 0, i32 %li\n  %len = load i32, ptr %pl\n  %pi = add i32 %v, 2\n  %pp = getelementptr [65536 x i32], ptr @dit_mem, i32 0, i32 %pi\n  %ptr = load i32, ptr %pp\n  %full = icmp uge i32 %len, %cap\n  br i1 %full, label %grow, label %store\ngrow:\n  %ncap = shl i32 %cap, 1\n  %nptr = load i32, ptr @dit_hp\n  %nhp = add i32 %nptr, %ncap\n  store i32 %nhp, ptr @dit_hp\n  br label %loop\nloop:\n  %i = phi i32 [ 0, %grow ], [ %i1, %copy ]\n  %done = icmp uge i32 %i, %len\n  br i1 %done, label %gdone, label %copy\ncopy:\n  %si = add i32 %ptr, %i\n  %sp = getelementptr [65536 x i32], ptr @dit_mem, i32 0, i32 %si\n  %el = load i32, ptr %sp\n  %di = add i32 %nptr, %i\n  %dp = getelementptr [65536 x i32], ptr @dit_mem, i32 0, i32 %di\n  store i32 %el, ptr %dp\n  %i1 = add i32 %i, 1\n  br label %loop\ngdone:\n  store i32 %ncap, ptr %pc\n  store i32 %nptr, ptr %pp\n  br label %store\nstore:\n  %ap = phi i32 [ %ptr, %entry ], [ %nptr, %gdone ]\n  %wi = add i32 %ap, %len\n  %wp = getelementptr [65536 x i32], ptr @dit_mem, i32 0, i32 %wi\n  store i32 %val, ptr %wp\n  %len1 = add i32 %len, 1\n  store i32 %len1, ptr %pl\n  ret void\n}\n"
+ll_header:      .asciz "; Generated by dit llvm 0.13.0-alpha\n@dit_mem = internal global [65536 x i32] zeroinitializer\n@dit_hp = internal global i32 0\ndeclare i32 @getchar()\ndeclare i32 @putchar(i32)\ndeclare void @llvm.trap()\ndeclare { i32, i1 } @llvm.sadd.with.overflow.i32(i32, i32)\ndeclare { i32, i1 } @llvm.ssub.with.overflow.i32(i32, i32)\ndeclare { i32, i1 } @llvm.smul.with.overflow.i32(i32, i32)\ndefine internal void @dit_dpush(i32 %v, i32 %val) {\nentry:\n  %pc = getelementptr [65536 x i32], ptr @dit_mem, i32 0, i32 %v\n  %cap = load i32, ptr %pc\n  %li = add i32 %v, 1\n  %pl = getelementptr [65536 x i32], ptr @dit_mem, i32 0, i32 %li\n  %len = load i32, ptr %pl\n  %pi = add i32 %v, 2\n  %pp = getelementptr [65536 x i32], ptr @dit_mem, i32 0, i32 %pi\n  %ptr = load i32, ptr %pp\n  %full = icmp uge i32 %len, %cap\n  br i1 %full, label %grow, label %store\ngrow:\n  %ncap = shl i32 %cap, 1\n  %nptr = load i32, ptr @dit_hp\n  %nhp = add i32 %nptr, %ncap\n  store i32 %nhp, ptr @dit_hp\n  br label %loop\nloop:\n  %i = phi i32 [ 0, %grow ], [ %i1, %copy ]\n  %done = icmp uge i32 %i, %len\n  br i1 %done, label %gdone, label %copy\ncopy:\n  %si = add i32 %ptr, %i\n  %sp = getelementptr [65536 x i32], ptr @dit_mem, i32 0, i32 %si\n  %el = load i32, ptr %sp\n  %di = add i32 %nptr, %i\n  %dp = getelementptr [65536 x i32], ptr @dit_mem, i32 0, i32 %di\n  store i32 %el, ptr %dp\n  %i1 = add i32 %i, 1\n  br label %loop\ngdone:\n  store i32 %ncap, ptr %pc\n  store i32 %nptr, ptr %pp\n  br label %store\nstore:\n  %ap = phi i32 [ %ptr, %entry ], [ %nptr, %gdone ]\n  %wi = add i32 %ap, %len\n  %wp = getelementptr [65536 x i32], ptr @dit_mem, i32 0, i32 %wi\n  store i32 %val, ptr %wp\n  %len1 = add i32 %len, 1\n  store i32 %len1, ptr %pl\n  ret void\n}\ndefine internal i32 @dit_muldiv64(i32 %a, i32 %b, i32 %c) {\n  %la = sext i32 %a to i64\n  %lb = sext i32 %b to i64\n  %lc = sext i32 %c to i64\n  %p = mul i64 %la, %lb\n  %q = sdiv i64 %p, %lc\n  %r = trunc i64 %q to i32\n  ret i32 %r\n}\n"
 ll_getchar:     .asciz " = call i32 @getchar()\n"
 ll_putchar:     .asciz "  call i32 @putchar(i32 "
 ll_main_fn:     .asciz "\ndefine i32 @main() {\n  call i32 @dit_f0(i32 0, i32 0)\n  ret i32 0\n}\n"
@@ -9394,6 +9565,7 @@ ll_we_name:     .asciz "Lwe_"
 ll_lok_name:    .asciz "Lok_"
 ll_phi_pct:     .asciz ", %"
 ll_call_dpush_1: .asciz "  call void @dit_dpush(i32 "
+ll_call_kd:     .asciz " = call i32 @dit_muldiv64(i32 "
 ll_sadd_ov:     .asciz " = call { i32, i1 } @llvm.sadd.with.overflow.i32(i32 "
 ll_ssub_ov:     .asciz " = call { i32, i1 } @llvm.ssub.with.overflow.i32(i32 "
 ll_smul_ov:     .asciz " = call { i32, i1 } @llvm.smul.with.overflow.i32(i32 "

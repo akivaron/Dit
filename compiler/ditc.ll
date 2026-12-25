@@ -51,6 +51,15 @@ store:
   store i32 %len1, ptr %pl
   ret void
 }
+define internal i32 @dit_muldiv64(i32 %a, i32 %b, i32 %c) {
+  %la = sext i32 %a to i64
+  %lb = sext i32 %b to i64
+  %lc = sext i32 %c to i64
+  %p = mul i64 %la, %lb
+  %q = sdiv i64 %p, %lc
+  %r = trunc i64 %q to i32
+  ret i32 %r
+}
 
 define i32 @dit_f0(i32 %p0, i32 %p1) {
 entry:

@@ -781,4 +781,24 @@ EOF
 diff -u "$TMP/num.exp" "$TMP/num.out"
 ok "std/i64.dt (4_000_000_000) and std/fixed.dt (3.5 * 2.0 = 7.0) run cleanly"
 
+# 60. Native RAII arena scope auto-drop: k <expr> (reclaims 100,000 i32 slots inside 65,536 arena!)
+cat > "$TMP/raii.dt" <<'EOF'
+f0 >v@i S L0 #0 S L1 #0 S W < 0 #10 S L1 + 1 k S L2 H#10000 S [2 #42 ]2 L0 + 0 #1 p 1
+EOF
+"$DIT" check --json "$TMP/raii.dt" | grep -q '{"ok":true,"functions":1,"errors":\[\]}'
+out=$(sh tools/dit-run.sh "$TMP/raii.dt" | tail -n 1)
+[ "$out" = "420" ]
+ok "RAII arena scope k <expr> reclaims 10x10,000 slots cleanly without OOB -> 420"
+
+# 61. Native 64-bit fused mul-div: K <a> <b> <c> (1e6 * 1e6 / 1e3 = 1e9 without i32 overflow!)
+printf '%s\n' 'f0 >v@i p K #1000000 #1000000 #1000' | "$DIT" check --json | grep -q '{"ok":true,"functions":1,"errors":\[\]}'
+printf '%s\n' 'f0 >v@i p K #1000000 #1000000 #1000' | "$DIT" compile > "$TMP/kd.s"
+as -arch arm64 -o "$TMP/kd.o" "$TMP/kd.s"
+ld -arch arm64 -lSystem -syslibroot "$SDK" -e _main -o "$TMP/kd" "$TMP/kd.o"
+out=$("$TMP/kd")
+[ "$out" = "1000000000" ]
+printf '%s\n' 'f0 iii>i k K 0 1 2' | "$DIT" llvm > "$TMP/kd.ll"
+clang -O3 -x ir -c "$TMP/kd.ll" -o "$TMP/kd_ll.o"
+ok "native 64-bit fused mul-div K (1e6*1e6/1e3 = 1e9) runs in ARM64 & LLVM IR"
+
 echo "All $pass tests passed."

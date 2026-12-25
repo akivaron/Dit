@@ -1,11 +1,11 @@
 # Dit Roadmap
 
-## Completed (`v0.13.0-alpha` — 103/103 tests passing)
+## Completed (`v0.13.0-alpha` — 105/105 tests passing)
 - **Pure ARM64 macOS compiler** (`src/dit.s`, **93 KB**, zero C, direct `svc #0x80` syscalls) + **native `kqueue` watcher** (`tools/dit-watch.s`, **17 KB**, 0% CPU idle).
 - **3-view lossless format**: `.dtu` (`compact`/`expand`) ↔ `.dt` (canonical AI source) ↔ Rust-like (`render`/`pack --map`).
 - **Multi-digit functions, variable arity & modules**: `f0`–`f63`, 0–4 arg calls, 8 register local slots (`0`–`7` → `w19`–`w26`), recursive deduplicated `u <path.dt> [+<offset>]` imports.
 - **Turing-complete core**: `L`, `W`, `~`, `S`, `c` (recursion + TCO), register peephole, `O(1)` Gauss reduction.
-- **Data, memory & ownership safety**: 256 KB arena (`H`, 65,536 `i32` slots), bounds-checked arrays (`[`/`]`), struct fields (`.`/`:`), fixed `Vec<i32>` (`V`/`^`/`l`), dynamic auto-resizing `Vec<i32>` (`D`/`G`/`g`), tagged-union `enum` (`E`/`e`/`d`), flow-sensitive cross-branch move checker (`M`).
+- **Data, memory & ownership safety**: 256 KB arena (`H`, 65,536 `i32` slots) with RAII scope auto-drop (`k <expr>`), native 64-bit fused mul-div (`K a b c`), bounds-checked arrays (`[`/`]`), struct fields (`.`/`:`), fixed `Vec<i32>` (`V`/`^`/`l`), dynamic auto-resizing `Vec<i32>` (`D`/`G`/`g`), tagged-union `enum` (`E`/`e`/`d`), flow-sensitive cross-branch move checker (`M`).
 - **Enforced typed effects & syscalls**: `@i` (`P`, `p`, `I`, `A`, `q`, `w`), `@f` (`R`, `O`), `@t` (`T`), `@n` (`N`, multi-request HTTP/1.1 `Z <port>` with `/health` routing), line-numbered `dit check --json`.
 - **Dual backend**: native ARM64 (`dit compile`) + LLVM IR (`dit llvm`, incl. `~` `br i1` + `phi` with live basic-block tracking, `S`/`L`/`W`, `M`, `H`/`[`/`]`, `:`/`.`, `V`/`^`/`l`, `D`/`G`/`g` via `@dit_dpush`, `E`/`e`/`d`, `q`/`w`/`P`, and checked ops `+?`/`-?`/`*?`/`/?` with `@llvm.trap()`, all verified by `clang -O3`).
 - **Self-hosted cross-OS bootstrap (fixed-point verified!)**: `compiler/ditc.dt` (**15 KB**, 10 pure-Dit functions with static `@i`/`@f`/`@t` effect checking & error reporting, covering `f0..f9`, `#lit`, slots, `+ - * / = ! < >`, checked `+? -? *? /?` with `@llvm.trap()`, `M`, `c`, `S`, `L`, `~` with live BB `phi`, `W`, `q`, `w`, `P`, `p`, `I`, `T`, `R`, `O`, `H`, `[`, `]`, `:`, `.`, `V`, `^`, `l`, `D`, `G`, `g`, `E`, `e`, `d`) compiles **itself** (`stage1.ll == stage2.ll` byte-for-byte!) → `compiler/ditc.ll` (**297 KB**, portable LLVM IR, compiles directly on Linux/Windows/macOS via `clang -O3 -x ir compiler/ditc.ll -o ditc`).
