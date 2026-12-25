@@ -42,7 +42,7 @@ Dit uses three lossless views of the same program:
 
 ```sh
 make                                  # builds build/dit (93 KB) and build/dit-watch (17 KB)
-make test                             # runs all 111 end-to-end tests
+make test                             # runs all 120 end-to-end tests
 make run-file FILE=examples/hello.dt  # check -> compile -> assemble -> link -> run
 make watch FILE=examples/app.dt       # native kqueue hot-reload watcher
 ```
@@ -154,11 +154,29 @@ Measured on **Apple Silicon (macOS ARM64)**, best of 7 runs (all print `50005000
 | **Dit native** (`build/dit`) | **91 B** | **16.8 KB** | **6.61 ms** |
 | **Go (`1.26.4`)** | 245 B | 2.43 MB | 7.23 ms |
 
-> *Note:* On `sum_to`, Dit native triggers its `O(1)` closed-form reduction (matching LLVM's Gauss-series optimization on Rust). On the raw `while` loop, `Dit native` runs all 5M iterations directly using fused register peepholes (`try_emit_fused_while_cond` + `try_emit_fused_let`, zero LLVM), beating Go in a 16.8 KB binary, while `ditc` + `clang -O3` gets full LLVM `-O3` optimization.
+### Workload C — Dynamic `Vec(1000)` push+sum × 200 (RAII scope `k`, Peak RSS)
+
+| Compiler | Source | Binary | Peak RSS | Runtime |
+|---|---:|---:|---:|---:|
+| **Dit native (`tail-ext`)** | **166 B** | **17.5 KB** | **1,376 KB** | 10.34 ms |
+| **ditc + `clang -O3`** | **166 B** | **33.5 KB** | **1,376 KB** | 9.64 ms |
+| **Rust (`-O`)** | 187 B | 456.4 KB | 1,520 KB | **8.61 ms** |
+| **Go (`1.26.4`)** | 197 B | 2,434.1 KB | 4,176 KB | 9.67 ms |
+
+### Workload D — Dynamic `Vec(16 → 200,000 i32)` (~800 KB, > 256 KB, Peak RSS)
+
+| Compiler | Source | Binary | Peak RSS | Runtime |
+|---|---:|---:|---:|---:|
+| **ditc + `clang -O3`** | **130 B** | **33.5 KB** | **2,160 KB** | **7.22 ms** |
+| **Dit native (`tail-ext`)** | **130 B** | **17.4 KB** | **2,144 KB** | 9.72 ms |
+| **Rust (`-O`)** | 169 B | 456.4 KB | 2,368 KB | 8.40 ms |
+| **Go (`1.26.4`)** | 175 B | 2,434.1 KB | 8,672 KB | 10.08 ms |
+
+> *Note:* On `sum_to`, Dit native triggers its `O(1)` closed-form reduction (matching LLVM's Gauss-series optimization on Rust). On the raw `while` loop, `Dit native` runs all 5M iterations directly using fused register peepholes (`try_emit_fused_while_cond` + `try_emit_fused_let`, zero LLVM), beating Go in a 16.8 KB binary, while `ditc` + `clang -O3` gets full LLVM `-O3` optimization. On dynamic `Vec` workloads, `dit_mem` uses OS virtual address reservation (512 MB `PROT_NONE`, zero physical RAM overhead) with in-place `mprotect` commits and tail-extend (`ptr + cap == dit_hp`) so growing past 256 KB requires zero copies when the vector sits at the arena top.
 
 ## Status
 
-Dit is an active **alpha (`v0.13.0-alpha`)** with **111/111 end-to-end tests passing**. It is not yet recommended for production workloads.
+Dit is an active **alpha (`v0.13.0-alpha`)** with **120/120 end-to-end tests passing**. It is not yet recommended for production workloads.
 
 ## License
 
