@@ -599,4 +599,45 @@ for ex in array struct vec enum http seq loop; do
 done
 ok "recursive dit pack round-trips array, struct, vec, enum, http, seq, loop cleanly"
 
+# 45. Dynamic auto-resizing Vec (D new, G grow_push, g bounds-checked get)
+cat > "$TMP/dvec.dt" <<'EOF'
+f0 >v@i S L0 D#1 S G0 #10 S G0 #20 S G0 #30 S G0 #40 S G0 #50 S p l 0 S p g 0 #0 p g 0 #4
+EOF
+"$DIT" check --json "$TMP/dvec.dt" | grep -q '{"ok":true,"functions":1,"errors":\[\]}'
+sh tools/dit-run.sh "$TMP/dvec.dt" | tail -n 3 > "$TMP/dvec.out"
+cat > "$TMP/dvec.exp" <<'EOF'
+5
+10
+50
+EOF
+diff -u "$TMP/dvec.exp" "$TMP/dvec.out"
+ok "dynamic Vec (D/G/g) auto-resizes 1->2->4->8 and reads back 5, 10, 50"
+
+printf '%s\n' 'f0 ii>i S L2 D#1 S G2 #10 S G2 #20 S G2 #30 + g 2 #0 g 2 #2' | "$DIT" llvm > "$TMP/dvec.ll"
+clang -O3 -x ir -c "$TMP/dvec.ll" -o "$TMP/dvec_ll.o"
+ok "dit llvm lowers D / G / g (dynamic auto-resizing Vec) cleanly with clang -O3"
+
+# 46. Byte I/O ops (q read byte, w write byte) enforcing @i
+printf '%s\n' 'f0 >v q' | "$DIT" check --json > "$TMP/err_q.json" || true
+grep -q '"error":"missing required effect @i"' "$TMP/err_q.json"
+printf '%s\n' 'f0 >v@i S L0 q W ! 0 #-1 S w 0 L0 q' | "$DIT" compile > "$TMP/bw.s"
+as -arch arm64 -o "$TMP/bw.o" "$TMP/bw.s"
+ld -arch arm64 -lSystem -syslibroot "$SDK" -e _main -o "$TMP/bw" "$TMP/bw.o"
+out=$(printf 'dit!' | "$TMP/bw")
+[ "$out" = "dit!" ]
+ok "byte I/O ops q/w enforce @i and stream stdin -> stdout byte-by-byte"
+
+# 47. Self-hosted compiler/ditc.dt (612 bytes, pure Dit) emits valid LLVM IR compiled by clang -O3
+"$DIT" check --json compiler/ditc.dt | grep -q '{"ok":true,"functions":1,"errors":\[\]}'
+"$DIT" compile compiler/ditc.dt > "$TMP/ditc.s"
+as -arch arm64 -o "$TMP/ditc.o" "$TMP/ditc.s"
+ld -arch arm64 -lSystem -syslibroot "$SDK" -e _main -o "$TMP/ditc" "$TMP/ditc.o"
+printf '%s\n' 'f0 >i #42' | "$TMP/ditc" > "$TMP/sc_lit.ll"
+clang -O3 -x ir -c "$TMP/sc_lit.ll" -o "$TMP/sc_lit.o"
+printf '%s\n' 'f0 ii>i +01' | "$TMP/ditc" > "$TMP/sc_add.ll"
+clang -O3 -x ir -c "$TMP/sc_add.ll" -o "$TMP/sc_add.o"
+printf '%s\n' 'f0 ii>i *01' | "$TMP/ditc" > "$TMP/sc_mul.ll"
+clang -O3 -x ir -c "$TMP/sc_mul.ll" -o "$TMP/sc_mul.o"
+ok "self-hosted compiler/ditc.dt emits valid LLVM IR for #42, +01, *01 (clang -O3)"
+
 echo "All $pass tests passed."

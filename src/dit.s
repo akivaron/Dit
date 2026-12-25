@@ -1746,6 +1746,34 @@ check_expr:
     b       .Lce_ret
 
 .Lce_not_stdin:
+    // Read 1 byte from stdin: q -> i (0..255 or -1 on EOF, enforces @i)
+    cmp     w27, #'q'
+    b.ne    .Lce_not_getb
+    adrp    x0, err_has_io@PAGE
+    add     x0, x0, err_has_io@PAGEOFF
+    ldrb    w0, [x0]
+    cbz     w0, .Lce_no_io
+    mov     w0, #'i'
+    mov     w1, #0
+    b       .Lce_ret
+
+.Lce_not_getb:
+    // Write 1 byte to stdout: w <expr> -> v (enforces @i)
+    cmp     w27, #'w'
+    b.ne    .Lce_not_putb
+    adrp    x0, err_has_io@PAGE
+    add     x0, x0, err_has_io@PAGEOFF
+    ldrb    w0, [x0]
+    cbz     w0, .Lce_no_io
+    bl      check_expr
+    cbz     w0, .Lce_ret
+    cmp     w0, #'i'
+    b.ne    .Lce_ret_err
+    mov     w0, #'v'
+    mov     w1, #0
+    b       .Lce_ret
+
+.Lce_not_putb:
     // argc (i32): a
     cmp     w27, #'a'
     b.ne    .Lce_not_argc
@@ -1880,6 +1908,48 @@ check_expr:
     b       .Lce_ret
 
 .Lce_not_vlen:
+    // Dynamic Vec new: D <cap> -> i ([base]=cap, [base+1]=len=0, [base+2]=data_ptr)
+    cmp     w27, #'D'
+    b.ne    .Lce_not_dnew
+    bl      check_expr
+    cbz     w0, .Lce_ret
+    cmp     w0, #'i'
+    b.ne    .Lce_ret_err
+    mov     w0, #'i'
+    mov     w1, #0
+    b       .Lce_ret
+
+.Lce_not_dnew:
+    // Dynamic Vec auto-resize push: G <dvec> <val> -> v
+    cmp     w27, #'G'
+    b.ne    .Lce_not_dpush
+    bl      check_expr
+    cbz     w0, .Lce_ret
+    cmp     w0, #'i'
+    b.ne    .Lce_ret_err
+    bl      check_expr
+    cbz     w0, .Lce_ret
+    mov     w0, #'v'
+    mov     w1, #0
+    b       .Lce_ret
+
+.Lce_not_dpush:
+    // Dynamic Vec bounds-checked get: g <dvec> <idx> -> i
+    cmp     w27, #'g'
+    b.ne    .Lce_not_dget
+    bl      check_expr
+    cbz     w0, .Lce_ret
+    cmp     w0, #'i'
+    b.ne    .Lce_ret_err
+    bl      check_expr
+    cbz     w0, .Lce_ret
+    cmp     w0, #'i'
+    b.ne    .Lce_ret_err
+    mov     w0, #'i'
+    mov     w1, #0
+    b       .Lce_ret
+
+.Lce_not_dget:
     // Tagged union / enum construct: E <tag> <payload> -> i (base index in dit_mem)
     cmp     w27, #'E'
     b.ne    .Lce_not_enew
@@ -3110,6 +3180,156 @@ llvm_emit_expr:
     b       .Lle_ret
 
 .Lle_not_enew:
+    // Dynamic Vec get: g <dvec> <idx> -> dit_mem[dit_mem[dvec+2] + idx]
+    cmp     w24, #'g'
+    b.ne    .Lle_not_dget
+    bl      llvm_emit_expr          // dvec -> x0
+    cmp     x0, #-1
+    b.eq    .Lle_ret
+    stp     x0, xzr, [sp, #-16]!    // save dvec
+    bl      llvm_emit_expr          // idx -> x0
+    ldp     x25, xzr, [sp], #16     // x25=dvec
+    cmp     x0, #-1
+    b.eq    .Lle_ret
+    mov     x24, x0                 // x24=idx
+    mov     x0, x25
+    mov     x1, #2
+    bl      llvm_emit_add_const
+    bl      llvm_emit_mem_load      // ptr -> x0
+    mov     x25, x0
+    mov     x26, x23
+    add     x23, x23, #1
+    adrp    x0, ll_tmp_pfx@PAGE
+    add     x0, x0, ll_tmp_pfx@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      emit_i32_dec
+    adrp    x0, ll_add@PAGE
+    add     x0, x0, ll_add@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      llvm_emit_val
+    adrp    x0, str_comma_sp@PAGE
+    add     x0, x0, str_comma_sp@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x24
+    bl      llvm_emit_val
+    mov     w0, #'\n'
+    strb    w0, [x21], #1
+    mov     x0, x26
+    bl      llvm_emit_mem_load
+    b       .Lle_ret
+
+.Lle_not_dget:
+    // Dynamic Vec new: D <cap> -> base ([base]=cap, [base+1]=0, [base+2]=base+3)
+    cmp     w24, #'D'
+    b.ne    .Lle_not_dnew
+    bl      llvm_emit_expr          // cap -> x0
+    cmp     x0, #-1
+    b.eq    .Lle_ret
+    mov     x25, x0                 // cap ref
+    mov     x26, x23                // base temp
+    add     x23, x23, #1
+    adrp    x0, ll_tmp_pfx@PAGE
+    add     x0, x0, ll_tmp_pfx@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      emit_i32_dec
+    adrp    x0, ll_ld_hp@PAGE
+    add     x0, x0, ll_ld_hp@PAGEOFF
+    bl      emit_cstr
+    // t1 = base + cap
+    mov     x24, x23
+    add     x23, x23, #1
+    adrp    x0, ll_tmp_pfx@PAGE
+    add     x0, x0, ll_tmp_pfx@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x24
+    bl      emit_i32_dec
+    adrp    x0, ll_add@PAGE
+    add     x0, x0, ll_add@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      llvm_emit_val
+    adrp    x0, str_comma_sp@PAGE
+    add     x0, x0, str_comma_sp@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      llvm_emit_val
+    mov     w0, #'\n'
+    strb    w0, [x21], #1
+    // next = t1 + 3
+    mov     x0, x24
+    mov     x1, #3
+    bl      llvm_emit_add_const
+    mov     x24, x0
+    adrp    x0, ll_st_hp_1@PAGE
+    add     x0, x0, ll_st_hp_1@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x24
+    bl      llvm_emit_val
+    adrp    x0, ll_st_hp_2@PAGE
+    add     x0, x0, ll_st_hp_2@PAGEOFF
+    bl      emit_cstr
+    // [base] = cap
+    mov     x0, x26
+    mov     x1, x25
+    bl      llvm_emit_mem_store
+    // [base+1] = 0
+    mov     x0, x26
+    mov     x1, #1
+    bl      llvm_emit_add_const
+    adrp    x1, ll_last_lit@PAGE
+    add     x1, x1, ll_last_lit@PAGEOFF
+    str     wzr, [x1]
+    mov     x1, #-200
+    bl      llvm_emit_mem_store
+    // [base+2] = base + 3
+    mov     x0, x26
+    mov     x1, #3
+    bl      llvm_emit_add_const
+    mov     x24, x0
+    mov     x0, x26
+    mov     x1, #2
+    bl      llvm_emit_add_const
+    mov     x1, x24
+    bl      llvm_emit_mem_store
+    mov     x0, x26
+    b       .Lle_ret
+
+.Lle_not_dnew:
+    // Dynamic Vec push: G <dvec> <val> -> call @dit_dpush(dvec, val)
+    cmp     w24, #'G'
+    b.ne    .Lle_not_dpush
+    bl      llvm_emit_expr          // dvec -> x0
+    cmp     x0, #-1
+    b.eq    .Lle_ret
+    stp     x0, xzr, [sp, #-16]!
+    bl      llvm_emit_expr          // val -> x0
+    ldp     x25, xzr, [sp], #16     // x25=dvec
+    cmp     x0, #-1
+    b.eq    .Lle_ret
+    mov     x24, x0                 // x24=val
+    adrp    x0, ll_call_dpush_1@PAGE
+    add     x0, x0, ll_call_dpush_1@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      llvm_emit_val
+    adrp    x0, ll_call_3@PAGE
+    add     x0, x0, ll_call_3@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x24
+    bl      llvm_emit_val
+    adrp    x0, ll_call_4@PAGE
+    add     x0, x0, ll_call_4@PAGEOFF
+    bl      emit_cstr
+    adrp    x0, ll_last_lit@PAGE
+    add     x0, x0, ll_last_lit@PAGEOFF
+    str     wzr, [x0]
+    mov     x0, #-200
+    b       .Lle_ret
+
+.Lle_not_dpush:
     // Binary op (+,-,*,/,=,<,>,!) and checked ops (+?,-?,*?,/?)
     mov     w25, #0
     ldrb    w0, [x19]
@@ -4174,6 +4394,30 @@ compile_emit_expr:
     b       .Lcm_ret
 
 .Lcm_not_stdin:
+    // Read 1 byte from stdin: q -> w0 (0..255 or -1 on EOF)
+    cmp     w24, #'q'
+    b.ne    .Lcm_not_getb
+    adrp    x0, cg_getb@PAGE
+    add     x0, x0, cg_getb@PAGEOFF
+    bl      emit_cstr
+    mov     x0, #0
+    b       .Lcm_ret
+
+.Lcm_not_getb:
+    // Write 1 byte to stdout: w <expr>
+    cmp     w24, #'w'
+    b.ne    .Lcm_not_putb
+    mov     w26, #0
+    bl      compile_emit_expr
+    cmp     x0, #0
+    b.lt    .Lcm_ret
+    adrp    x0, cg_putb@PAGE
+    add     x0, x0, cg_putb@PAGEOFF
+    bl      emit_cstr
+    mov     x0, #0
+    b       .Lcm_ret
+
+.Lcm_not_putb:
     // argc (i32): a
     cmp     w24, #'a'
     b.ne    .Lcm_not_argc
@@ -4397,6 +4641,107 @@ compile_emit_expr:
     b       .Lcm_ret
 
 .Lcm_not_vlen:
+    // Dynamic Vec new: D <cap> -> w0 = base ([base]=cap, [base+1]=0, [base+2]=base+3)
+    cmp     w24, #'D'
+    b.ne    .Lcm_not_dnew
+    adrp    x0, need_mem_flag@PAGE
+    add     x0, x0, need_mem_flag@PAGEOFF
+    mov     w1, #1
+    strb    w1, [x0]
+    mov     w26, #0
+    bl      compile_emit_expr       // cap -> w0
+    cmp     x0, #0
+    b.lt    .Lcm_ret
+    adrp    x0, cg_dnew@PAGE
+    add     x0, x0, cg_dnew@PAGEOFF
+    bl      emit_cstr
+    mov     x0, #0
+    b       .Lcm_ret
+
+.Lcm_not_dnew:
+    // Dynamic Vec auto-resize push: G <dvec> <val>
+    cmp     w24, #'G'
+    b.ne    .Lcm_not_dpush
+    adrp    x0, need_mem_flag@PAGE
+    add     x0, x0, need_mem_flag@PAGEOFF
+    mov     w1, #1
+    strb    w1, [x0]
+    mov     w26, #0
+    bl      compile_emit_expr       // dvec -> w0
+    cmp     x0, #0
+    b.lt    .Lcm_ret
+    adrp    x0, cg_push@PAGE
+    add     x0, x0, cg_push@PAGEOFF
+    bl      emit_cstr
+    mov     w26, #0
+    bl      compile_emit_expr       // val -> w0
+    cmp     x0, #0
+    b.lt    .Lcm_ret
+    // Emit unique label id for resize copy loop using x23
+    mov     x25, x23
+    add     x23, x23, #1
+    adrp    x0, cg_dpush_1@PAGE
+    add     x0, x0, cg_dpush_1@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      emit_i32_dec
+    adrp    x0, cg_dpush_2@PAGE
+    add     x0, x0, cg_dpush_2@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      emit_i32_dec
+    adrp    x0, cg_dpush_3@PAGE
+    add     x0, x0, cg_dpush_3@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      emit_i32_dec
+    adrp    x0, cg_dpush_4@PAGE
+    add     x0, x0, cg_dpush_4@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      emit_i32_dec
+    adrp    x0, cg_dpush_5@PAGE
+    add     x0, x0, cg_dpush_5@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      emit_i32_dec
+    adrp    x0, cg_dpush_6@PAGE
+    add     x0, x0, cg_dpush_6@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      emit_i32_dec
+    adrp    x0, cg_dpush_7@PAGE
+    add     x0, x0, cg_dpush_7@PAGEOFF
+    bl      emit_cstr
+    mov     x0, #0
+    b       .Lcm_ret
+
+.Lcm_not_dpush:
+    // Dynamic Vec bounds-checked get: g <dvec> <idx> -> w0 = val
+    cmp     w24, #'g'
+    b.ne    .Lcm_not_dget
+    adrp    x0, need_mem_flag@PAGE
+    add     x0, x0, need_mem_flag@PAGEOFF
+    mov     w1, #1
+    strb    w1, [x0]
+    mov     w26, #0
+    bl      compile_emit_expr       // dvec -> w0
+    cmp     x0, #0
+    b.lt    .Lcm_ret
+    adrp    x0, cg_push@PAGE
+    add     x0, x0, cg_push@PAGEOFF
+    bl      emit_cstr
+    mov     w26, #0
+    bl      compile_emit_expr       // idx -> w0
+    cmp     x0, #0
+    b.lt    .Lcm_ret
+    adrp    x0, cg_dget@PAGE
+    add     x0, x0, cg_dget@PAGEOFF
+    bl      emit_cstr
+    mov     x0, #0
+    b       .Lcm_ret
+
+.Lcm_not_dget:
     // Enum construct: E <tag> <payload> -> base index in dit_mem ([base]=tag, [base+1]=payload)
     cmp     w24, #'E'
     b.ne    .Lcm_not_enew
@@ -8315,6 +8660,17 @@ cg_alloc:       .asciz "    adrp x10, dit_hp@PAGE\n    ldr w9, [x10, dit_hp@PAGE
 cg_vnew:        .asciz "    adrp x10, dit_hp@PAGE\n    ldr w9, [x10, dit_hp@PAGEOFF]\n    add w11, w9, w0\n    add w11, w11, #2\n    cmp w11, #16384\n    b.hi _dit_oob\n    str w11, [x10, dit_hp@PAGEOFF]\n    adrp x10, dit_mem@PAGE\n    add x10, x10, dit_mem@PAGEOFF\n    str w0, [x10, w9, uxtw #2]\n    add w11, w9, #1\n    str wzr, [x10, w11, uxtw #2]\n    mov w0, w9\n"
 cg_vpush:       .asciz "    ldr w9, [sp], #16\n    add w12, w9, #2\n    cmp w12, #16384\n    b.hi _dit_oob\n    adrp x10, dit_mem@PAGE\n    add x10, x10, dit_mem@PAGEOFF\n    ldr w11, [x10, w9, uxtw #2]\n    add w12, w9, #1\n    ldr w13, [x10, w12, uxtw #2]\n    cmp w13, w11\n    b.hs _dit_oob\n    add w14, w9, w13\n    add w14, w14, #2\n    str w0, [x10, w14, uxtw #2]\n    add w13, w13, #1\n    str w13, [x10, w12, uxtw #2]\n    mov w0, #0\n"
 cg_vlen:        .asciz "    add w0, w0, #1\n    cmp w0, #16384\n    b.hs _dit_oob\n    adrp x10, dit_mem@PAGE\n    add x10, x10, dit_mem@PAGEOFF\n    ldr w0, [x10, w0, uxtw #2]\n"
+cg_getb:        .asciz "    sub sp, sp, #16\n    mov x0, #0\n    mov x1, sp\n    mov x2, #1\n    mov x16, #3\n    svc #0x80\n    mov w9, #-1\n    ldrb w10, [sp]\n    cmp x0, #1\n    csel w0, w10, w9, eq\n    add sp, sp, #16\n"
+cg_putb:        .asciz "    sub sp, sp, #16\n    strb w0, [sp]\n    mov x0, #1\n    mov x1, sp\n    mov x2, #1\n    mov x16, #4\n    svc #0x80\n    add sp, sp, #16\n    mov w0, #0\n"
+cg_dnew:        .asciz "    cmp w0, #1\n    csinc w0, w0, wzr, ge\n    adrp x10, dit_hp@PAGE\n    ldr w9, [x10, dit_hp@PAGEOFF]\n    add w11, w9, w0\n    add w11, w11, #3\n    cmp w11, #16384\n    b.hi _dit_oob\n    str w11, [x10, dit_hp@PAGEOFF]\n    adrp x10, dit_mem@PAGE\n    add x10, x10, dit_mem@PAGEOFF\n    str w0, [x10, w9, uxtw #2]\n    add w11, w9, #1\n    str wzr, [x10, w11, uxtw #2]\n    add w11, w9, #2\n    add w12, w9, #3\n    str w12, [x10, w11, uxtw #2]\n    mov w0, w9\n"
+cg_dpush_1:     .asciz "    ldr w9, [sp], #16\n    add w12, w9, #3\n    cmp w12, #16384\n    b.hi _dit_oob\n    adrp x10, dit_mem@PAGE\n    add x10, x10, dit_mem@PAGEOFF\n    ldr w11, [x10, w9, uxtw #2]\n    add w12, w9, #1\n    ldr w13, [x10, w12, uxtw #2]\n    add w14, w9, #2\n    ldr w15, [x10, w14, uxtw #2]\n    cmp w13, w11\n    b.lo .Ldp_ok_"
+cg_dpush_2:     .asciz "\n    lsl w11, w11, #1\n    adrp x16, dit_hp@PAGE\n    ldr w17, [x16, dit_hp@PAGEOFF]\n    add w18, w17, w11\n    cmp w18, #16384\n    b.hi _dit_oob\n    str w18, [x16, dit_hp@PAGEOFF]\n    mov w16, #0\n.Ldp_cp_"
+cg_dpush_3:     .asciz ":\n    cmp w16, w13\n    b.hs .Ldp_dn_"
+cg_dpush_4:     .asciz "\n    add w18, w15, w16\n    ldr w18, [x10, w18, uxtw #2]\n    add w8, w17, w16\n    str w18, [x10, w8, uxtw #2]\n    add w16, w16, #1\n    b .Ldp_cp_"
+cg_dpush_5:     .asciz "\n.Ldp_dn_"
+cg_dpush_6:     .asciz ":\n    str w11, [x10, w9, uxtw #2]\n    str w17, [x10, w14, uxtw #2]\n    mov w15, w17\n.Ldp_ok_"
+cg_dpush_7:     .asciz ":\n    add w18, w15, w13\n    str w0, [x10, w18, uxtw #2]\n    add w13, w13, #1\n    str w13, [x10, w12, uxtw #2]\n    mov w0, #0\n"
+cg_dget:        .asciz "    ldr w9, [sp], #16\n    add w12, w9, #3\n    cmp w12, #16384\n    b.hi _dit_oob\n    adrp x10, dit_mem@PAGE\n    add x10, x10, dit_mem@PAGEOFF\n    add w12, w9, #1\n    ldr w13, [x10, w12, uxtw #2]\n    cmp w0, w13\n    b.hs _dit_oob\n    add w14, w9, #2\n    ldr w15, [x10, w14, uxtw #2]\n    add w15, w15, w0\n    ldr w0, [x10, w15, uxtw #2]\n"
 cg_enew:        .asciz "    ldr w9, [sp], #16\n    adrp x10, dit_hp@PAGE\n    ldr w11, [x10, dit_hp@PAGEOFF]\n    add w12, w11, #2\n    cmp w12, #16384\n    b.hi _dit_oob\n    str w12, [x10, dit_hp@PAGEOFF]\n    adrp x10, dit_mem@PAGE\n    add x10, x10, dit_mem@PAGEOFF\n    str w9, [x10, w11, uxtw #2]\n    add w12, w11, #1\n    str w0, [x10, w12, uxtw #2]\n    mov w0, w11\n"
 cg_mem_helper:  .asciz "\n_dit_oob:\n    mov x0, #2\n    mov x16, #1\n    svc #0x80\n\n.section __DATA,__bss\n.align 3\ndit_mem: .space 65536\ndit_hp: .space 4\n.section __TEXT,__text,regular,pure_instructions\n.align 2\n"
 cg_call_net:    .asciz "    bl _dit_tcp_probe\n"
@@ -8374,7 +8730,8 @@ cg_op_cdiv7:    .asciz ":\n    mov w0, #0\n    mov w1, #0\n.Lend_cd_"
 .section __TEXT,__const
 .align 2
 .section __TEXT,__cstring,cstring_literals
-ll_header:      .asciz "; Generated by dit llvm 0.13.0-alpha\n@dit_mem = internal global [16384 x i32] zeroinitializer\n@dit_hp = internal global i32 0\ndeclare void @llvm.trap()\ndeclare { i32, i1 } @llvm.sadd.with.overflow.i32(i32, i32)\ndeclare { i32, i1 } @llvm.ssub.with.overflow.i32(i32, i32)\ndeclare { i32, i1 } @llvm.smul.with.overflow.i32(i32, i32)\n"
+ll_header:      .asciz "; Generated by dit llvm 0.13.0-alpha\n@dit_mem = internal global [16384 x i32] zeroinitializer\n@dit_hp = internal global i32 0\ndeclare void @llvm.trap()\ndeclare { i32, i1 } @llvm.sadd.with.overflow.i32(i32, i32)\ndeclare { i32, i1 } @llvm.ssub.with.overflow.i32(i32, i32)\ndeclare { i32, i1 } @llvm.smul.with.overflow.i32(i32, i32)\ndefine internal void @dit_dpush(i32 %v, i32 %val) {\nentry:\n  %pc = getelementptr [16384 x i32], ptr @dit_mem, i32 0, i32 %v\n  %cap = load i32, ptr %pc\n  %li = add i32 %v, 1\n  %pl = getelementptr [16384 x i32], ptr @dit_mem, i32 0, i32 %li\n  %len = load i32, ptr %pl\n  %pi = add i32 %v, 2\n  %pp = getelementptr [16384 x i32], ptr @dit_mem, i32 0, i32 %pi\n  %ptr = load i32, ptr %pp\n  %full = icmp uge i32 %len, %cap\n  br i1 %full, label %grow, label %store\ngrow:\n  %ncap = shl i32 %cap, 1\n  %nptr = load i32, ptr @dit_hp\n  %nhp = add i32 %nptr, %ncap\n  store i32 %nhp, ptr @dit_hp\n  br label %loop\nloop:\n  %i = phi i32 [ 0, %grow ], [ %i1, %copy ]\n  %done = icmp uge i32 %i, %len\n  br i1 %done, label %gdone, label %copy\ncopy:\n  %si = add i32 %ptr, %i\n  %sp = getelementptr [16384 x i32], ptr @dit_mem, i32 0, i32 %si\n  %el = load i32, ptr %sp\n  %di = add i32 %nptr, %i\n  %dp = getelementptr [16384 x i32], ptr @dit_mem, i32 0, i32 %di\n  store i32 %el, ptr %dp\n  %i1 = add i32 %i, 1\n  br label %loop\ngdone:\n  store i32 %ncap, ptr %pc\n  store i32 %nptr, ptr %pp\n  br label %store\nstore:\n  %ap = phi i32 [ %ptr, %entry ], [ %nptr, %gdone ]\n  %wi = add i32 %ap, %len\n  %wp = getelementptr [16384 x i32], ptr @dit_mem, i32 0, i32 %wi\n  store i32 %val, ptr %wp\n  %len1 = add i32 %len, 1\n  store i32 %len1, ptr %pl\n  ret void\n}\n"
+ll_call_dpush_1: .asciz "  call void @dit_dpush(i32 "
 ll_sadd_ov:     .asciz " = call { i32, i1 } @llvm.sadd.with.overflow.i32(i32 "
 ll_ssub_ov:     .asciz " = call { i32, i1 } @llvm.ssub.with.overflow.i32(i32 "
 ll_smul_ov:     .asciz " = call { i32, i1 } @llvm.smul.with.overflow.i32(i32 "
