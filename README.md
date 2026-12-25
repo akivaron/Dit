@@ -148,10 +148,10 @@ Measured on **Apple Silicon (macOS ARM64)**, best of 7 runs (all print `50005000
 |---|---:|---:|---:|
 | **ditc (self-hosted) + `clang -O3`** | **91 B** | **32.7 KB** | **3.00 ms** |
 | **Rust (`-O`)** | 246 B | 456.1 KB | 3.45 ms |
+| **Dit native** (`build/dit`) | **91 B** | **16.8 KB** | **6.61 ms** |
 | **Go (`1.26.4`)** | 245 B | 2.43 MB | 7.23 ms |
-| **Dit native** (`build/dit`) | **91 B** | **16.8 KB** | 10.66 ms |
 
-> *Note:* On `sum_to`, Dit native triggers its `O(1)` closed-form reduction (matching LLVM's Gauss-series optimization on Rust). On the raw `while` loop, `Dit native` uses register peepholes (`try_emit_slot_imm` + `try_load_slot_pair`, no LLVM), while `ditc` + `clang -O3` gets full LLVM `-O3` optimization.
+> *Note:* On `sum_to`, Dit native triggers its `O(1)` closed-form reduction (matching LLVM's Gauss-series optimization on Rust). On the raw `while` loop, `Dit native` runs all 5M iterations directly using fused register peepholes (`try_emit_fused_while_cond` + `try_emit_fused_let`, zero LLVM), beating Go in a 16.8 KB binary, while `ditc` + `clang -O3` gets full LLVM `-O3` optimization.
 
 ## Status
 

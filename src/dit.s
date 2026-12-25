@@ -5099,6 +5099,8 @@ compile_emit_expr:
     sub     w25, w25, #'0'
     cmp     w25, #7
     b.hi    .Lcm_err
+    bl      try_emit_fused_let
+    cbnz    x0, .Lcm_let_done
     mov     w26, #0
     bl      compile_emit_expr       // val -> w0
     cmp     x0, #0
@@ -5108,6 +5110,7 @@ compile_emit_expr:
     ldr     x0, [x1, x25, lsl #3]
 .Lcm_st_emit:
     bl      emit_cstr
+.Lcm_let_done:
     mov     x0, #0
     b       .Lcm_ret
 
@@ -5125,6 +5128,9 @@ compile_emit_expr:
     adrp    x0, cg_colon_nl@PAGE
     add     x0, x0, cg_colon_nl@PAGEOFF
     bl      emit_cstr
+    mov     x0, x25
+    bl      try_emit_fused_while_cond
+    cbnz    x0, .Lcm_wh_body
     mov     w26, #0
     bl      compile_emit_expr       // cond -> w0
     cmp     x0, #0
@@ -5136,6 +5142,7 @@ compile_emit_expr:
     bl      emit_i32_dec
     mov     w0, #'\n'
     strb    w0, [x21], #1
+.Lcm_wh_body:
     mov     w26, #0
     bl      compile_emit_expr       // body
     cmp     x0, #0
@@ -5468,6 +5475,247 @@ compile_emit_expr:
 .Lcm_ret:
     ldp     x26, xzr, [sp, #32]
     ldp     x24, x25, [sp, #16]
+    ldp     x29, x30, [sp], #48
+    ret
+
+// try_emit_fused_let(w25 = dst_slot 0..7):
+//   Matches (+|-) <srcA 0..7> (<srcB 0..7> | #<0..4095>)
+//   Emits single ARM64 instruction: add/sub w<dst>, w<a>, w<b> / #<imm>
+try_emit_fused_let:
+    stp     x29, x30, [sp, #-48]!
+    mov     x29, sp
+    stp     x19, x24, [sp, #16]
+    stp     x25, x26, [sp, #32]
+
+    bl      skip_hspace
+    cmp     x19, x20
+    b.ge    .Ltfl_no
+    ldrb    w24, [x19], #1          // op
+    cmp     w24, #'+'
+    b.eq    .Ltfl_op_ok
+    cmp     w24, #'-'
+    b.ne    .Ltfl_no
+.Ltfl_op_ok:
+    cmp     x19, x20
+    b.ge    .Ltfl_no
+    ldrb    w0, [x19]
+    cmp     w0, #'?'
+    b.eq    .Ltfl_no
+    bl      skip_hspace
+    cmp     x19, x20
+    b.ge    .Ltfl_no
+    ldrb    w0, [x19], #1
+    sub     w26, w0, #'0'           // srcA 0..7
+    cmp     w26, #7
+    b.hi    .Ltfl_no
+    bl      skip_hspace
+    cmp     x19, x20
+    b.ge    .Ltfl_no
+    ldrb    w0, [x19]
+    cmp     w0, #'#'
+    b.eq    .Ltfl_imm
+    sub     w1, w0, #'0'            // srcB 0..7
+    cmp     w1, #7
+    b.hi    .Ltfl_no
+    add     x19, x19, #1
+    // Emit: add/sub w<19+dst>, w<19+a>, w<19+b>
+    stp     x1, xzr, [sp, #-16]!
+    cmp     w24, #'+'
+    b.eq    .Ltfl_rr_add
+    adrp    x0, cg_fsub_w@PAGE
+    add     x0, x0, cg_fsub_w@PAGEOFF
+    b       .Ltfl_rr_op
+.Ltfl_rr_add:
+    adrp    x0, cg_fadd_w@PAGE
+    add     x0, x0, cg_fadd_w@PAGEOFF
+.Ltfl_rr_op:
+    bl      emit_cstr
+    add     w0, w25, #19
+    bl      emit_i32_dec
+    adrp    x0, cg_comma_w@PAGE
+    add     x0, x0, cg_comma_w@PAGEOFF
+    bl      emit_cstr
+    add     w0, w26, #19
+    bl      emit_i32_dec
+    adrp    x0, cg_comma_w@PAGE
+    add     x0, x0, cg_comma_w@PAGEOFF
+    bl      emit_cstr
+    ldp     x1, xzr, [sp], #16
+    add     w0, w1, #19
+    bl      emit_i32_dec
+    mov     w0, #'\n'
+    strb    w0, [x21], #1
+    b       .Ltfl_yes
+.Ltfl_imm:
+    add     x19, x19, #1
+    cmp     x19, x20
+    b.ge    .Ltfl_no
+    ldrb    w0, [x19]
+    sub     w1, w0, #'0'
+    cmp     w1, #9
+    b.hi    .Ltfl_no
+    bl      parse_i32_dec
+    cmp     w0, #0
+    b.lt    .Ltfl_no
+    cmp     w0, #4095
+    b.hi    .Ltfl_no
+    stp     x0, xzr, [sp, #-16]!
+    cmp     w24, #'+'
+    b.eq    .Ltfl_ri_add
+    adrp    x0, cg_fsub_w@PAGE
+    add     x0, x0, cg_fsub_w@PAGEOFF
+    b       .Ltfl_ri_op
+.Ltfl_ri_add:
+    adrp    x0, cg_fadd_w@PAGE
+    add     x0, x0, cg_fadd_w@PAGEOFF
+.Ltfl_ri_op:
+    bl      emit_cstr
+    add     w0, w25, #19
+    bl      emit_i32_dec
+    adrp    x0, cg_comma_w@PAGE
+    add     x0, x0, cg_comma_w@PAGEOFF
+    bl      emit_cstr
+    add     w0, w26, #19
+    bl      emit_i32_dec
+    adrp    x0, cg_comma_hash@PAGE
+    add     x0, x0, cg_comma_hash@PAGEOFF
+    bl      emit_cstr
+    ldp     x0, xzr, [sp], #16
+    bl      emit_i32_dec
+    mov     w0, #'\n'
+    strb    w0, [x21], #1
+.Ltfl_yes:
+    mov     x0, #1
+    ldp     x29, x30, [sp]
+    ldr     x24, [sp, #24]
+    ldp     x25, x26, [sp, #32]
+    add     sp, sp, #48
+    ret
+.Ltfl_no:
+    ldp     x25, x26, [sp, #32]
+    ldp     x19, x24, [sp, #16]
+    mov     x0, #0
+    ldp     x29, x30, [sp], #48
+    ret
+
+// try_emit_fused_while_cond(x0 = label_id):
+//   Matches (<|>|=|!) <slot 0..7> #<0..65535>
+//   Emits cmp + inverted b.<cc> .Lwe_<id> directly (zero cset, zero cbz!)
+try_emit_fused_while_cond:
+    stp     x29, x30, [sp, #-48]!
+    mov     x29, sp
+    stp     x19, x24, [sp, #16]
+    stp     x25, x26, [sp, #32]
+    mov     x25, x0                 // label id
+
+    bl      skip_hspace
+    cmp     x19, x20
+    b.ge    .Ltfw_no
+    ldrb    w24, [x19], #1          // op
+    cmp     w24, #'<'
+    b.eq    .Ltfw_op_ok
+    cmp     w24, #'>'
+    b.eq    .Ltfw_op_ok
+    cmp     w24, #'='
+    b.eq    .Ltfw_op_ok
+    cmp     w24, #'!'
+    b.ne    .Ltfw_no
+.Ltfw_op_ok:
+    bl      skip_hspace
+    cmp     x19, x20
+    b.ge    .Ltfw_no
+    ldrb    w0, [x19], #1
+    sub     w26, w0, #'0'           // slot 0..7
+    cmp     w26, #7
+    b.hi    .Ltfw_no
+    bl      skip_hspace
+    cmp     x19, x20
+    b.ge    .Ltfw_no
+    ldrb    w0, [x19], #1
+    cmp     w0, #'#'
+    b.ne    .Ltfw_no
+    cmp     x19, x20
+    b.ge    .Ltfw_no
+    ldrb    w0, [x19]
+    sub     w1, w0, #'0'
+    cmp     w1, #9
+    b.hi    .Ltfw_no
+    bl      parse_i32_dec
+    cmp     w0, #0
+    b.lt    .Ltfw_no
+    mov     w1, #65535
+    cmp     w0, w1
+    b.hi    .Ltfw_no
+    stp     x0, xzr, [sp, #-16]!
+    add     w26, w26, #19
+    cmp     w0, #4095
+    b.hi    .Ltfw_big
+    adrp    x0, cg_cmp_w@PAGE
+    add     x0, x0, cg_cmp_w@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      emit_i32_dec
+    adrp    x0, cg_comma_hash@PAGE
+    add     x0, x0, cg_comma_hash@PAGEOFF
+    bl      emit_cstr
+    ldp     x0, xzr, [sp], #16
+    bl      emit_i32_dec
+    b       .Ltfw_br
+.Ltfw_big:
+    adrp    x0, cg_ld10_imm@PAGE
+    add     x0, x0, cg_ld10_imm@PAGEOFF
+    bl      emit_cstr
+    ldp     x0, xzr, [sp], #16
+    bl      emit_i32_dec
+    mov     w0, #'\n'
+    strb    w0, [x21], #1
+    adrp    x0, cg_cmp_w@PAGE
+    add     x0, x0, cg_cmp_w@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      emit_i32_dec
+    adrp    x0, cg_comma_w10@PAGE
+    add     x0, x0, cg_comma_w10@PAGEOFF
+    bl      emit_cstr
+.Ltfw_br:
+    mov     w0, #'\n'
+    strb    w0, [x21], #1
+    cmp     w24, #'<'
+    b.eq    .Ltfw_ge
+    cmp     w24, #'>'
+    b.eq    .Ltfw_le
+    cmp     w24, #'='
+    b.eq    .Ltfw_ne
+    adrp    x0, cg_b_eq_we@PAGE
+    add     x0, x0, cg_b_eq_we@PAGEOFF
+    b       .Ltfw_eb
+.Ltfw_ge:
+    adrp    x0, cg_b_ge_we@PAGE
+    add     x0, x0, cg_b_ge_we@PAGEOFF
+    b       .Ltfw_eb
+.Ltfw_le:
+    adrp    x0, cg_b_le_we@PAGE
+    add     x0, x0, cg_b_le_we@PAGEOFF
+    b       .Ltfw_eb
+.Ltfw_ne:
+    adrp    x0, cg_b_ne_we@PAGE
+    add     x0, x0, cg_b_ne_we@PAGEOFF
+.Ltfw_eb:
+    bl      emit_cstr
+    mov     x0, x25
+    bl      emit_i32_dec
+    mov     w0, #'\n'
+    strb    w0, [x21], #1
+    mov     x0, #1
+    ldp     x29, x30, [sp]
+    ldr     x24, [sp, #24]
+    ldp     x25, x26, [sp, #32]
+    add     sp, sp, #48
+    ret
+.Ltfw_no:
+    ldp     x25, x26, [sp, #32]
+    ldp     x19, x24, [sp, #16]
+    mov     x0, #0
     ldp     x29, x30, [sp], #48
     ret
 
@@ -9008,6 +9256,13 @@ cg_pop_bin:     .asciz "    ldr w9, [sp], #16\n    mov w10, w0\n"
 cg_call_prep:   .asciz "    mov w1, w0\n    ldr w0, [sp], #16\n    bl _dit_f"
 cg_tc_lbl:      .asciz ".Ltc_f"
 cg_tco_jump:    .asciz "    mov w20, w0\n    ldr w19, [sp], #16\n    b .Ltc_f"
+cg_fadd_w:      .asciz "    add w"
+cg_fsub_w:      .asciz "    sub w"
+cg_comma_w:     .asciz ", w"
+cg_b_ge_we:     .asciz "    b.ge .Lwh_e_"
+cg_b_le_we:     .asciz "    b.le .Lwh_e_"
+cg_b_ne_we:     .asciz "    b.ne .Lwh_e_"
+cg_b_eq_we:     .asciz "    b.eq .Lwh_e_"
 cg_ld9_w:       .asciz "    mov w9, w"
 cg_ld10_w:      .asciz "    mov w10, w"
 cg_add_w0_w:    .asciz "    add w0, w"
