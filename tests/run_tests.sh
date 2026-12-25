@@ -12,8 +12,8 @@ ok() {
 }
 
 # 1. Version
-"$DIT" version | grep -q "1.2.0-alpha"
-ok "version prints 1.2.0-alpha"
+"$DIT" version | grep -q "1.3.0-alpha"
+ok "version prints 1.3.0-alpha"
 
 # 2. Map (signature overview)
 "$DIT" map examples/math.dt > "$TMP/map.out"
@@ -306,5 +306,20 @@ out=$(sh tools/dit-run.sh examples/write.dt | tail -n 1)
 [ "$out" = "hi from dit!" ]
 [ "$(cat "$TMP/written.txt")" = "hi from dit!" ]
 ok "standalone ARM64 write.dt writes and reads back 'hi from dit!'"
+
+# 18. v1.3.0-alpha I (stdin -> stdout streaming pipe, enforces @i effect)
+printf '%s\n' 'f0 >v I' | "$DIT" check --json > "$TMP/err_in.json" || true
+grep -q '"error":"missing required effect @i"' "$TMP/err_in.json"
+ok "check --json enforces @i effect for I stdin pipe"
+
+"$DIT" check --json examples/echo.dt | grep -q '{"ok":true,"functions":1,"errors":\[\]}'
+ok "check --json validates examples/echo.dt"
+
+"$DIT" compile examples/echo.dt > "$TMP/echo.s"
+as -arch arm64 -o "$TMP/echo.o" "$TMP/echo.s"
+ld -arch arm64 -lSystem -syslibroot "$SDK" -e _main -o "$TMP/echo" "$TMP/echo.o"
+echo "piped into dit" | "$TMP/echo" > "$TMP/echo.out"
+[ "$(cat "$TMP/echo.out")" = "piped into dit" ]
+ok "standalone ARM64 echo.dt streams stdin -> stdout (9-byte source!)"
 
 echo "All $pass tests passed."
