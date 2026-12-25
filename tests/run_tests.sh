@@ -12,8 +12,8 @@ ok() {
 }
 
 # 1. Version
-"$DIT" version | grep -q "1.0.0-alpha"
-ok "version prints 1.0.0-alpha"
+"$DIT" version | grep -q "1.1.0-alpha"
+ok "version prints 1.1.0-alpha"
 
 # 2. Map (signature overview)
 "$DIT" map examples/math.dt > "$TMP/map.out"
@@ -281,5 +281,17 @@ ok "check --json validates examples/cat.dt with @f effect"
 sh tools/dit-run.sh examples/cat.dt | tail -n 1 > "$TMP/cat.out"
 diff -u examples/hello.dt "$TMP/cat.out"
 ok "standalone ARM64 cat.dt reads and prints examples/hello.dt via syscalls"
+
+# 16. v1.1.0-alpha @t clock effect + T (gettimeofday syscall)
+printf '%s\n' 'f0 >v@i p T' | "$DIT" check --json > "$TMP/err_t.json" || true
+grep -q '"error":"missing required effect @t"' "$TMP/err_t.json"
+ok "check --json enforces @t effect for T clock syscall"
+
+"$DIT" check --json examples/clock.dt | grep -q '{"ok":true,"functions":1,"errors":\[\]}'
+ok "check --json validates examples/clock.dt with combined @it effects"
+
+ts=$(sh tools/dit-run.sh examples/clock.dt | tail -n 1)
+[ "$ts" -gt 1700000000 ]
+ok "standalone ARM64 clock.dt prints live Unix timestamp ($ts)"
 
 echo "All $pass tests passed."
