@@ -154,7 +154,7 @@ Includes `checked_add`, `add`, `eq`, `sub`, and `checked_div` — expandable los
 
 ## Status
 
-Dit is an active **alpha compiler (`v0.13.0-alpha`)** with **92/92 end-to-end tests passing** (including the 612-byte self-hosted prototype `compiler/ditc.dt` and portable bootstrap `compiler/ditc.ll`). It is not yet recommended for production workloads.
+Dit is an active **alpha compiler (`v0.13.0-alpha`)** with **92/92 end-to-end tests passing** (including the 6-function recursive self-hosted `compiler/ditc.dt` and portable bootstrap `compiler/ditc.ll`). It is not yet recommended for production workloads.
 
 ## License
 

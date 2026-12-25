@@ -627,27 +627,26 @@ out=$(printf 'dit!' | "$TMP/bw")
 [ "$out" = "dit!" ]
 ok "byte I/O ops q/w enforce @i and stream stdin -> stdout byte-by-byte"
 
-# 47. Self-hosted compiler/ditc.dt (612 bytes, pure Dit) emits valid LLVM IR compiled by clang -O3
-"$DIT" check --json compiler/ditc.dt | grep -q '{"ok":true,"functions":1,"errors":\[\]}'
+# 47. Multi-function recursive self-hosted compiler/ditc.dt (1.8 KB, pure Dit) emits valid LLVM IR compiled by clang -O3
+"$DIT" check --json compiler/ditc.dt | grep -q '{"ok":true,"functions":6,"errors":\[\]}'
 "$DIT" compile compiler/ditc.dt > "$TMP/ditc.s"
 as -arch arm64 -o "$TMP/ditc.o" "$TMP/ditc.s"
 ld -arch arm64 -lSystem -syslibroot "$SDK" -e _main -o "$TMP/ditc" "$TMP/ditc.o"
-printf '%s\n' 'f0 >i #42' | "$TMP/ditc" > "$TMP/sc_lit.ll"
-clang -O3 -x ir -c "$TMP/sc_lit.ll" -o "$TMP/sc_lit.o"
-printf '%s\n' 'f0 ii>i +01' | "$TMP/ditc" > "$TMP/sc_add.ll"
-clang -O3 -x ir -c "$TMP/sc_add.ll" -o "$TMP/sc_add.o"
-printf '%s\n' 'f0 ii>i *01' | "$TMP/ditc" > "$TMP/sc_mul.ll"
-clang -O3 -x ir -c "$TMP/sc_mul.ll" -o "$TMP/sc_mul.o"
-ok "self-hosted compiler/ditc.dt emits valid LLVM IR for #42, +01, *01 (clang -O3)"
+cat > "$TMP/sc_multi.dt" <<'EOF'
+f0 ii>i + * 0 1 #-7
+f1 ii>i < 0 1
+f2 ii>i c0 0 1
+EOF
+"$TMP/ditc" < "$TMP/sc_multi.dt" > "$TMP/sc_multi.ll"
+clang -O3 -x ir -c "$TMP/sc_multi.ll" -o "$TMP/sc_multi.o"
+ok "self-hosted compiler/ditc.dt compiles multi-fn, nested ops, comparisons, signed literals & calls (clang -O3)"
 
 # 48. Cross-OS portable bootstrap compiler/ditc.ll compiles with clang -O3 and matches build/ditc
 "$DIT" llvm compiler/ditc.dt > "$TMP/ditc_gen.ll"
 diff -u compiler/ditc.ll "$TMP/ditc_gen.ll"
 clang -O3 -x ir "$TMP/ditc_gen.ll" -o "$TMP/ditc_portable"
-printf '%s\n' 'f0 >i #42' | "$TMP/ditc_portable" > "$TMP/p_lit.ll"
-printf '%s\n' 'f0 ii>i +01' | "$TMP/ditc_portable" > "$TMP/p_add.ll"
-diff -u "$TMP/sc_lit.ll" "$TMP/p_lit.ll"
-diff -u "$TMP/sc_add.ll" "$TMP/p_add.ll"
-ok "portable compiler/ditc.ll compiles via clang -O3 and matches native build/ditc output"
+"$TMP/ditc_portable" < "$TMP/sc_multi.dt" > "$TMP/p_multi.ll"
+diff -u "$TMP/sc_multi.ll" "$TMP/p_multi.ll"
+ok "portable compiler/ditc.ll compiles via clang -O3 and matches native build/ditc byte-for-byte"
 
 echo "All $pass tests passed."

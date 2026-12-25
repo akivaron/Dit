@@ -1767,8 +1767,11 @@ check_expr:
     cbz     w0, .Lce_no_io
     bl      check_expr
     cbz     w0, .Lce_ret
+    cmp     w0, #'*'
+    b.eq    .Lce_putb_ok
     cmp     w0, #'i'
     b.ne    .Lce_ret_err
+.Lce_putb_ok:
     mov     w0, #'v'
     mov     w1, #0
     b       .Lce_ret
