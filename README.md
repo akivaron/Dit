@@ -42,7 +42,7 @@ Dit uses three lossless views of the same program:
 
 ```sh
 make                                  # builds build/dit (93 KB) and build/dit-watch (17 KB)
-make test                             # runs all 105 end-to-end tests
+make test                             # runs all 108 end-to-end tests
 make run-file FILE=examples/hello.dt  # check -> compile -> assemble -> link -> run
 make watch FILE=examples/app.dt       # native kqueue hot-reload watcher
 ```
@@ -129,7 +129,7 @@ f0 >v@i S [#0 #42 S [#1 #58 p +]#0 ]#1            # bounds-checked array -> 100
   - `compiler/ditc.ll` — committed portable LLVM IR bootstrap
   - `compiler/ditc-linux-arm64.dt` — pure Linux AArch64 ELF64 backend
   - `compiler/ditc-linux-x86_64.dt` — pure Linux x86_64 ELF64 backend
-  - `tools/dit-watch.s` — native `kqueue` file watcher
+  - `tools/dit-watch.s` — native `kqueue` file watcher · `tools/dit-lsp.py` — minimal stdio LSP · `tools/dit-pkg.sh` — module helper
   - `std/string.dt`, `std/hashmap.dt`, `std/i64.dt`, `std/fixed.dt` — standard data structures & numeric modules
   - [SPEC.md](SPEC.md) — full language spec · [ROADMAP.md](ROADMAP.md) — current progress
 
@@ -158,7 +158,7 @@ Measured on **Apple Silicon (macOS ARM64)**, best of 7 runs (all print `50005000
 
 ## Status
 
-Dit is an active **alpha (`v0.13.0-alpha`)** with **105/105 end-to-end tests passing**. It is not yet recommended for production workloads.
+Dit is an active **alpha (`v0.13.0-alpha`)** with **108/108 end-to-end tests passing**. It is not yet recommended for production workloads.
 
 ## License
 

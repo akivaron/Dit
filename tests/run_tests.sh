@@ -801,4 +801,23 @@ printf '%s\n' 'f0 iii>i k K 0 1 2' | "$DIT" llvm > "$TMP/kd.ll"
 clang -O3 -x ir -c "$TMP/kd.ll" -o "$TMP/kd_ll.o"
 ok "native 64-bit fused mul-div K (1e6*1e6/1e3 = 1e9) runs in ARM64 & LLVM IR"
 
+# 62. Self-hosted ditc compiles k (RAII arena scope) and K (64-bit fused mul-div) under clang -O3
+printf '%s\n' 'f0 iii>i k K 0 1 2' | "$TMP/ditc_portable" > "$TMP/sc_kK.ll"
+clang -O3 -x ir -c "$TMP/sc_kK.ll" -o "$TMP/sc_kK.o"
+grep -q '@dit_muldiv64' "$TMP/sc_kK.ll"
+ok "self-hosted ditc compiles k (RAII scope) and K (64-bit mul-div) under clang -O3"
+
+# 63. Minimal zero-dependency LSP server (tools/dit-lsp.py) & module helper (tools/dit-pkg.sh)
+python3 -m py_compile tools/dit-lsp.py
+python3 tools/dit-lsp.py --help > /dev/null
+ok "tools/dit-lsp.py compiles cleanly and handles --help"
+
+sh tools/dit-pkg.sh list | grep -q 'std/string.dt'
+: > "$TMP/pkg_app.dt"
+sh tools/dit-pkg.sh add string "$TMP/pkg_app.dt" +10
+sh tools/dit-pkg.sh add string "$TMP/pkg_app.dt" +10
+[ "$(wc -l < "$TMP/pkg_app.dt" | tr -d ' ')" = "1" ]
+grep -q '^u std/string.dt +10$' "$TMP/pkg_app.dt"
+ok "tools/dit-pkg.sh lists modules and adds imports idempotently"
+
 echo "All $pass tests passed."
