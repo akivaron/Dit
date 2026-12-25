@@ -28,7 +28,7 @@ Most programming languages optimize for human typing. **Dit flips the paradigm**
                                                      └── render / pack --map  <──>  Rust-like view (human)
   ```
   Optional `*.dt.map` sidecars store real function and parameter names so humans can audit and edit familiar code without bloating AI context.
-- **Pure ARM64 Assembly bootstrap (zero C).** The entire Dit `v1.5.0-alpha` compiler and toolchain (`build/dit`) is written in pure ARM64 macOS assembly using direct `svc #0x80` syscalls — just **52 KB** with zero compiler warnings.
+- **Pure ARM64 Assembly bootstrap (zero C).** The entire Dit `0.10.0-alpha` compiler and toolchain (`build/dit`) is written in pure ARM64 macOS assembly using direct `svc #0x80` syscalls — just **52 KB** with zero compiler warnings.
 - **Tiny standalone native binaries.** `examples/hello.dt`, `examples/cat.dt`, `examples/write.dt`, `examples/echo.dt`, `examples/args.dt`, `examples/clock.dt`, and `examples/array.dt` compile to **17 KB** standalone ARM64 Mach-O executables with zero C runtime and zero `printf` dependency.
 - **Fast execution by design.** The compiler includes a general register peephole (`try_load_slot_pair`), general tail-call optimization (`TCO`), and `O(1)` 64-bit-safe closed-form reduction for triangular-sum recursion.
 - **Turing-complete & imperative.** Supports `let`/mutation in registers (`L`), `while` loops (`W`), `if/else` (`~`), multi-statement sequences (`S`), recursion (`c<id>`), bounds-checked arrays (`[` / `]`, trapping cleanly on out-of-bounds with exit code `2`), and raw syscall I/O (`P"..."`, `p`, `I`, `a`, `A`, `R"..."`, `O"..."`, `T`).
@@ -132,7 +132,7 @@ Includes `checked_add`, `add`, `eq`, `sub`, and `checked_div` — expandable los
 | `dit compile [file.dt]` | Emit native macOS ARM64 assembly (`.s`) |
 | `dit test [file.dt]` | Run built-in `t<id>` assertions with hardware overflow checks |
 | `dit guide` | Print compact AI agent cheat sheet |
-| `dit version` | Print compiler version (`1.5.0-alpha`) |
+| `dit version` | Print compiler version (`0.10.0-alpha`) |
 | `dit help` | Print CLI usage |
 
 ## Documentation
@@ -143,7 +143,7 @@ Includes `checked_add`, `add`, `eq`, `sub`, and `checked_div` — expandable los
 
 ## Status
 
-Dit is an active **alpha compiler (`v1.5.0-alpha`)** with **49/49 end-to-end tests passing**. It is not yet recommended for production workloads.
+Dit is an active **alpha compiler (`v0.10.0-alpha`)** with **49/49 end-to-end tests passing**. It is not yet recommended for production workloads.
 
 ## License
 

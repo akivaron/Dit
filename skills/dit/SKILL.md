@@ -3,7 +3,7 @@ name: dit
 description: Write, check, test, compact, expand, render, pack, and compile ultra-compact AI-native Dit (.dt / .dtu) programs.
 ---
 
-# Dit v1.5.0-alpha
+# Dit v0.10.0-alpha
 
 Pure ARM64 macOS compiler (52 KB, zero C). 49/49 end-to-end tests passing.
 

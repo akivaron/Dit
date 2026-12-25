@@ -1,4 +1,4 @@
-# Dit Specification v1.5.0-alpha (AI-Native Compact Language)
+# Dit Specification v0.10.0-alpha (AI-Native Compact Language)
 
 Dit is an ultra-compact, AI-first systems language with dual-view bidirectional tooling and a pure ARM64 macOS native backend (52 KB compiler, zero C code).
 

@@ -12,8 +12,8 @@ ok() {
 }
 
 # 1. Version
-"$DIT" version | grep -q "1.5.0-alpha"
-ok "version prints 1.5.0-alpha"
+"$DIT" version | grep -q "0.10.0-alpha"
+ok "version prints 0.10.0-alpha"
 
 # 2. Map (signature overview)
 "$DIT" map examples/math.dt > "$TMP/map.out"
