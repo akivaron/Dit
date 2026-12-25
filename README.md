@@ -42,7 +42,7 @@ Dit uses three lossless views of the same program:
 
 ```sh
 make                                  # builds build/dit (93 KB) and build/dit-watch (17 KB)
-make test                             # runs all 96 end-to-end tests
+make test                             # runs all 98 end-to-end tests
 make run-file FILE=examples/hello.dt  # check -> compile -> assemble -> link -> run
 make watch FILE=examples/app.dt       # native kqueue hot-reload watcher
 ```
@@ -55,10 +55,11 @@ printf '%s\n' 'f0 ii>i +01' | ./ditc > add.ll
 clang -O3 -x ir -c add.ll -o add.o
 ```
 
-### Linux ARM64 (no `clang`, no `libc`)
+### Linux ARM64 & x86_64 (no `clang`, no `libc`)
 
 ```sh
-./ditc-linux < examples/loop.dt > loop.s
+./ditc-linux < examples/loop.dt > loop.s        # ARM64 (compiler/ditc-linux-arm64.dt)
+./ditc-x86_64 < examples/loop.dt > loop.s       # x86_64 (compiler/ditc-linux-x86_64.dt)
 as -o loop.o loop.s && ld -o loop loop.o && ./loop
 ```
 
@@ -127,6 +128,7 @@ f0 >v@i S [#0 #42 S [#1 #58 p +]#0 ]#1            # bounds-checked array -> 100
   - `compiler/ditc.dt` — fixed-point self-hosted compiler (emits LLVM IR, enforces `@i/@f/@t`)
   - `compiler/ditc.ll` — committed portable LLVM IR bootstrap
   - `compiler/ditc-linux-arm64.dt` — pure Linux AArch64 ELF64 backend
+  - `compiler/ditc-linux-x86_64.dt` — pure Linux x86_64 ELF64 backend
   - `tools/dit-watch.s` — native `kqueue` file watcher
   - [SPEC.md](SPEC.md) — full language spec · [ROADMAP.md](ROADMAP.md) — current progress
 
@@ -155,7 +157,7 @@ Measured on **Apple Silicon (macOS ARM64)**, best of 7 runs (all print `50005000
 
 ## Status
 
-Dit is an active **alpha (`v0.13.0-alpha`)** with **96/96 end-to-end tests passing**. It is not yet recommended for production workloads.
+Dit is an active **alpha (`v0.13.0-alpha`)** with **98/98 end-to-end tests passing**. It is not yet recommended for production workloads.
 
 ## License
 

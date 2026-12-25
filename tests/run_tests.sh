@@ -349,7 +349,7 @@ out=$(sh tools/dit-run.sh examples/array.dt | tail -n 1)
 [ "$out" = "100" ]
 ok "standalone ARM64 array.dt stores/loads mem[0]=42, mem[1]=58 -> 100"
 
-printf '%s\n' 'f0 >v@i p ]#16384' | "$DIT" compile > "$TMP/oob.s"
+printf '%s\n' 'f0 >v@i p ]#65536' | "$DIT" compile > "$TMP/oob.s"
 as -arch arm64 -o "$TMP/oob.o" "$TMP/oob.s"
 ld -arch arm64 -lSystem -syslibroot "$SDK" -e _main -o "$TMP/oob" "$TMP/oob.o"
 rc=0
@@ -691,5 +691,25 @@ printf '%s\n' 'f0 >v P"hi"' | "$TMP/ditc_portable" | grep -q 'ERROR: missing req
 printf '%s\n' 'f0 >v R"a"' | "$TMP/ditc_portable" | grep -q 'ERROR: missing required effect @f'
 printf '%s\n' 'f0 >i T' | "$TMP/ditc_portable" | grep -q 'ERROR: missing required effect @t'
 ok "self-hosted ditc enforces @i, @f, @t effects with clear error reporting"
+
+# 53. Expanded 65,536-slot (256 KB) arena dit_mem
+printf '%s\n' 'f0 >v@i S L0 H#20000 S [0 #777 p ]0' | "$DIT" compile > "$TMP/mem64k.s"
+as -arch arm64 -o "$TMP/mem64k.o" "$TMP/mem64k.s"
+ld -arch arm64 -lSystem -syslibroot "$SDK" -e _main -o "$TMP/mem64k" "$TMP/mem64k.o"
+out=$("$TMP/mem64k")
+[ "$out" = "777" ]
+ok "expanded 65,536-slot (256 KB) arena dit_mem handles H#20000 cleanly -> 777"
+
+# 54. Native Linux x86_64 ELF64 backend in pure Dit (compiler/ditc-linux-x86_64.dt, zero clang, zero libc)
+"$DIT" check --json compiler/ditc-linux-x86_64.dt | grep -q '{"ok":true,"functions":5,"errors":\[\]}'
+"$DIT" compile compiler/ditc-linux-x86_64.dt > "$TMP/dx64.s"
+as -arch arm64 -o "$TMP/dx64.o" "$TMP/dx64.s"
+ld -arch arm64 -lSystem -syslibroot "$SDK" -e _main -o "$TMP/dx64" "$TMP/dx64.o"
+"$TMP/dx64" < examples/loop.dt > "$TMP/loop_x86_64.s"
+grep -q '.global _start' "$TMP/loop_x86_64.s"
+grep -q 'mov \$60, %rax' "$TMP/loop_x86_64.s"
+grep -q 'syscall' "$TMP/loop_x86_64.s"
+grep -q 'call _dit_pi' "$TMP/loop_x86_64.s"
+ok "compiler/ditc-linux-x86_64.dt emits pure Linux x86_64 ELF64 assembly (zero clang, zero libc)"
 
 echo "All $pass tests passed."
