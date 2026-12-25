@@ -495,4 +495,68 @@ out=$(sh tools/dit-run.sh examples/struct.dt | tail -n 1)
 [ "$out" = "42" ]
 ok "standalone ARM64 struct.dt stores/loads Point fields (.f0=30, .f1=12) -> 42"
 
+# 35. 8 register-allocated local slots (0..7 -> w19..w26)
+cat > "$TMP/slots8.dt" <<'EOF'
+f0 >v@i S L0#1 S L1#2 S L2#3 S L3#4 S L4#5 S L5#6 S L6#7 S L7#8 p + + + 0 1 + 2 3 + + 4 5 + 6 7
+EOF
+"$DIT" check --json "$TMP/slots8.dt" | grep -q '{"ok":true,"functions":1,"errors":\[\]}'
+out=$(sh tools/dit-run.sh "$TMP/slots8.dt" | tail -n 1)
+[ "$out" = "36" ]
+ok "8 register-allocated local slots (0..7 -> w19..w26) sum 1..8 -> 36"
+
+# 36. dit llvm lowers S / L / W (let + while loop) verified by clang -O3
+printf '%s\n' 'f0 ii>i S L2#1 S L3#0 S W<2#6 S L3+32 L2+2#1 3' | "$DIT" llvm > "$TMP/loop.ll"
+clang -O3 -x ir -c "$TMP/loop.ll" -o "$TMP/loop_ll.o"
+ok "dit llvm lowers S / L / W (while loop) cleanly with clang -O3"
+
+# 37. Bounds-checked Vec<i32>: V (with_cap), ^ (push), l (len)
+"$DIT" check --json examples/vec.dt | grep -q '{"ok":true,"functions":1,"errors":\[\]}'
+out=$(sh tools/dit-run.sh examples/vec.dt | tail -n 1)
+[ "$out" = "3" ]
+ok "standalone ARM64 vec.dt pushes 3 elements -> len 3"
+
+printf '%s\n' 'f0 >v@i S L0 V#1 S ^0 #1 ^0 #2' | "$DIT" compile > "$TMP/voob.s"
+as -arch arm64 -o "$TMP/voob.o" "$TMP/voob.s"
+ld -arch arm64 -lSystem -syslibroot "$SDK" -e _main -o "$TMP/voob" "$TMP/voob.o"
+rc=0
+"$TMP/voob" || rc=$?
+[ "$rc" -eq 2 ]
+ok "Vec::push traps cleanly on capacity overflow (exit 2)"
+
+# 38. Variable-arity function calls (0, 1, 2, 3, and 4 arguments!)
+cat > "$TMP/varity.dt" <<'EOF'
+f0 >v@i S p c1 S p c2 #21 S p c3 #10 #20 #12 p c4 #1 #2 #3 #4
+f1 >i #42
+f2 i>i *0#2
+f3 iii>i + +01 2
+f4 iiii>i + +01 +23
+EOF
+"$DIT" check --json "$TMP/varity.dt" | grep -q '{"ok":true,"functions":5,"errors":\[\]}'
+sh tools/dit-run.sh "$TMP/varity.dt" | tail -n 4 > "$TMP/varity.out"
+cat > "$TMP/varity.exp" <<'EOF'
+42
+42
+42
+10
+EOF
+diff -u "$TMP/varity.exp" "$TMP/varity.out"
+ok "variable-arity calls (0, 1, 3, 4 args) check, compile, and run -> 42, 42, 42, 10"
+
+# 39. @n HTTP/1.1 single-shot server op Z <port>
+printf '%s\n' 'f0 >v Z #18080' | "$DIT" check --json > "$TMP/err_http.json" || true
+grep -q '"error":"missing required effect @n"' "$TMP/err_http.json"
+ok "check --json enforces @n effect for Z HTTP server"
+
+"$DIT" check --json examples/http.dt | grep -q '{"ok":true,"functions":1,"errors":\[\]}'
+"$DIT" compile examples/http.dt > "$TMP/http.s"
+as -arch arm64 -o "$TMP/http.o" "$TMP/http.s"
+ld -arch arm64 -lSystem -syslibroot "$SDK" -e _main -o "$TMP/http" "$TMP/http.o"
+ok "standalone ARM64 HTTP/1.1 server (examples/http.dt) compiles and links cleanly"
+
+# 40. Tagged-union enum ops: E (construct), e (tag), d (payload)
+"$DIT" check --json examples/enum.dt | grep -q '{"ok":true,"functions":1,"errors":\[\]}'
+out=$(sh tools/dit-run.sh examples/enum.dt | tail -n 1)
+[ "$out" = "42" ]
+ok "standalone ARM64 enum.dt matches tag==1 and extracts payload -> 42"
+
 echo "All $pass tests passed."

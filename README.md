@@ -28,10 +28,10 @@ Most programming languages optimize for human typing. **Dit flips the paradigm**
                                                      └── render / pack --map  <──>  Rust-like view (human)
   ```
   Optional `*.dt.map` sidecars store real function and parameter names so humans can audit and edit familiar code without bloating AI context.
-- **Pure ARM64 Assembly bootstrap (zero C).** The entire Dit `0.13.0-alpha` compiler (`build/dit`, **55 KB**) and native `kqueue` file watcher (`build/dit-watch`, **17 KB**) are written in pure ARM64 macOS assembly using direct `svc #0x80` syscalls — zero compiler warnings.
-- **Tiny standalone native binaries.** `examples/hello.dt`, `examples/cat.dt`, `examples/write.dt`, `examples/echo.dt`, `examples/args.dt`, `examples/clock.dt`, `examples/array.dt`, `examples/struct.dt`, `examples/arena.dt`, and `examples/net.dt` compile to **17 KB** standalone ARM64 Mach-O executables with zero C runtime and zero `printf` dependency.
-- **Fast execution by design.** The compiler includes a general register peephole (`try_load_slot_pair`), general tail-call optimization (`TCO`), `O(1)` 64-bit-safe closed-form reduction for triangular-sum recursion, and an LLVM IR backend (`dit llvm`) verified with `clang -O3`.
-- **Turing-complete with memory & ownership safety.** Supports multi-digit functions (`f0`–`f63`), `let`/mutation in registers (`L`), `while` loops (`W`), `if/else` (`~`), multi-statement sequences (`S`), recursion (`c<id>`), 64 KB bump/arena allocation (`H`), bounds-checked arrays (`[` / `]`, exit-`2` OOB trap) and struct fields (`.` / `:`), zero-cost compile-time move checking (`M`), and raw syscall I/O (`P"..."`, `p`, `I`, `a`, `A`, `R"..."`, `O"..."`, `T`, `N`).
+- **Pure ARM64 Assembly bootstrap (zero C).** The entire Dit `0.13.0-alpha` compiler (`build/dit`, **90 KB**) and native `kqueue` file watcher (`build/dit-watch`, **17 KB**) are written in pure ARM64 macOS assembly using direct `svc #0x80` syscalls — zero compiler warnings.
+- **Tiny standalone native binaries.** `examples/hello.dt`, `examples/cat.dt`, `examples/write.dt`, `examples/echo.dt`, `examples/args.dt`, `examples/clock.dt`, `examples/array.dt`, `examples/struct.dt`, `examples/vec.dt`, `examples/enum.dt`, `examples/arena.dt`, `examples/net.dt`, and `examples/http.dt` compile to **17 KB** standalone ARM64 Mach-O executables with zero C runtime and zero `printf` dependency.
+- **Fast execution by design.** The compiler includes a general register peephole (`try_load_slot_pair`), general tail-call optimization (`TCO`), `O(1)` 64-bit-safe closed-form reduction for triangular-sum recursion, and an LLVM IR backend (`dit llvm`, incl. `if/else` `br i1` + `phi` and `S`/`L`/`W` loop lowering) verified with `clang -O3`.
+- **Turing-complete with memory & ownership safety.** Supports multi-digit functions (`f0`–`f63`), variable-arity calls (0–4 args), 8 register-allocated local slots (`0`–`7` → `w19`–`w26`), `let`/mutation (`L`), `while` loops (`W`), `if/else` (`~`), multi-statement sequences (`S`), recursion (`c<id>`), 64 KB bump/arena allocation (`H`), bounds-checked arrays (`[` / `]`), struct fields (`.` / `:`), `Vec<i32>` (`V` / `^` / `l`), tagged-union enums (`E` / `e` / `d`), zero-cost compile-time move checking (`M`), and raw syscall I/O (`P"..."`, `p`, `I`, `a`, `A`, `R"..."`, `O"..."`, `T`, `N`, `Z`).
 - **Enforced typed effects.** Functions declare side effects directly in their signature: `@i` (stdio/stdin/argv), `@f` (filesystem read/write), `@t` (clock), and `@n` (TCP socket). Missing effect declarations are rejected at check time with line-numbered JSON diagnostics.
 - **Recursive namespaced modules & native `kqueue` hot reload.** `u <path.dt> [+<offset>]` handles transitive deduplicated imports with collision-free ID offsets; `build/dit-watch` uses Darwin `kqueue` (`EVFILT_VNODE`) with 0% idle CPU.
 - **AI-agent-first tooling.** Inspired by [`anomalyco/blood`](https://github.com/anomalyco/blood), Dit ships `dit map`, `dit show <id>`, `dit guide`, `dit check --json`, and [`skills/dit/SKILL.md`](skills/dit/SKILL.md).
@@ -54,8 +54,8 @@ Measured on **Apple Silicon (macOS ARM64)** comparing `dit v0.6+` (with TCO, reg
 Requires **macOS on Apple Silicon** with Xcode Command Line Tools (`as`, `ld`).
 
 ```sh
-make                          # builds build/dit (55 KB) and build/dit-watch (17 KB)
-make test                     # runs all 72 end-to-end tests including native ARM64 & clang -O3
+make                          # builds build/dit (90 KB) and build/dit-watch (17 KB)
+make test                     # runs all 80 end-to-end tests including native ARM64 & clang -O3
 make run-file FILE=examples/hello.dt   # check -> compile -> assemble -> link -> run
 ```
 
@@ -144,7 +144,7 @@ Includes `checked_add`, `add`, `eq`, `sub`, and `checked_div` — expandable los
 
 ## Status
 
-Dit is an active **alpha compiler (`v0.13.0-alpha`)** with **72/72 end-to-end tests passing**. It is not yet recommended for production workloads.
+Dit is an active **alpha compiler (`v0.13.0-alpha`)** with **80/80 end-to-end tests passing**. It is not yet recommended for production workloads.
 
 ## License
 

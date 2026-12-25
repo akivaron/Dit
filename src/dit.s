@@ -1202,6 +1202,67 @@ cmd_map_exec:
     ldp     x29, x30, [sp], #48
     ret
 
+// scan_fn_arities(x0=in_ptr, x1=in_len): populates fn_arity[0..63] (default 2)
+scan_fn_arities:
+    stp     x29, x30, [sp, #-48]!
+    mov     x29, sp
+    stp     x19, x20, [sp, #16]
+    stp     x21, x22, [sp, #32]
+
+    // Initialize fn_arity[0..63] = 2 (safe default)
+    adrp    x21, fn_arity@PAGE
+    add     x21, x21, fn_arity@PAGEOFF
+    mov     w2, #2
+    mov     x3, #0
+.Lsfa_init:
+    cmp     x3, #64
+    b.ge    .Lsfa_scan
+    strb    w2, [x21, x3]
+    add     x3, x3, #1
+    b       .Lsfa_init
+
+.Lsfa_scan:
+    mov     x19, x0
+    add     x20, x0, x1
+.Lsfa_loop:
+    bl      skip_ws_all
+    cmp     x19, x20
+    b.ge    .Lsfa_done
+    ldrb    w0, [x19]
+    cmp     w0, #'f'
+    b.ne    .Lsfa_skip
+    add     x19, x19, #1
+    bl      parse_i32_dec
+    mov     w22, w0                 // fn_id
+    cmp     w22, #63
+    b.hi    .Lsfa_skip
+    bl      skip_hspace
+    mov     w2, #0                  // arity count
+.Lsfa_p:
+    cmp     x19, x20
+    b.ge    .Lsfa_done
+    ldrb    w0, [x19], #1
+    cmp     w0, #'>'
+    b.eq    .Lsfa_save
+    cmp     w0, #' '
+    b.eq    .Lsfa_skip
+    cmp     w0, #'?'
+    b.eq    .Lsfa_p
+    cmp     w0, #'!'
+    b.eq    .Lsfa_p
+    add     w2, w2, #1
+    b       .Lsfa_p
+.Lsfa_save:
+    strb    w2, [x21, x22]
+.Lsfa_skip:
+    bl      skip_to_eol
+    b       .Lsfa_loop
+.Lsfa_done:
+    ldp     x21, x22, [sp, #32]
+    ldp     x19, x20, [sp, #16]
+    ldp     x29, x30, [sp], #48
+    ret
+
 // ============================================================
 // cmd_check_exec (v0.4 recursive prefix expr type checker)
 // ============================================================
@@ -1227,6 +1288,9 @@ cmd_check_exec:
     str     x0, [x2]
 
     bl      clear_fn_tables
+    mov     x0, x19
+    sub     x1, x20, x19
+    bl      scan_fn_arities
 
 .Lck_loop:
     bl      skip_ws_all
@@ -1778,6 +1842,82 @@ check_expr:
     b       .Lce_ret
 
 .Lce_not_alloc:
+    // Vec new: V <cap> -> i (base index; [base]=cap, [base+1]=len=0, data at base+2)
+    cmp     w27, #'V'
+    b.ne    .Lce_not_vnew
+    bl      check_expr
+    cbz     w0, .Lce_ret
+    cmp     w0, #'i'
+    b.ne    .Lce_ret_err
+    mov     w0, #'i'
+    mov     w1, #0
+    b       .Lce_ret
+
+.Lce_not_vnew:
+    // Vec push: ^ <vec> <val> -> v (traps exit 2 if len >= cap)
+    cmp     w27, #'^'
+    b.ne    .Lce_not_vpush
+    bl      check_expr
+    cbz     w0, .Lce_ret
+    cmp     w0, #'i'
+    b.ne    .Lce_ret_err
+    bl      check_expr
+    cbz     w0, .Lce_ret
+    mov     w0, #'v'
+    mov     w1, #0
+    b       .Lce_ret
+
+.Lce_not_vpush:
+    // Vec len: l <vec> -> i
+    cmp     w27, #'l'
+    b.ne    .Lce_not_vlen
+    bl      check_expr
+    cbz     w0, .Lce_ret
+    cmp     w0, #'i'
+    b.ne    .Lce_ret_err
+    mov     w0, #'i'
+    mov     w1, #0
+    b       .Lce_ret
+
+.Lce_not_vlen:
+    // Tagged union / enum construct: E <tag> <payload> -> i (base index in dit_mem)
+    cmp     w27, #'E'
+    b.ne    .Lce_not_enew
+    bl      check_expr
+    cbz     w0, .Lce_ret
+    cmp     w0, #'i'
+    b.ne    .Lce_ret_err
+    bl      check_expr
+    cbz     w0, .Lce_ret
+    mov     w0, #'i'
+    mov     w1, #0
+    b       .Lce_ret
+
+.Lce_not_enew:
+    // Enum tag load: e <val> -> i
+    cmp     w27, #'e'
+    b.ne    .Lce_not_etag
+    bl      check_expr
+    cbz     w0, .Lce_ret
+    cmp     w0, #'i'
+    b.ne    .Lce_ret_err
+    mov     w0, #'i'
+    mov     w1, #0
+    b       .Lce_ret
+
+.Lce_not_etag:
+    // Enum payload load: d <val> -> i
+    cmp     w27, #'d'
+    b.ne    .Lce_not_edata
+    bl      check_expr
+    cbz     w0, .Lce_ret
+    cmp     w0, #'i'
+    b.ne    .Lce_ret_err
+    mov     w0, #'i'
+    mov     w1, #0
+    b       .Lce_ret
+
+.Lce_not_edata:
     // Move ownership: M <slot> -> T (marks slot moved; zero runtime cost)
     cmp     w27, #'M'
     b.ne    .Lce_not_move
@@ -1815,6 +1955,22 @@ check_expr:
     b       .Lce_ret
 
 .Lce_not_net:
+    // HTTP/1.1 single-shot server: Z <port> -> v (enforces @n effect!)
+    cmp     w27, #'Z'
+    b.ne    .Lce_not_http
+    bl      check_expr
+    cbz     w0, .Lce_ret
+    cmp     w0, #'i'
+    b.ne    .Lce_ret_err
+    adrp    x0, err_has_net@PAGE
+    add     x0, x0, err_has_net@PAGEOFF
+    ldrb    w0, [x0]
+    cbz     w0, .Lce_no_net
+    mov     w0, #'v'
+    mov     w1, #0
+    b       .Lce_ret
+
+.Lce_not_http:
     // Unix timestamp (seconds): T (enforces @t effect!)
     cmp     w27, #'T'
     b.ne    .Lce_not_time
@@ -1862,7 +2018,7 @@ check_expr:
     b.ge    .Lce_syn
     ldrb    w0, [x19], #1
     sub     w0, w0, #'0'
-    cmp     w0, #3
+    cmp     w0, #7
     b.hi    .Lce_slot_oob
     // Save slot id & allow slot to be read in subsequent body
     stp     x0, xzr, [sp, #-16]!
@@ -1929,7 +2085,7 @@ check_expr:
     b       .Lce_ret
 
 .Lce_not_if:
-    // Call: c<id> <arg0> <arg1>
+    // Call: c<id> <arg0> .. <arg_{arity-1}> (0..4 args via fn_arity[id])
     cmp     w27, #'c'
     b.ne    .Lce_not_call
     cmp     x19, x20
@@ -1937,10 +2093,18 @@ check_expr:
     bl      parse_i32_dec
     cmp     w0, #63
     b.hi    .Lce_syn
+    adrp    x2, fn_arity@PAGE
+    add     x2, x2, fn_arity@PAGEOFF
+    ldrb    w27, [x2, x0]           // arity
+.Lce_carg_loop:
+    cbz     w27, .Lce_carg_done
+    stp     x27, xzr, [sp, #-16]!
     bl      check_expr
+    ldp     x27, xzr, [sp], #16
     cbz     w0, .Lce_ret
-    bl      check_expr
-    cbz     w0, .Lce_ret
+    sub     w27, w27, #1
+    b       .Lce_carg_loop
+.Lce_carg_done:
     mov     w0, #'*'                // wildcard in single-pass check
     mov     w1, #0
     b       .Lce_ret
@@ -2110,7 +2274,7 @@ cmd_llvm_exec:
     cmp     w0, #' '
     b.ne    .Lll_sig_end_scan
 .Lll_sig_end:
-    // Emit "define i32 @dit_f<id>(i32 %p0, i32 %p1) {\nentry:\n"
+    // Emit "define i32 @dit_f<id>(i32 %p0, i32 %p1) {\nentry:\n" + 8 stack allocas for slots
     adrp    x0, ll_fn_1@PAGE
     add     x0, x0, ll_fn_1@PAGEOFF
     bl      emit_cstr
@@ -2118,6 +2282,9 @@ cmd_llvm_exec:
     bl      emit_i32_dec
     adrp    x0, ll_fn_2@PAGE
     add     x0, x0, ll_fn_2@PAGEOFF
+    bl      emit_cstr
+    adrp    x0, ll_allocas@PAGE
+    add     x0, x0, ll_allocas@PAGEOFF
     bl      emit_cstr
 
     // Emit body expression -> returns SSA temp id in w0 (or -100-slot for %p<slot>, or -200 for literal via ll_last_lit)
@@ -2212,12 +2379,26 @@ llvm_emit_expr:
     b.ge    .Lle_err
     ldrb    w24, [x19], #1
 
-    // Slot '0'..'9'
+    // Slot '0'..'7': load from %s<slot> alloca so L mutations work everywhere!
     sub     w0, w24, #'0'
-    cmp     w0, #9
+    cmp     w0, #7
     b.hi    .Lle_not_slot
-    mov     x1, #-100
-    sub     x0, x1, x0
+    mov     x25, x0                 // slot
+    mov     x26, x23                // temp id
+    add     x23, x23, #1
+    adrp    x0, ll_tmp_pfx@PAGE
+    add     x0, x0, ll_tmp_pfx@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      emit_i32_dec
+    adrp    x0, ll_load_s@PAGE
+    add     x0, x0, ll_load_s@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      emit_i32_dec
+    mov     w0, #'\n'
+    strb    w0, [x21], #1
+    mov     x0, x26
     b       .Lle_ret
 
 .Lle_not_slot:
@@ -2364,6 +2545,146 @@ llvm_emit_expr:
     b       .Lle_ret
 
 .Lle_not_if:
+    // Sequence: S <e1> <e2>
+    cmp     w24, #'S'
+    b.ne    .Lle_not_seq
+    bl      llvm_emit_expr
+    cmp     x0, #-1
+    b.eq    .Lle_ret
+    bl      llvm_emit_expr
+    b       .Lle_ret
+
+.Lle_not_seq:
+    // Let/assign: L <slot> <val>
+    cmp     w24, #'L'
+    b.ne    .Lle_not_let
+    cmp     x19, x20
+    b.ge    .Lle_err
+    ldrb    w25, [x19], #1
+    sub     w25, w25, #'0'
+    cmp     w25, #7
+    b.hi    .Lle_err
+    stp     x25, xzr, [sp, #-16]!
+    bl      llvm_emit_expr          // val -> x0
+    ldp     x25, xzr, [sp], #16
+    cmp     x0, #-1
+    b.eq    .Lle_ret
+    mov     x26, x0
+    adrp    x0, ll_store_1@PAGE
+    add     x0, x0, ll_store_1@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      llvm_emit_val
+    adrp    x0, ll_store_2@PAGE
+    add     x0, x0, ll_store_2@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      emit_i32_dec
+    mov     w0, #'\n'
+    strb    w0, [x21], #1
+    adrp    x0, ll_last_lit@PAGE
+    add     x0, x0, ll_last_lit@PAGEOFF
+    str     wzr, [x0]
+    mov     x0, #-200
+    b       .Lle_ret
+
+.Lle_not_let:
+    // While loop: W <cond> <body>
+    cmp     w24, #'W'
+    b.ne    .Lle_not_while
+    mov     x26, x23
+    add     x23, x23, #1
+    // br label %Lwc_<id>
+    adrp    x0, ll_br_wc@PAGE
+    add     x0, x0, ll_br_wc@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      emit_i32_dec
+    adrp    x0, ll_wc_lbl@PAGE
+    add     x0, x0, ll_wc_lbl@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      emit_i32_dec
+    adrp    x0, cg_colon_nl@PAGE
+    add     x0, x0, cg_colon_nl@PAGEOFF
+    bl      emit_cstr
+    // cond
+    stp     x26, xzr, [sp, #-16]!
+    bl      llvm_emit_expr
+    ldp     x26, xzr, [sp], #16
+    cmp     x0, #-1
+    b.eq    .Lle_ret
+    mov     x25, x0
+    mov     x24, x23
+    add     x23, x23, #1
+    // %t<c> = icmp ne i32 <cond>, 0
+    adrp    x0, ll_tmp_pfx@PAGE
+    add     x0, x0, ll_tmp_pfx@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x24
+    bl      emit_i32_dec
+    adrp    x0, ll_ne0@PAGE
+    add     x0, x0, ll_ne0@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      llvm_emit_val
+    adrp    x0, ll_ne0_end@PAGE
+    add     x0, x0, ll_ne0_end@PAGEOFF
+    bl      emit_cstr
+    // br i1 %t<c>, label %Lwb_<id>, label %Lwe_<id>
+    adrp    x0, ll_br_1@PAGE
+    add     x0, x0, ll_br_1@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x24
+    bl      emit_i32_dec
+    adrp    x0, ll_wbr_2@PAGE
+    add     x0, x0, ll_wbr_2@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      emit_i32_dec
+    adrp    x0, ll_wbr_3@PAGE
+    add     x0, x0, ll_wbr_3@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      emit_i32_dec
+    mov     w0, #'\n'
+    strb    w0, [x21], #1
+    // Lwb_<id>:
+    adrp    x0, ll_wb_lbl@PAGE
+    add     x0, x0, ll_wb_lbl@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      emit_i32_dec
+    adrp    x0, cg_colon_nl@PAGE
+    add     x0, x0, cg_colon_nl@PAGEOFF
+    bl      emit_cstr
+    // body
+    stp     x26, xzr, [sp, #-16]!
+    bl      llvm_emit_expr
+    ldp     x26, xzr, [sp], #16
+    cmp     x0, #-1
+    b.eq    .Lle_ret
+    // br label %Lwc_<id>
+    adrp    x0, ll_br_wc@PAGE
+    add     x0, x0, ll_br_wc@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      emit_i32_dec
+    adrp    x0, ll_we_lbl@PAGE
+    add     x0, x0, ll_we_lbl@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      emit_i32_dec
+    adrp    x0, cg_colon_nl@PAGE
+    add     x0, x0, cg_colon_nl@PAGEOFF
+    bl      emit_cstr
+    adrp    x0, ll_last_lit@PAGE
+    add     x0, x0, ll_last_lit@PAGEOFF
+    str     wzr, [x0]
+    mov     x0, #-200
+    b       .Lle_ret
+
+.Lle_not_while:
     // Binary op (+,-,*,/,=,<,>,!)
     mov     w25, #0
     ldrb    w0, [x19]
@@ -2577,6 +2898,13 @@ cmd_compile_exec:
     adrp    x0, need_net_flag@PAGE
     add     x0, x0, need_net_flag@PAGEOFF
     strb    wzr, [x0]
+    adrp    x0, need_http_flag@PAGE
+    add     x0, x0, need_http_flag@PAGEOFF
+    strb    wzr, [x0]
+
+    mov     x0, x19
+    sub     x1, x20, x19
+    bl      scan_fn_arities
 
     adrp    x0, cg_header@PAGE
     add     x0, x0, cg_header@PAGEOFF
@@ -2750,9 +3078,18 @@ cmd_compile_exec:
     adrp    x0, need_net_flag@PAGE
     add     x0, x0, need_net_flag@PAGEOFF
     ldrb    w0, [x0]
-    cbz     w0, .Lcg_emit_pool
+    cbz     w0, .Lcg_chk_http
     adrp    x0, cg_net_helper@PAGE
     add     x0, x0, cg_net_helper@PAGEOFF
+    bl      emit_cstr
+
+.Lcg_chk_http:
+    adrp    x0, need_http_flag@PAGE
+    add     x0, x0, need_http_flag@PAGEOFF
+    ldrb    w0, [x0]
+    cbz     w0, .Lcg_emit_pool
+    adrp    x0, cg_http_helper@PAGE
+    add     x0, x0, cg_http_helper@PAGEOFF
     bl      emit_cstr
 
 .Lcg_emit_pool:
@@ -2805,36 +3142,13 @@ compile_emit_expr:
     b.ge    .Lcm_err
     ldrb    w24, [x19], #1
 
-    // Slot '0'..'3' -> w19..w22
+    // Slot '0'..'7' -> w19..w26 (8 full register-allocated local slots!)
     sub     w0, w24, #'0'
-    cmp     w0, #9
+    cmp     w0, #7
     b.hi    .Lcm_not_slot
-    cmp     w0, #0
-    b.eq    .Lcm_slot0
-    cmp     w0, #1
-    b.eq    .Lcm_slot1
-    cmp     w0, #2
-    b.eq    .Lcm_slot2
-    adrp    x0, cg_slot3@PAGE
-    add     x0, x0, cg_slot3@PAGEOFF
-    bl      emit_cstr
-    mov     x0, #0
-    b       .Lcm_ret
-.Lcm_slot2:
-    adrp    x0, cg_slot2@PAGE
-    add     x0, x0, cg_slot2@PAGEOFF
-    bl      emit_cstr
-    mov     x0, #0
-    b       .Lcm_ret
-.Lcm_slot1:
-    adrp    x0, cg_slot1@PAGE
-    add     x0, x0, cg_slot1@PAGEOFF
-    bl      emit_cstr
-    mov     x0, #0
-    b       .Lcm_ret
-.Lcm_slot0:
-    adrp    x0, cg_slot0@PAGE
-    add     x0, x0, cg_slot0@PAGEOFF
+    adrp    x1, cg_slot_tbl@PAGE
+    add     x1, x1, cg_slot_tbl@PAGEOFF
+    ldr     x0, [x1, x0, lsl #3]
     bl      emit_cstr
     mov     x0, #0
     b       .Lcm_ret
@@ -3310,6 +3624,128 @@ compile_emit_expr:
     b       .Lcm_ret
 
 .Lcm_not_alloc:
+    // Vec new: V <cap> -> w0 = base index
+    cmp     w24, #'V'
+    b.ne    .Lcm_not_vnew
+    adrp    x0, need_mem_flag@PAGE
+    add     x0, x0, need_mem_flag@PAGEOFF
+    mov     w1, #1
+    strb    w1, [x0]
+    mov     w26, #0
+    bl      compile_emit_expr       // cap -> w0
+    cmp     x0, #0
+    b.lt    .Lcm_ret
+    adrp    x0, cg_vnew@PAGE
+    add     x0, x0, cg_vnew@PAGEOFF
+    bl      emit_cstr
+    mov     x0, #0
+    b       .Lcm_ret
+
+.Lcm_not_vnew:
+    // Vec push: ^ <vec> <val> -> traps OOB if len >= cap
+    cmp     w24, #'^'
+    b.ne    .Lcm_not_vpush
+    adrp    x0, need_mem_flag@PAGE
+    add     x0, x0, need_mem_flag@PAGEOFF
+    mov     w1, #1
+    strb    w1, [x0]
+    mov     w26, #0
+    bl      compile_emit_expr       // vec -> w0
+    cmp     x0, #0
+    b.lt    .Lcm_ret
+    adrp    x0, cg_push@PAGE
+    add     x0, x0, cg_push@PAGEOFF
+    bl      emit_cstr
+    mov     w26, #0
+    bl      compile_emit_expr       // val -> w0
+    cmp     x0, #0
+    b.lt    .Lcm_ret
+    adrp    x0, cg_vpush@PAGE
+    add     x0, x0, cg_vpush@PAGEOFF
+    bl      emit_cstr
+    mov     x0, #0
+    b       .Lcm_ret
+
+.Lcm_not_vpush:
+    // Vec len: l <vec> -> w0 = len
+    cmp     w24, #'l'
+    b.ne    .Lcm_not_vlen
+    adrp    x0, need_mem_flag@PAGE
+    add     x0, x0, need_mem_flag@PAGEOFF
+    mov     w1, #1
+    strb    w1, [x0]
+    mov     w26, #0
+    bl      compile_emit_expr       // vec -> w0
+    cmp     x0, #0
+    b.lt    .Lcm_ret
+    adrp    x0, cg_vlen@PAGE
+    add     x0, x0, cg_vlen@PAGEOFF
+    bl      emit_cstr
+    mov     x0, #0
+    b       .Lcm_ret
+
+.Lcm_not_vlen:
+    // Enum construct: E <tag> <payload> -> base index in dit_mem ([base]=tag, [base+1]=payload)
+    cmp     w24, #'E'
+    b.ne    .Lcm_not_enew
+    adrp    x0, need_mem_flag@PAGE
+    add     x0, x0, need_mem_flag@PAGEOFF
+    mov     w1, #1
+    strb    w1, [x0]
+    mov     w26, #0
+    bl      compile_emit_expr       // tag -> w0
+    cmp     x0, #0
+    b.lt    .Lcm_ret
+    adrp    x0, cg_push@PAGE
+    add     x0, x0, cg_push@PAGEOFF
+    bl      emit_cstr
+    mov     w26, #0
+    bl      compile_emit_expr       // payload -> w0
+    cmp     x0, #0
+    b.lt    .Lcm_ret
+    adrp    x0, cg_enew@PAGE
+    add     x0, x0, cg_enew@PAGEOFF
+    bl      emit_cstr
+    mov     x0, #0
+    b       .Lcm_ret
+
+.Lcm_not_enew:
+    // Enum tag load: e <val> -> dit_mem[val]
+    cmp     w24, #'e'
+    b.ne    .Lcm_not_etag
+    adrp    x0, need_mem_flag@PAGE
+    add     x0, x0, need_mem_flag@PAGEOFF
+    mov     w1, #1
+    strb    w1, [x0]
+    mov     w26, #0
+    bl      compile_emit_expr
+    cmp     x0, #0
+    b.lt    .Lcm_ret
+    adrp    x0, cg_aget@PAGE
+    add     x0, x0, cg_aget@PAGEOFF
+    bl      emit_cstr
+    mov     x0, #0
+    b       .Lcm_ret
+
+.Lcm_not_etag:
+    // Enum payload load: d <val> -> dit_mem[val + 1]
+    cmp     w24, #'d'
+    b.ne    .Lcm_not_edata
+    adrp    x0, need_mem_flag@PAGE
+    add     x0, x0, need_mem_flag@PAGEOFF
+    mov     w1, #1
+    strb    w1, [x0]
+    mov     w26, #0
+    bl      compile_emit_expr
+    cmp     x0, #0
+    b.lt    .Lcm_ret
+    adrp    x0, cg_vlen@PAGE        // exact same load [base + 1] bounds-checked!
+    add     x0, x0, cg_vlen@PAGEOFF
+    bl      emit_cstr
+    mov     x0, #0
+    b       .Lcm_ret
+
+.Lcm_not_edata:
     // Move ownership: M <slot> (zero-cost register read at runtime!)
     cmp     w24, #'M'
     b.ne    .Lcm_not_move
@@ -3317,14 +3753,11 @@ compile_emit_expr:
     b.ge    .Lcm_err
     ldrb    w0, [x19], #1
     sub     w0, w0, #'0'
-    cmp     w0, #0
-    b.eq    .Lcm_slot0
-    cmp     w0, #1
-    b.eq    .Lcm_slot1
-    cmp     w0, #2
-    b.eq    .Lcm_slot2
-    adrp    x0, cg_slot3@PAGE
-    add     x0, x0, cg_slot3@PAGEOFF
+    cmp     w0, #7
+    b.hi    .Lcm_err
+    adrp    x1, cg_slot_tbl@PAGE
+    add     x1, x1, cg_slot_tbl@PAGEOFF
+    ldr     x0, [x1, x0, lsl #3]
     bl      emit_cstr
     mov     x0, #0
     b       .Lcm_ret
@@ -3344,6 +3777,24 @@ compile_emit_expr:
     b       .Lcm_ret
 
 .Lcm_not_net:
+    // HTTP/1.1 single-shot server: Z <port>
+    cmp     w24, #'Z'
+    b.ne    .Lcm_not_http
+    adrp    x0, need_http_flag@PAGE
+    add     x0, x0, need_http_flag@PAGEOFF
+    mov     w1, #1
+    strb    w1, [x0]
+    mov     w26, #0
+    bl      compile_emit_expr       // port -> w0
+    cmp     x0, #0
+    b.lt    .Lcm_ret
+    adrp    x0, cg_call_http@PAGE
+    add     x0, x0, cg_call_http@PAGEOFF
+    bl      emit_cstr
+    mov     x0, #0
+    b       .Lcm_ret
+
+.Lcm_not_http:
     // Unix timestamp (seconds): T -> Darwin SYS_GETTIMEOFDAY (116)
     cmp     w24, #'T'
     b.ne    .Lcm_not_time
@@ -3391,32 +3842,15 @@ compile_emit_expr:
     b.ge    .Lcm_err
     ldrb    w25, [x19], #1
     sub     w25, w25, #'0'
-    cmp     w25, #3
+    cmp     w25, #7
     b.hi    .Lcm_err
     mov     w26, #0
     bl      compile_emit_expr       // val -> w0
     cmp     x0, #0
     b.lt    .Lcm_ret
-    cmp     w25, #0
-    b.eq    .Lcm_st0
-    cmp     w25, #1
-    b.eq    .Lcm_st1
-    cmp     w25, #2
-    b.eq    .Lcm_st2
-    adrp    x0, cg_st3@PAGE
-    add     x0, x0, cg_st3@PAGEOFF
-    b       .Lcm_st_emit
-.Lcm_st2:
-    adrp    x0, cg_st2@PAGE
-    add     x0, x0, cg_st2@PAGEOFF
-    b       .Lcm_st_emit
-.Lcm_st1:
-    adrp    x0, cg_st1@PAGE
-    add     x0, x0, cg_st1@PAGEOFF
-    b       .Lcm_st_emit
-.Lcm_st0:
-    adrp    x0, cg_st0@PAGE
-    add     x0, x0, cg_st0@PAGEOFF
+    adrp    x1, cg_st_tbl@PAGE
+    add     x1, x1, cg_st_tbl@PAGEOFF
+    ldr     x0, [x1, x25, lsl #3]
 .Lcm_st_emit:
     bl      emit_cstr
     mov     x0, #0
@@ -3517,15 +3951,69 @@ compile_emit_expr:
     b       .Lcm_ret
 
 .Lcm_not_if:
-    // Call: c<id> <arg0> <arg1>
+    // Call: c<id> <arg0> .. <arg_{arity-1}> (variable arity 0..4)
     cmp     w24, #'c'
     b.ne    .Lcm_not_call
     cmp     x19, x20
     b.ge    .Lcm_err
     bl      parse_i32_dec
-    mov     w25, w0
+    mov     w25, w0                 // target fn_id
     cmp     w25, #63
     b.hi    .Lcm_err
+    adrp    x2, fn_arity@PAGE
+    add     x2, x2, fn_arity@PAGEOFF
+    ldrb    w24, [x2, x25]          // arity (0..4)
+
+    // Fast path for arity == 2 (preserves existing self-TCO!)
+    cmp     w24, #2
+    b.eq    .Lcm_call_2
+
+    // General path for arity 0, 1, 3, 4: eval & push each arg, then pop into w0..w(arity-1)
+    mov     w0, #0
+.Lcm_ca_push:
+    cmp     w0, w24
+    b.ge    .Lcm_ca_pop_init
+    stp     x0, x24, [sp, #-16]!
+    mov     w26, #0
+    bl      compile_emit_expr
+    ldp     x4, x24, [sp], #16
+    cmp     x0, #0
+    b.lt    .Lcm_ret
+    adrp    x0, cg_push@PAGE
+    add     x0, x0, cg_push@PAGEOFF
+    bl      emit_cstr
+    add     w0, w4, #1
+    b       .Lcm_ca_push
+
+.Lcm_ca_pop_init:
+    mov     w4, w24
+.Lcm_ca_pop:
+    cbz     w4, .Lcm_ca_bl
+    sub     w4, w4, #1
+    stp     x4, xzr, [sp, #-16]!
+    adrp    x0, cg_pop_w@PAGE
+    add     x0, x0, cg_pop_w@PAGEOFF
+    bl      emit_cstr
+    ldr     x0, [sp]
+    bl      emit_i32_dec
+    adrp    x0, cg_pop_end@PAGE
+    add     x0, x0, cg_pop_end@PAGEOFF
+    bl      emit_cstr
+    ldp     x4, xzr, [sp], #16
+    b       .Lcm_ca_pop
+
+.Lcm_ca_bl:
+    adrp    x0, cg_bl_f@PAGE
+    add     x0, x0, cg_bl_f@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      emit_i32_dec
+    mov     w0, #'\n'
+    strb    w0, [x21], #1
+    mov     x0, #0
+    b       .Lcm_ret
+
+.Lcm_call_2:
     mov     w26, #0                 // args are NOT tail
     bl      compile_emit_expr       // arg0 -> w0
     cmp     x0, #0
@@ -4265,6 +4753,10 @@ cmd_render_exec:
     add     x23, x2, x3
     mov     x26, #0
 
+    mov     x0, x19
+    sub     x1, x20, x19
+    bl      scan_fn_arities
+
 .Lrn_line_loop:
     bl      skip_ws_all
     cmp     x19, x20
@@ -4652,6 +5144,99 @@ render_emit_expr:
     b       .Lre_ret
 
 .Lre_not_alloc:
+    // Vec new: V <cap>
+    cmp     w25, #'V'
+    b.ne    .Lre_not_vnew
+    adrp    x0, str_vnew_open@PAGE
+    add     x0, x0, str_vnew_open@PAGEOFF
+    bl      emit_cstr
+    bl      render_emit_expr
+    cmp     x0, #0
+    b.lt    .Lre_ret
+    mov     w0, #')'
+    strb    w0, [x21], #1
+    mov     x0, #0
+    b       .Lre_ret
+
+.Lre_not_vnew:
+    // Vec push: ^ <vec> <val>
+    cmp     w25, #'^'
+    b.ne    .Lre_not_vpush
+    bl      render_emit_expr
+    cmp     x0, #0
+    b.lt    .Lre_ret
+    adrp    x0, str_vpush_mid@PAGE
+    add     x0, x0, str_vpush_mid@PAGEOFF
+    bl      emit_cstr
+    bl      render_emit_expr
+    cmp     x0, #0
+    b.lt    .Lre_ret
+    mov     w0, #')'
+    strb    w0, [x21], #1
+    mov     x0, #0
+    b       .Lre_ret
+
+.Lre_not_vpush:
+    // Vec len: l <vec>
+    cmp     w25, #'l'
+    b.ne    .Lre_not_vlen
+    bl      render_emit_expr
+    cmp     x0, #0
+    b.lt    .Lre_ret
+    adrp    x0, str_vlen_sfx@PAGE
+    add     x0, x0, str_vlen_sfx@PAGEOFF
+    bl      emit_cstr
+    mov     x0, #0
+    b       .Lre_ret
+
+.Lre_not_vlen:
+    // Enum construct: E <tag> <payload>
+    cmp     w25, #'E'
+    b.ne    .Lre_not_enew
+    adrp    x0, str_enew_open@PAGE
+    add     x0, x0, str_enew_open@PAGEOFF
+    bl      emit_cstr
+    bl      render_emit_expr
+    cmp     x0, #0
+    b.lt    .Lre_ret
+    adrp    x0, str_comma_sp@PAGE
+    add     x0, x0, str_comma_sp@PAGEOFF
+    bl      emit_cstr
+    bl      render_emit_expr
+    cmp     x0, #0
+    b.lt    .Lre_ret
+    mov     w0, #')'
+    strb    w0, [x21], #1
+    mov     x0, #0
+    b       .Lre_ret
+
+.Lre_not_enew:
+    // Enum tag: e <val>
+    cmp     w25, #'e'
+    b.ne    .Lre_not_etag
+    bl      render_emit_expr
+    cmp     x0, #0
+    b.lt    .Lre_ret
+    adrp    x0, str_etag_sfx@PAGE
+    add     x0, x0, str_etag_sfx@PAGEOFF
+    bl      emit_cstr
+    mov     x0, #0
+    b       .Lre_ret
+
+.Lre_not_etag:
+    // Enum payload: d <val>
+    cmp     w25, #'d'
+    b.ne    .Lre_not_edata
+    bl      render_emit_expr
+    cmp     x0, #0
+    b.lt    .Lre_ret
+    adrp    x0, str_edata_sfx@PAGE
+    add     x0, x0, str_edata_sfx@PAGEOFF
+    bl      emit_cstr
+    mov     x0, #0
+    b       .Lre_ret
+
+.Lre_not_edata:
     // Move ownership: M <slot>
     cmp     w25, #'M'
     b.ne    .Lre_not_move
@@ -4680,6 +5265,21 @@ render_emit_expr:
     b       .Lre_ret
 
 .Lre_not_net:
+    // HTTP server: Z <port>
+    cmp     w25, #'Z'
+    b.ne    .Lre_not_http
+    adrp    x0, str_http_open@PAGE
+    add     x0, x0, str_http_open@PAGEOFF
+    bl      emit_cstr
+    bl      render_emit_expr
+    cmp     x0, #0
+    b.lt    .Lre_ret
+    mov     w0, #')'
+    strb    w0, [x21], #1
+    mov     x0, #0
+    b       .Lre_ret
+
+.Lre_not_http:
     // Unix timestamp: T
     cmp     w25, #'T'
     b.ne    .Lre_not_time
@@ -4788,27 +5388,36 @@ render_emit_expr:
     b       .Lre_ret
 
 .Lre_not_if:
-    // Call: c<id> <arg0> <arg1>
+    // Call: c<id> <arg0> .. <arg_{arity-1}>
     cmp     w25, #'c'
     b.ne    .Lre_not_call
     cmp     x19, x20
     b.ge    .Lre_err
-    ldrb    w0, [x19], #1
-    sub     w0, w0, #'0'
-    cmp     w0, #9
-    b.hi    .Lre_err
+    bl      parse_i32_dec
+    mov     w26, w0
     bl      emit_fn_name
     mov     w0, #'('
     strb    w0, [x21], #1
-    bl      render_emit_expr
-    cmp     x0, #0
-    b.lt    .Lre_ret
+    adrp    x2, fn_arity@PAGE
+    add     x2, x2, fn_arity@PAGEOFF
+    ldrb    w26, [x2, x26]          // arity
+    mov     w0, #0
+.Lre_carg:
+    cmp     w0, w26
+    b.ge    .Lre_carg_end
+    stp     x0, x26, [sp, #-16]!
+    cbz     w0, .Lre_ca_nc
     adrp    x0, str_comma_sp@PAGE
     add     x0, x0, str_comma_sp@PAGEOFF
     bl      emit_cstr
+.Lre_ca_nc:
     bl      render_emit_expr
+    ldp     x4, x26, [sp], #16
     cmp     x0, #0
     b.lt    .Lre_ret
+    add     w0, w4, #1
+    b       .Lre_carg
+.Lre_carg_end:
     mov     w0, #')'
     strb    w0, [x21], #1
     mov     x0, #0
@@ -5209,6 +5818,10 @@ cmd_pack_exec:
     lsl     x25, x23, #6
     add     x24, x24, x25
     mov     x26, #0
+
+    mov     x0, x19
+    sub     x1, x20, x19
+    bl      scan_fn_arities
 .Lpk_read_pname:
     cmp     x19, x20
     b.ge    .Lpk_err
@@ -6357,8 +6970,15 @@ str_aset_1:     .asciz "mem["
 str_aset_2:     .asciz "] = "
 str_fld_pfx:    .asciz ".f"
 str_alloc_open: .asciz "alloc("
+str_vnew_open:  .asciz "Vec::with_cap("
+str_vpush_mid:  .asciz ".push("
+str_vlen_sfx:   .asciz ".len()"
+str_enew_open:  .asciz "Enum("
+str_etag_sfx:   .asciz ".tag"
+str_edata_sfx:  .asciz ".data"
 str_move_open:  .asciz "move("
 str_net_probe:  .asciz "tcp_probe()"
+str_http_open:  .asciz "http_serve("
 str_time_now:   .asciz "time_now()"
 str_print_close: .asciz "\")"
 
@@ -6370,16 +6990,36 @@ str_t_sum2:     .asciz ", failed: "
 cg_header:      .asciz "// Generated by dit compile v0.4 (arm64-apple-darwin)\n.section __TEXT,__text,regular,pure_instructions\n.align 2\n"
 cg_fn1:         .asciz "\n.globl _dit_f"
 cg_fn2:         .asciz "\n_dit_f"
-cg_fn_pro:      .asciz ":\n    stp x29, x30, [sp, #-48]!\n    mov x29, sp\n    stp x19, x20, [sp, #16]\n    stp x21, x22, [sp, #32]\n    mov w19, w0\n    mov w20, w1\n"
-cg_fn_epi:      .asciz "    ldp x21, x22, [sp, #32]\n    ldp x19, x20, [sp, #16]\n    ldp x29, x30, [sp], #48\n    ret\n"
+cg_fn_pro:      .asciz ":\n    stp x29, x30, [sp, #-80]!\n    mov x29, sp\n    stp x19, x20, [sp, #16]\n    stp x21, x22, [sp, #32]\n    stp x23, x24, [sp, #48]\n    stp x25, x26, [sp, #64]\n    mov w19, w0\n    mov w20, w1\n    mov w21, w2\n    mov w22, w3\n"
+cg_pop_w:       .asciz "    ldr w"
+cg_pop_end:     .asciz ", [sp], #16\n"
+cg_bl_f:        .asciz "    bl _dit_f"
+cg_fn_epi:      .asciz "    ldp x25, x26, [sp, #64]\n    ldp x23, x24, [sp, #48]\n    ldp x21, x22, [sp, #32]\n    ldp x19, x20, [sp, #16]\n    ldp x29, x30, [sp], #80\n    ret\n"
 cg_slot0:       .asciz "    mov w0, w19\n"
 cg_slot1:       .asciz "    mov w0, w20\n"
 cg_slot2:       .asciz "    mov w0, w21\n"
 cg_slot3:       .asciz "    mov w0, w22\n"
+cg_slot4:       .asciz "    mov w0, w23\n"
+cg_slot5:       .asciz "    mov w0, w24\n"
+cg_slot6:       .asciz "    mov w0, w25\n"
+cg_slot7:       .asciz "    mov w0, w26\n"
 cg_st0:         .asciz "    mov w19, w0\n"
 cg_st1:         .asciz "    mov w20, w0\n"
 cg_st2:         .asciz "    mov w21, w0\n"
 cg_st3:         .asciz "    mov w22, w0\n"
+cg_st4:         .asciz "    mov w23, w0\n"
+cg_st5:         .asciz "    mov w24, w0\n"
+cg_st6:         .asciz "    mov w25, w0\n"
+cg_st7:         .asciz "    mov w26, w0\n"
+.section __DATA,__const
+.align 3
+cg_slot_tbl:
+    .quad cg_slot0, cg_slot1, cg_slot2, cg_slot3
+    .quad cg_slot4, cg_slot5, cg_slot6, cg_slot7
+cg_st_tbl:
+    .quad cg_st0, cg_st1, cg_st2, cg_st3
+    .quad cg_st4, cg_st5, cg_st6, cg_st7
+.section __TEXT,__cstring,cstring_literals
 cg_wh_s:        .asciz ".Lwh_s_"
 cg_wh_cbz:      .asciz "    cbz w0, .Lwh_e_"
 cg_wh_b:        .asciz "    b .Lwh_s_"
@@ -6399,7 +7039,7 @@ cg_ld10_s0:     .asciz "    mov w10, w19\n"
 cg_ld10_s1:     .asciz "    mov w10, w20\n"
 cg_gauss_1:     .asciz "    cmp w19, #1\n    b.lt .Lcf_end_"
 cg_gauss_2:     .asciz "\n    sxtw x2, w19\n    add x3, x2, #1\n    mul x2, x2, x3\n    lsr x2, x2, #1\n    add w20, w20, w2\n.Lcf_end_"
-cg_gauss_3:     .asciz ":\n    mov w0, w20\n    ldp x21, x22, [sp, #32]\n    ldp x19, x20, [sp, #16]\n    ldp x29, x30, [sp], #48\n    ret\n"
+cg_gauss_3:     .asciz ":\n    mov w0, w20\n    ldp x25, x26, [sp, #64]\n    ldp x23, x24, [sp, #48]\n    ldp x21, x22, [sp, #32]\n    ldp x19, x20, [sp, #16]\n    ldp x29, x30, [sp], #80\n    ret\n"
 cg_main_stub:   .asciz "\n.globl _main\n_main:\n    stp x29, x30, [sp, #-16]!\n    mov x29, sp\n    adrp x9, dit_argc@PAGE\n    str x0, [x9, dit_argc@PAGEOFF]\n    adrp x9, dit_argv@PAGE\n    str x1, [x9, dit_argv@PAGEOFF]\n    bl _dit_f0\n    mov x0, #0\n    mov x16, #1\n    svc #0x80\n\n.section __DATA,__bss\n.align 3\ndit_argc: .space 8\ndit_argv: .space 8\n.section __TEXT,__text,regular,pure_instructions\n.align 2\n"
 cg_argc:        .asciz "    adrp x9, dit_argc@PAGE\n    ldr w0, [x9, dit_argc@PAGEOFF]\n"
 cg_call_argv:   .asciz "    bl _dit_print_arg1\n    mov w0, #0\n"
@@ -6408,9 +7048,15 @@ cg_aset:        .asciz "    ldr w9, [sp], #16\n    cmp w9, #16384\n    b.hs _dit
 cg_aget:        .asciz "    cmp w0, #16384\n    b.hs _dit_oob\n    adrp x10, dit_mem@PAGE\n    add x10, x10, dit_mem@PAGEOFF\n    ldr w0, [x10, w0, uxtw #2]\n"
 cg_add_off:     .asciz "    add w0, w0, #"
 cg_alloc:       .asciz "    adrp x10, dit_hp@PAGE\n    ldr w9, [x10, dit_hp@PAGEOFF]\n    add w11, w9, w0\n    cmp w11, #16384\n    b.hi _dit_oob\n    str w11, [x10, dit_hp@PAGEOFF]\n    mov w0, w9\n"
+cg_vnew:        .asciz "    adrp x10, dit_hp@PAGE\n    ldr w9, [x10, dit_hp@PAGEOFF]\n    add w11, w9, w0\n    add w11, w11, #2\n    cmp w11, #16384\n    b.hi _dit_oob\n    str w11, [x10, dit_hp@PAGEOFF]\n    adrp x10, dit_mem@PAGE\n    add x10, x10, dit_mem@PAGEOFF\n    str w0, [x10, w9, uxtw #2]\n    add w11, w9, #1\n    str wzr, [x10, w11, uxtw #2]\n    mov w0, w9\n"
+cg_vpush:       .asciz "    ldr w9, [sp], #16\n    add w12, w9, #2\n    cmp w12, #16384\n    b.hi _dit_oob\n    adrp x10, dit_mem@PAGE\n    add x10, x10, dit_mem@PAGEOFF\n    ldr w11, [x10, w9, uxtw #2]\n    add w12, w9, #1\n    ldr w13, [x10, w12, uxtw #2]\n    cmp w13, w11\n    b.hs _dit_oob\n    add w14, w9, w13\n    add w14, w14, #2\n    str w0, [x10, w14, uxtw #2]\n    add w13, w13, #1\n    str w13, [x10, w12, uxtw #2]\n    mov w0, #0\n"
+cg_vlen:        .asciz "    add w0, w0, #1\n    cmp w0, #16384\n    b.hs _dit_oob\n    adrp x10, dit_mem@PAGE\n    add x10, x10, dit_mem@PAGEOFF\n    ldr w0, [x10, w0, uxtw #2]\n"
+cg_enew:        .asciz "    ldr w9, [sp], #16\n    adrp x10, dit_hp@PAGE\n    ldr w11, [x10, dit_hp@PAGEOFF]\n    add w12, w11, #2\n    cmp w12, #16384\n    b.hi _dit_oob\n    str w12, [x10, dit_hp@PAGEOFF]\n    adrp x10, dit_mem@PAGE\n    add x10, x10, dit_mem@PAGEOFF\n    str w9, [x10, w11, uxtw #2]\n    add w12, w11, #1\n    str w0, [x10, w12, uxtw #2]\n    mov w0, w11\n"
 cg_mem_helper:  .asciz "\n_dit_oob:\n    mov x0, #2\n    mov x16, #1\n    svc #0x80\n\n.section __DATA,__bss\n.align 3\ndit_mem: .space 65536\ndit_hp: .space 4\n.section __TEXT,__text,regular,pure_instructions\n.align 2\n"
 cg_call_net:    .asciz "    bl _dit_tcp_probe\n"
 cg_net_helper:  .asciz "\n_dit_tcp_probe:\n    mov x0, #2\n    mov x1, #1\n    mov x2, #0\n    mov x16, #97\n    svc #0x80\n    b.cs .Lnp_fail\n    mov x9, x0\n    mov x0, x9\n    mov x16, #6\n    svc #0x80\n    mov w0, #1\n    ret\n.Lnp_fail:\n    mov w0, #0\n    ret\n"
+cg_call_http:   .asciz "    bl _dit_http_serve\n    mov w0, #0\n"
+cg_http_helper: .asciz "\n_dit_http_serve:\n    stp x29, x30, [sp, #-48]!\n    mov x29, sp\n    stp x19, x20, [sp, #16]\n    mov w19, w0\n    mov x0, #2\n    mov x1, #1\n    mov x2, #0\n    mov x16, #97\n    svc #0x80\n    b.cs .Lhs_done\n    mov x20, x0\n    sub sp, sp, #32\n    mov w1, #1\n    str w1, [sp, #16]\n    mov x0, x20\n    mov x1, #0xffff\n    mov x2, #4\n    add x3, sp, #16\n    mov x4, #4\n    mov x16, #105\n    svc #0x80\n    str xzr, [sp]\n    str xzr, [sp, #8]\n    mov w1, #0x0210\n    strh w1, [sp]\n    rev16 w1, w19\n    strh w1, [sp, #2]\n    mov w1, #0x007f\n    movk w1, #0x0100, lsl #16\n    str w1, [sp, #4]\n    mov x0, x20\n    mov x1, sp\n    mov x2, #16\n    mov x16, #104\n    svc #0x80\n    b.cs .Lhs_cl\n    mov x0, x20\n    mov x1, #1\n    mov x16, #106\n    svc #0x80\n    b.cs .Lhs_cl\n    mov x0, x20\n    mov x1, #0\n    mov x2, #0\n    mov x16, #30\n    svc #0x80\n    b.cs .Lhs_cl\n    mov x19, x0\n    adrp x1, dit_http_resp@PAGE\n    add x1, x1, dit_http_resp@PAGEOFF\n    mov x2, #55\n    mov x16, #4\n    svc #0x80\n    mov x0, x19\n    mov x16, #6\n    svc #0x80\n.Lhs_cl:\n    add sp, sp, #32\n    mov x0, x20\n    mov x16, #6\n    svc #0x80\n.Lhs_done:\n    ldp x19, x20, [sp, #16]\n    ldp x29, x30, [sp], #48\n    ret\n\n.section __TEXT,__const\n.align 2\ndit_http_resp: .ascii \"HTTP/1.1 200 OK\\r\\nContent-Length: 16\\r\\n\\r\\nHello from Dit!\\n\"\n.section __TEXT,__text,regular,pure_instructions\n.align 2\n"
 cg_call_pi:     .asciz "    bl _dit_print_i32\n    mov w0, #0\n"
 cg_pi_helper:   .asciz "\n_dit_print_i32:\n    stp x29, x30, [sp, #-48]!\n    mov x29, sp\n    add x1, sp, #40\n    mov w6, #'\n'\n    strb w6, [x1, #-1]!\n    mov w2, #1\n    mov w3, #0\n    cmp w0, #0\n    b.ge .Lpi_pos\n    neg w0, w0\n    mov w3, #1\n.Lpi_pos:\n    mov w4, #10\n.Lpi_div:\n    udiv w5, w0, w4\n    msub w6, w5, w4, w0\n    add w6, w6, #'0'\n    strb w6, [x1, #-1]!\n    add w2, w2, #1\n    mov w0, w5\n    cbnz w0, .Lpi_div\n    cbz w3, .Lpi_wr\n    mov w6, #'-'\n    strb w6, [x1, #-1]!\n    add w2, w2, #1\n.Lpi_wr:\n    mov x0, #1\n    mov x16, #4\n    svc #0x80\n    ldp x29, x30, [sp], #48\n    ret\n"
 cg_const_hdr:   .asciz "\n.section __TEXT,__const\n.align 2\n"
@@ -6498,6 +7144,16 @@ ll_phi_2:       .asciz ", %Lthen_"
 ll_phi_3:       .asciz " ], [ "
 ll_phi_4:       .asciz ", %Lelse_"
 ll_phi_5:       .asciz " ]\n"
+ll_allocas:     .asciz "  %s0 = alloca i32\n  store i32 %p0, ptr %s0\n  %s1 = alloca i32\n  store i32 %p1, ptr %s1\n  %s2 = alloca i32\n  %s3 = alloca i32\n  %s4 = alloca i32\n  %s5 = alloca i32\n  %s6 = alloca i32\n  %s7 = alloca i32\n"
+ll_load_s:      .asciz " = load i32, ptr %s"
+ll_store_1:     .asciz "  store i32 "
+ll_store_2:     .asciz ", ptr %s"
+ll_br_wc:       .asciz "  br label %Lwc_"
+ll_wc_lbl:      .asciz "\nLwc_"
+ll_wbr_2:       .asciz ", label %Lwb_"
+ll_wbr_3:       .asciz ", label %Lwe_"
+ll_wb_lbl:      .asciz "Lwb_"
+ll_we_lbl:      .asciz "\nLwe_"
 
 .section __TEXT,__const
 .align 2
@@ -6530,6 +7186,7 @@ param_names:    .space 640
 tmp_ident:      .space 64
 cur_ptypes:     .space 16
 fn_exists:      .space 64               // up to 64 functions (f0..f63)
+fn_arity:       .space 64               // arity (0..4) per function
 fn_body_ptr:    .space 512              // 64 * 8 bytes
 err_in_start:   .space 8
 err_has_io:     .space 1
@@ -6544,6 +7201,7 @@ need_in_flag:   .space 1
 need_arg_flag:  .space 1
 need_mem_flag:  .space 1
 need_net_flag:  .space 1
+need_http_flag: .space 1
 slot_moved:     .space 16
 .align 2
 ll_last_lit:    .space 4
