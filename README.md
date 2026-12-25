@@ -55,7 +55,7 @@ Requires **macOS on Apple Silicon** with Xcode Command Line Tools (`as`, `ld`).
 
 ```sh
 make                          # builds build/dit (93 KB) and build/dit-watch (17 KB)
-make test                     # runs all 94 end-to-end tests including native ARM64, ditc & clang -O3
+make test                     # runs all 95 end-to-end tests including native ARM64, ditc & clang -O3
 make run-file FILE=examples/hello.dt   # check -> compile -> assemble -> link -> run
 ```
 
@@ -68,6 +68,13 @@ clang -O3 -x ir -c add.ll -o add.o
 ```
 
 `compiler/ditc.ll` is generated directly from the pure-Dit self-hosted prototype `compiler/ditc.dt` via `dit llvm` and uses portable LLVM IR (`@getchar` / `@putchar`).
+
+For **Linux ARM64 without `clang` or `libc`**, `compiler/ditc-linux-arm64.dt` emits pure ELF64 AArch64 GNU assembly (`_start`, `svc #0` syscalls `63`/`64`/`93`):
+
+```sh
+./ditc-linux < examples/loop.dt > loop.s
+as -o loop.o loop.s && ld -o loop loop.o && ./loop
+```
 
 Hot reload watcher:
 
@@ -154,7 +161,7 @@ Includes `checked_add`, `add`, `eq`, `sub`, and `checked_div` — expandable los
 
 ## Status
 
-Dit is an active **alpha compiler (`v0.13.0-alpha`)** with **94/94 end-to-end tests passing**, including **true fixed-point self-hosting** (`compiler/ditc.dt` **14 KB**, 10 pure-Dit functions: `stage1.ll == stage2.ll` byte-for-byte!) and the portable cross-OS bootstrap `compiler/ditc.ll` (**278 KB**). It is not yet recommended for production workloads.
+Dit is an active **alpha compiler (`v0.13.0-alpha`)** with **95/95 end-to-end tests passing**, including **true fixed-point self-hosting** (`compiler/ditc.dt` **14 KB**, 10 pure-Dit functions: `stage1.ll == stage2.ll` byte-for-byte!), the portable cross-OS bootstrap `compiler/ditc.ll` (**278 KB**), and the pure Linux ARM64 ELF64 backend `compiler/ditc-linux-arm64.dt` (zero `clang`, zero `libc`). It is not yet recommended for production workloads.
 
 ## License
 

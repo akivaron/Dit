@@ -673,4 +673,17 @@ grep -q '^42$' "$TMP/ditc_io.out"
 grep -q 'hello-ditc' "$TMP/ditc_io.out"
 ok "self-hosted ditc compiles p, I, T, R, O and runs end-to-end (42 + hello-ditc)"
 
+# 51. Native Linux ARM64 ELF64 backend in pure Dit (compiler/ditc-linux-arm64.dt, zero clang, zero libc)
+"$DIT" check --json compiler/ditc-linux-arm64.dt | grep -q '{"ok":true,"functions":5,"errors":\[\]}'
+"$DIT" compile compiler/ditc-linux-arm64.dt > "$TMP/dl.s"
+as -arch arm64 -o "$TMP/dl.o" "$TMP/dl.s"
+ld -arch arm64 -lSystem -syslibroot "$SDK" -e _main -o "$TMP/dl" "$TMP/dl.o"
+"$TMP/dl" < examples/loop.dt > "$TMP/loop_linux.s"
+grep -q '.global _start' "$TMP/loop_linux.s"
+grep -q 'mov x8, #64' "$TMP/loop_linux.s"
+grep -q 'mov x8, #93' "$TMP/loop_linux.s"
+grep -q 'svc #0' "$TMP/loop_linux.s"
+grep -q 'bl _dit_pi' "$TMP/loop_linux.s"
+ok "compiler/ditc-linux-arm64.dt emits pure Linux AArch64 ELF64 assembly (zero clang, zero libc)"
+
 echo "All $pass tests passed."
