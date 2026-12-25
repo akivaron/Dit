@@ -1,24 +1,24 @@
 # Project Concept: Ultra-Concise AI-First Programming Language
 
-## 1. Visi & Latar Belakang
-Merancang bahasa pemrograman baru dengan kekuatan dan *memory safety* ala **Rust**, tetapi menggunakan representasi sintaks yang sangat ringkas (terinspirasi dari efisiensi kode Morse / simbol padat).
+## 1. Vision & Background
+Design a new programming language with **Rust-like** power and *memory safety*, while using an extremely concise syntax representation (inspired by the efficiency of Morse code / dense symbols).
 
-Bahasa ini menggeser paradigma dari *"manusia menulis untuk mesin"* menjadi *"AI agent menulis dalam format padat untuk mesin, lalu di-render agar tetap bisa dibaca dan di-audit oleh manusia"*.
+This language shifts the paradigm from *"humans writing for machines"* to *"AI agents writing in a dense format for machines, then rendering it so humans can still read and audit it"*.
 
-## 2. Arsitektur Inti (Dual-View & Bidirectional)
-Memisahkan **logika/AST** dari **tampilan (rendering)**:
-1. **Compact Format (AI / Storage View):** Format kode super padat berbasis simbol atau token pendek yang menjadi *source of truth*. Menghemat *context window* dan token saat dibaca/ditulis oleh AI agent.
-2. **Human Renderer (IDE Extension / CLI):** Menerjemahkan format padat secara *real-time* ke sintaks yang mudah dibaca manusia (mirip Rust, pseudocode, atau bahasa natural). Mendukung pengeditan dua arah (`render`: padat -> manusia, `pack`: manusia -> padat).
-3. **Compiler:** Mengompilasi langsung ke LLVM IR / machine code untuk mempertahankan performa tinggi dan aturan *type safety* / *ownership* yang ketat.
+## 2. Core Architecture (Dual-View & Bidirectional)
+Separate **logic/AST** from **presentation (rendering)**:
+1. **Compact Format (AI / Storage View):** A super-dense symbol or short-token code format that serves as the *source of truth*. Saves *context window* and tokens when read/written by AI agents.
+2. **Human Renderer (IDE Extension / CLI):** Translates the compact format in *real-time* into human-readable syntax (Rust-like, pseudocode, or natural language). Supports bidirectional editing (`render`: compact -> human, `pack`: human -> compact).
+3. **Compiler:** Compiles directly to LLVM IR / machine code to maintain high performance and strict *type safety* / *ownership* rules.
 
-## 3. Catatan Teknis Desain Sintaks
-Menggunakan titik-titik murni (seperti Morse asli: `.` dan `-`) kurang optimal untuk LLM saat ini karena:
-- **Efisiensi Tokenizer:** String simbol berulang sering dipecah menjadi lebih banyak token daripada kata kunci pendek.
-- **Kerentanan Error:** Satu titik yang terlewat dapat merusak seluruh struktur kode di belakangnya.
+## 3. Syntax Design Technical Notes
+Using pure dots and dashes (like original Morse: `.` and `-`) is suboptimal for current LLMs because:
+- **Tokenizer Efficiency:** Repeated symbol strings are often split into more tokens than short keywords.
+- **Error Sensitivity:** A single missed dot can corrupt the entire structure of the code that follows.
 
-**Solusi yang direkomendasikan:** Gunakan **Single-Character / Symbol Tokens** atau **Dictionary-Based Short ASCII/Unicode** (mirip konsep APL/J/BQN) agar setiap operasi tetap padat, *unambiguous*, dan hemat token.
+**Recommended solution:** Use **Single-Character / Symbol Tokens** or **Dictionary-Based Short ASCII/Unicode** (similar to APL/J/BQN concepts) so every operation stays dense, *unambiguous*, and token-efficient.
 
-Contoh ilustrasi:
+Illustrative example:
 - **Human View (Rust-like):**
   ```rust
   fn add_safe(a: i32, b: i32) -> Option<i32> {
@@ -30,14 +30,14 @@ Contoh ilustrasi:
   ƒ+a b:i?→a⊕b
   ```
 
-## 4. Kandidat Nama (Belum Final)
-- **Nuansa Morse/Sinyal:** `Dit` (`.dt`), `Pip`, `Koda`, `Pulse`, `Blip`
-- **Nuansa Dual-View/Kompresi:** `Glyph` (`.gl`), `Lens`, `Vellum`, `Foil`, `Terse`
-- **Nuansa Sistem/Rust:** `Flint`, `Ore`, `Alloy`, `Kerne`, `Spire`
-- **Singkat/CLI-friendly:** `Mors` (`.ms`), `Zir` (`.zr`), `Qbit` (`.qb`), `Nyx` (`.nx`)
+## 4. Name Candidates (Tentative)
+- **Morse/Signal feel:** `Dit` (`.dt`), `Pip`, `Koda`, `Pulse`, `Blip`
+- **Dual-View/Compression feel:** `Glyph` (`.gl`), `Lens`, `Vellum`, `Foil`, `Terse`
+- **Systems/Rust feel:** `Flint`, `Ore`, `Alloy`, `Kerne`, `Spire`
+- **Short/CLI-friendly:** `Mors` (`.ms`), `Zir` (`.zr`), `Qbit` (`.qb`), `Nyx` (`.nx`)
 
-## 5. Roadmap Eksperimen / PoC
-1. Tentukan nama proyek dan *subset* fitur minimal (variabel, fungsi, *loop*, *type* dasar, *error handling*).
-2. Definisikan AST sederhana beserta spesifikasi grammar padat (*compact encoding table*).
-3. Bangun prototipe **Bidirectional Transpiler** (`pack` dan `render`) terlebih dahulu (misalnya menggunakan Rust atau Go).
-4. Uji performa tokenisasi dan akurasi AI agent saat menulis/debugging dalam format padat dibanding Rust standar.
+## 5. Experiment / PoC Roadmap
+1. Pick the project name and a minimal feature *subset* (variables, functions, *loops*, basic *types*, *error handling*).
+2. Define a simple AST along with the compact grammar specification (*compact encoding table*).
+3. Build a **Bidirectional Transpiler** prototype (`pack` and `render`) first (for example using Rust or Go).
+4. Benchmark tokenization efficiency and AI agent accuracy when writing/debugging in the compact format compared to standard Rust.
