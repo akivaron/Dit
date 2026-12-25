@@ -28,11 +28,11 @@ Most programming languages optimize for human typing. **Dit flips the paradigm**
                                                      └── render / pack --map  <──>  Rust-like view (human)
   ```
   Optional `*.dt.map` sidecars store real function and parameter names so humans can audit and edit familiar code without bloating AI context.
-- **Pure ARM64 Assembly bootstrap (zero C).** The entire Dit v0.9 compiler and toolchain (`build/dit`) is written in pure ARM64 macOS assembly using direct `svc #0x80` syscalls — just **49 KB** with zero compiler warnings.
-- **Tiny standalone native binaries.** `examples/hello.dt` compiles to a **17 KB** standalone ARM64 Mach-O executable with zero C runtime and zero `printf` dependency.
+- **Pure ARM64 Assembly bootstrap (zero C).** The entire Dit v1.1 compiler and toolchain (`build/dit`) is written in pure ARM64 macOS assembly using direct `svc #0x80` syscalls — just **50 KB** with zero compiler warnings.
+- **Tiny standalone native binaries.** `examples/hello.dt`, `examples/cat.dt`, and `examples/clock.dt` compile to **17 KB** standalone ARM64 Mach-O executables with zero C runtime and zero `printf` dependency.
 - **Fast execution by design.** The compiler includes a general register peephole (`try_load_slot_pair`), general tail-call optimization (`TCO`), and `O(1)` 64-bit-safe closed-form reduction for triangular-sum recursion.
-- **Turing-complete & imperative (v0.9).** Supports `let`/mutation in registers (`L`), `while` loops (`W`), `if/else` (`~`), multi-statement sequences (`S`), recursion (`c<id>`), and raw syscall I/O (`P"..."`, `p`).
-- **Enforced typed effects.** Functions declare side effects (e.g., `@i` for stdio) directly in their signature. Calling `P"..."` or `p` without `@i` is rejected at check time with line-numbered JSON diagnostics.
+- **Turing-complete & imperative (v1.1).** Supports `let`/mutation in registers (`L`), `while` loops (`W`), `if/else` (`~`), multi-statement sequences (`S`), recursion (`c<id>`), and raw syscall I/O (`P"..."`, `p`, `R"..."`, `T`).
+- **Enforced typed effects.** Functions declare side effects directly in their signature: `@i` (stdio), `@f` (filesystem), and `@t` (clock). Calling `P`/`p` without `@i`, `R` without `@f`, or `T` without `@t` is rejected at check time with line-numbered JSON diagnostics.
 - **Lightweight modules & hot reload.** Single-line `u <path.dt>` imports splice definitions across files, and `make watch` runs `check --json` → `test` → `compile` → `as` automatically on every save.
 - **AI-agent-first tooling.** Inspired by [`anomalyco/blood`](https://github.com/anomalyco/blood), Dit ships `dit map`, `dit show <id>`, `dit guide`, `dit check --json`, and [`skills/dit/SKILL.md`](skills/dit/SKILL.md).
 
@@ -54,8 +54,9 @@ Measured on **Apple Silicon (macOS ARM64)** comparing `dit v0.6+` (with TCO, reg
 Requires **macOS on Apple Silicon** with Xcode Command Line Tools (`as`, `ld`).
 
 ```sh
-make          # builds build/dit (49 KB pure ARM64 binary)
-make test     # runs all 31 end-to-end tests including native ARM64 execution
+make                          # builds build/dit (50 KB pure ARM64 binary)
+make test                     # runs all 37 end-to-end tests including native ARM64 execution
+make run-file FILE=examples/hello.dt   # check -> compile -> assemble -> link -> run
 ```
 
 Hot reload watcher:
@@ -94,6 +95,13 @@ fn main() -> () /* @i */ {
 
 Output when compiled & executed: `15`.
 
+### File Read & Live Clock (`@f` and `@t` syscalls)
+
+```text
+f0 >v@f R"examples/hello.dt"   # reads and prints file via open/read/write/close (29 bytes)
+f0 >v@it p T                   # prints live Unix timestamp via gettimeofday (13 bytes)
+```
+
 ### Ultra-Compact Math (`examples/math.dtu` — 30 bytes for 5 functions)
 
 ```text
@@ -120,7 +128,7 @@ Includes `checked_add`, `add`, `eq`, `sub`, and `checked_div` — expandable los
 | `dit compile [file.dt]` | Emit native macOS ARM64 assembly (`.s`) |
 | `dit test [file.dt]` | Run built-in `t<id>` assertions with hardware overflow checks |
 | `dit guide` | Print compact AI agent cheat sheet |
-| `dit version` | Print compiler version (`0.9.0-stage0`) |
+| `dit version` | Print compiler version (`1.1.0-alpha`) |
 | `dit help` | Print CLI usage |
 
 ## Documentation
@@ -131,7 +139,11 @@ Includes `checked_add`, `add`, `eq`, `sub`, and `checked_div` — expandable los
 
 ## Status
 
-Dit is an active **early stage-0 experimental compiler (v0.9.0-stage0)** with **31/31 end-to-end tests passing**. It is not yet recommended for production workloads.
+Dit is an active **early alpha compiler (`v1.1.0-alpha`)** with **37/37 end-to-end tests passing**. It is not yet recommended for production workloads.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
 
 ## Disclaimer
 
