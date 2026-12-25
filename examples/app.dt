@@ -1,0 +1,4 @@
+u examples/math.dt
+f5 ii>i c1 +0#1 *1#2
+t0 5 10 5 21
+t1 5 0 0 1

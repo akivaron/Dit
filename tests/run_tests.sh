@@ -1,0 +1,273 @@
+#!/bin/sh
+set -eu
+
+DIT=./build/dit
+TMP=./build/tests
+mkdir -p "$TMP"
+
+pass=0
+ok() {
+    pass=$((pass + 1))
+    printf "ok %d - %s\n" "$pass" "$1"
+}
+
+# 1. Version
+"$DIT" version | grep -q "0.9.0-stage0"
+ok "version prints 0.9.0-stage0"
+
+# 2. Map (signature overview)
+"$DIT" map examples/math.dt > "$TMP/map.out"
+cat > "$TMP/map.exp" <<'EOF'
+f0 ii>?i
+f1 ii>i
+f2 ii>b
+f3 ii>i
+f4 ii>?i
+EOF
+diff -u "$TMP/map.exp" "$TMP/map.out"
+ok "map outputs compact signatures"
+
+# 3. Check (valid text & JSON)
+"$DIT" check examples/math.dt | grep -q "ok: 5 functions checked"
+ok "check accepts valid math.dt"
+"$DIT" check --json examples/math.dt | grep -q '{"ok":true,"functions":5,"errors":\[\]}'
+ok "check --json outputs valid JSON"
+
+# 4. Check (error cases)
+if echo "f0 ii>b +01" | "$DIT" check --json > "$TMP/err1.json"; then
+    echo "FAIL: expected return type mismatch" >&2
+    exit 1
+fi
+grep -q '"error":"return type mismatch"' "$TMP/err1.json"
+ok "check --json catches return type mismatch"
+
+if echo "f0 ii>i +02" | "$DIT" check --json > "$TMP/err2.json"; then
+    echo "FAIL: expected slot index out of bounds" >&2
+    exit 1
+fi
+grep -q '"error":"slot index out of bounds"' "$TMP/err2.json"
+ok "check --json catches out-of-bounds slot"
+
+if echo "f0 ii>i@z +01" | "$DIT" check --json > "$TMP/err3.json"; then
+    echo "FAIL: expected invalid effect code" >&2
+    exit 1
+fi
+grep -q '"error":"invalid effect code"' "$TMP/err3.json"
+ok "check --json catches invalid effect code"
+
+# 5. Round-trip render -> pack --map -> diff both .dt and .dt.map
+"$DIT" render examples/math.dt examples/math.dt.map > "$TMP/math.rs"
+"$DIT" pack --map "$TMP/math.dt.map" "$TMP/math.rs" > "$TMP/math.dt"
+grep '^f' examples/math.dt > "$TMP/math.f.exp"
+diff -u "$TMP/math.f.exp" "$TMP/math.dt"
+ok "round-trip render -> pack preserves .dt exactly"
+diff -u examples/math.dt.map "$TMP/math.dt.map"
+ok "round-trip render -> pack --map preserves .dt.map exactly"
+
+# 6. Built-in test runner
+"$DIT" test examples/math.dt | grep -q "passed: 8, failed: 0"
+ok "dit test passes all 8 built-in tests (incl. overflow & div-by-zero)"
+
+# 7. Native ARM64 compile -> assemble -> link -> execute real binary
+"$DIT" compile examples/math.dt > "$TMP/math.s"
+cat > "$TMP/driver.s" <<'EOF'
+.section __TEXT,__text,regular,pure_instructions
+.align 2
+.globl _main
+_main:
+    stp x29, x30, [sp, #-16]!
+    mov x29, sp
+
+    // _dit_f1(20, 22) == 42
+    mov w0, #20
+    mov w1, #22
+    bl _dit_f1
+    cmp w0, #42
+    b.ne .Lfail
+
+    // _dit_f0(2147483647, 1) -> is_some == 0 (overflow)
+    mov w0, #0x7fffffff
+    mov w1, #1
+    bl _dit_f0
+    cbnz w1, .Lfail
+
+    // _dit_f4(10, 0) -> is_some == 0 (div by zero)
+    mov w0, #10
+    mov w1, #0
+    bl _dit_f4
+    cbnz w1, .Lfail
+
+    // _dit_f4(-2147483648, -1) -> is_some == 0 (INT_MIN / -1 overflow)
+    mov w0, #0x80000000
+    mov w1, #-1
+    bl _dit_f4
+    cbnz w1, .Lfail
+
+    // _dit_f2(7, 7) == 1
+    mov w0, #7
+    mov w1, #7
+    bl _dit_f2
+    cmp w0, #1
+    b.ne .Lfail
+
+    mov w0, #0
+    b .Lexit
+.Lfail:
+    mov w0, #1
+.Lexit:
+    mov x16, #1
+    svc #0x80
+EOF
+SDK=$(xcrun -sdk macosx --show-sdk-path)
+as -arch arm64 -o "$TMP/math.o" "$TMP/math.s"
+as -arch arm64 -o "$TMP/driver.o" "$TMP/driver.s"
+ld -arch arm64 -lSystem -syslibroot "$SDK" -e _main -o "$TMP/run_math" "$TMP/math.o" "$TMP/driver.o"
+"$TMP/run_math"
+ok "compiled native ARM64 math binary links and executes all assertions"
+
+# 8. v0.4 recursive expressions, if/else, literals, and recursion (examples/algo.dt)
+"$DIT" check --json examples/algo.dt | grep -q '{"ok":true,"functions":4,"errors":\[\]}'
+ok "check --json validates v0.4 algo.dt (nested expr, if/else, recursion)"
+
+"$DIT" test examples/algo.dt | grep -q "passed: 6, failed: 0"
+ok "dit test passes all 6 v0.4 tests (incl. recursive sum_to(10, 0) == 55)"
+
+"$DIT" render examples/algo.dt examples/algo.dt.map | grep -q "sum_to(n - 1, acc + n)"
+ok "render formats recursive v0.4 functions with symbol map"
+
+"$DIT" compile examples/algo.dt > "$TMP/algo.s"
+cat > "$TMP/driver_algo.s" <<'EOF'
+.section __TEXT,__text,regular,pure_instructions
+.align 2
+.globl _main
+_main:
+    stp x29, x30, [sp, #-16]!
+    mov x29, sp
+
+    // max(10, 42) == 42
+    mov w0, #10
+    mov w1, #42
+    bl _dit_f0
+    cmp w0, #42
+    b.ne .Lfail
+
+    // sum_squares(3, 4) == 25
+    mov w0, #3
+    mov w1, #4
+    bl _dit_f1
+    cmp w0, #25
+    b.ne .Lfail
+
+    // recursive sum_to(10, 0) == 55
+    mov w0, #10
+    mov w1, #0
+    bl _dit_f2
+    cmp w0, #55
+    b.ne .Lfail
+
+    // abs_diff(3, 10) == 7
+    mov w0, #3
+    mov w1, #10
+    bl _dit_f3
+    cmp w0, #7
+    b.ne .Lfail
+
+    mov w0, #0
+    b .Lexit
+.Lfail:
+    mov w0, #1
+.Lexit:
+    mov x16, #1
+    svc #0x80
+EOF
+as -arch arm64 -o "$TMP/algo.o" "$TMP/algo.s"
+as -arch arm64 -o "$TMP/driver_algo.o" "$TMP/driver_algo.s"
+ld -arch arm64 -lSystem -syslibroot "$SDK" -e _main -o "$TMP/run_algo" "$TMP/algo.o" "$TMP/driver_algo.o"
+"$TMP/run_algo"
+ok "compiled native ARM64 algo binary executes max, sum_squares, recursive sum_to, abs_diff"
+
+# 9. v0.5 Blood-inspired agent commands: show & guide
+"$DIT" show 2 examples/algo.dt > "$TMP/show.out"
+grep -q '^f2 ii>i ~<0#1 1 c2 -0#1 +10$' "$TMP/show.out"
+ok "dit show prints single function definition"
+
+"$DIT" guide | grep -q "Dit v0.6 AI Guide"
+ok "dit guide prints compact agent cheat sheet"
+
+# 10. v0.6 ultra-compact format: compact <-> expand round-trip
+"$DIT" compact examples/math.dt > "$TMP/math.dtu"
+cat > "$TMP/math.dtu.exp" <<'EOF'
+2?+?01
+2+01
+2b=01
+2-01
+2?/?01
+EOF
+diff -u "$TMP/math.dtu.exp" "$TMP/math.dtu"
+ok "dit compact encodes math.dt into 25-byte ultra format"
+
+"$DIT" expand "$TMP/math.dtu" > "$TMP/math.exp.dt"
+grep '^f' examples/math.dt > "$TMP/math.f.exp"
+diff -u "$TMP/math.f.exp" "$TMP/math.exp.dt"
+ok "dit expand restores math.dtu to canonical .dt exactly"
+
+"$DIT" compact examples/algo.dt > "$TMP/algo.dtu"
+"$DIT" expand "$TMP/algo.dtu" | "$DIT" check --json | grep -q '{"ok":true,"functions":4,"errors":\[\]}'
+ok "algo.dt compact -> expand -> check --json passes"
+
+# 11. Lightweight module import (u <module.dt>) + hot reload watcher
+"$DIT" check --json examples/app.dt | grep -q '{"ok":true,"functions":6,"errors":\[\]}'
+ok "module import u examples/math.dt checks cleanly (6 functions)"
+
+"$DIT" test examples/app.dt | grep -q "passed: 2, failed: 0"
+ok "module import calls imported function f1 across files"
+
+sh tools/dit-watch.sh --once examples/app.dt | grep -q "reloaded in"
+ok "hot reload watcher runs check -> test -> compile"
+
+# 12. v0.7 line numbers + enforced @i effect + standalone Hello, Dit! native binary
+printf '%s\n' 'f0 >v P"nope\n"' | "$DIT" check --json > "$TMP/err_io.json" || true
+grep -q '"error":"missing required effect @i"' "$TMP/err_io.json"
+grep -q '"line":1' "$TMP/err_io.json"
+ok "check --json enforces @i effect and reports line number"
+
+"$DIT" check --json examples/hello.dt | grep -q '{"ok":true,"functions":1,"errors":\[\]}'
+ok "check --json accepts valid hello.dt with @i effect"
+
+"$DIT" compile examples/hello.dt > "$TMP/hello.s"
+as -arch arm64 -o "$TMP/hello.o" "$TMP/hello.s"
+ld -arch arm64 -lSystem -syslibroot "$SDK" -e _main -o "$TMP/hello" "$TMP/hello.o"
+"$TMP/hello" > "$TMP/hello.out"
+[ "$(cat "$TMP/hello.out")" = "Hello, Dit!" ]
+ok "standalone compiled ARM64 hello.dt prints 'Hello, Dit!' (zero driver/libc)"
+
+# 13. v0.8 multi-statement S + print integer p + closed render comment
+"$DIT" render examples/hello.dt examples/hello.dt.map | grep -q '/\* @i \*/'
+ok "render closes /* @i */ effect comment cleanly"
+
+"$DIT" check --json examples/seq.dt | grep -q '{"ok":true,"functions":1,"errors":\[\]}'
+ok "check --json validates multi-statement seq.dt"
+
+"$DIT" compile examples/seq.dt > "$TMP/seq.s"
+as -arch arm64 -o "$TMP/seq.o" "$TMP/seq.s"
+ld -arch arm64 -lSystem -syslibroot "$SDK" -e _main -o "$TMP/seq" "$TMP/seq.o"
+"$TMP/seq" > "$TMP/seq.out"
+cat > "$TMP/seq.exp" <<'EOF'
+sum=42
+-7
+EOF
+diff -u "$TMP/seq.exp" "$TMP/seq.out"
+ok "standalone compiled ARM64 seq.dt executes multi-statement S + p (42, -7)"
+
+# 14. v0.9 let/assign L + while loop W (examples/loop.dt)
+"$DIT" check --json examples/loop.dt | grep -q '{"ok":true,"functions":1,"errors":\[\]}'
+ok "check --json validates loop.dt (L let/assign + W while loop)"
+
+"$DIT" compile examples/loop.dt > "$TMP/loop.s"
+as -arch arm64 -o "$TMP/loop.o" "$TMP/loop.s"
+ld -arch arm64 -lSystem -syslibroot "$SDK" -e _main -o "$TMP/loop" "$TMP/loop.o"
+"$TMP/loop" > "$TMP/loop.out"
+[ "$(cat "$TMP/loop.out")" = "15" ]
+ok "standalone compiled ARM64 loop.dt sums 1..5 in while loop -> 15"
+
+echo "All $pass tests passed."

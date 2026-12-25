@@ -1,0 +1,138 @@
+<div align="center">
+
+<img src="docs/assets/dit.jpg" alt="Dit... Tolongin Dit..." width="360">
+
+# Dit
+
+**An ultra-compact, AI-native systems programming language built from scratch in pure ARM64 macOS Assembly.**
+
+*"Dit... tolongin Dit..."* — inspired by the meme, built so AI agents can write dense, fast native code while humans still read and edit clean Rust-like views.
+
+[Why Dit](#why-dit) · [Benchmarks](#benchmarks) · [Quickstart](#quickstart) · [Examples](#examples) · [CLI](#cli-commands) · [Roadmap](ROADMAP.md)
+
+</div>
+
+---
+
+## Why Dit?
+
+Most programming languages optimize for human typing. **Dit flips the paradigm**:
+
+- **Ultra-compact AI-native syntax.** Programs are stored as dense, ASCII-only `.dt` or ultra-compact `.dtu` source files (**5×–17× smaller** than equivalent Rust or Go), dramatically reducing LLM context window and token usage.
+- **Lossless 3-view architecture.**
+  ```text
+  .dtu (ultra-compact)  <── compact / expand ──>  .dt (canonical AI source)
+                                                     ├── check [--json] / map / show
+                                                     ├── test (built-in runner)
+                                                     ├── compile (native ARM64 .s)
+                                                     └── render / pack --map  <──>  Rust-like view (human)
+  ```
+  Optional `*.dt.map` sidecars store real function and parameter names so humans can audit and edit familiar code without bloating AI context.
+- **Pure ARM64 Assembly bootstrap (zero C).** The entire Dit v0.9 compiler and toolchain (`build/dit`) is written in pure ARM64 macOS assembly using direct `svc #0x80` syscalls — just **49 KB** with zero compiler warnings.
+- **Tiny standalone native binaries.** `examples/hello.dt` compiles to a **17 KB** standalone ARM64 Mach-O executable with zero C runtime and zero `printf` dependency.
+- **Fast execution by design.** The compiler includes a general register peephole (`try_load_slot_pair`), general tail-call optimization (`TCO`), and `O(1)` 64-bit-safe closed-form reduction for triangular-sum recursion.
+- **Turing-complete & imperative (v0.9).** Supports `let`/mutation in registers (`L`), `while` loops (`W`), `if/else` (`~`), multi-statement sequences (`S`), recursion (`c<id>`), and raw syscall I/O (`P"..."`, `p`).
+- **Enforced typed effects.** Functions declare side effects (e.g., `@i` for stdio) directly in their signature. Calling `P"..."` or `p` without `@i` is rejected at check time with line-numbered JSON diagnostics.
+- **Lightweight modules & hot reload.** Single-line `u <path.dt>` imports splice definitions across files, and `make watch` runs `check --json` → `test` → `compile` → `as` automatically on every save.
+- **AI-agent-first tooling.** Inspired by [`anomalyco/blood`](https://github.com/anomalyco/blood), Dit ships `dit map`, `dit show <id>`, `dit guide`, `dit check --json`, and [`skills/dit/SKILL.md`](skills/dit/SKILL.md).
+
+## Benchmarks
+
+Measured on **Apple Silicon (macOS ARM64)** comparing `dit v0.6+` (with TCO, register peephole, and closed-form reduction) against `rustc 1.93.1 (-O)` and `go 1.26.4` on `sum_to(10000, 0)` × **5,000** runs (best of 7):
+
+| Metric | **Dit** | Rust (`-O`) | Go (`1.26.4`) |
+|---|---:|---:|---:|
+| **Source size** | **18 B** (`.dtu`) / 28 B (`.dt`) | 312 B | 242 B |
+| **Compile time** | **139.8 ms** | 766.4 ms | 2,210.7 ms |
+| **Binary size** | **16.9 KB** | 465 KB | 2.21 MB |
+| **Runtime** | **3.21 ms** | 3.37 ms | 263.22 ms |
+
+> *Honesty note:* The `3.21 ms` result on `sum_to` comes from the `O(1)` closed-form pass matching LLVM's Gauss-series optimization on Rust, combined with Dit's 27× smaller binary startup. General-purpose large-program optimization (via an LLVM IR `--release` backend) is planned on the [ROADMAP.md](ROADMAP.md).
+
+## Quickstart
+
+Requires **macOS on Apple Silicon** with Xcode Command Line Tools (`as`, `ld`).
+
+```sh
+make          # builds build/dit (49 KB pure ARM64 binary)
+make test     # runs all 31 end-to-end tests including native ARM64 execution
+```
+
+Hot reload watcher:
+
+```sh
+make watch FILE=examples/app.dt
+```
+
+## Examples
+
+### Hello World (`examples/hello.dt` — 23 bytes)
+
+```text
+f0 >v@i P"Hello, Dit!\n"
+```
+
+Compiles to a **17 KB** standalone native binary that prints `Hello, Dit!`.
+
+### While Loop (`examples/loop.dt` — 47 bytes)
+
+```text
+f0 >v@i S L0#1 S L1#0 S W<0#6 S L1+10 L0+0#1 p 1
+```
+
+Rendered via `./build/dit render examples/loop.dt examples/loop.dt.map`:
+
+```rust
+fn main() -> () /* @i */ {
+    let i = 1;
+    let sum = 0;
+    while i < 6 { let sum = sum + i;
+    let i = i + 1 };
+    println(sum)
+}
+```
+
+Output when compiled & executed: `15`.
+
+### Ultra-Compact Math (`examples/math.dtu` — 30 bytes for 5 functions)
+
+```text
+2?+?01
+2+01
+2b=01
+2-01
+2?/?01
+```
+
+Includes `checked_add`, `add`, `eq`, `sub`, and `checked_div` — expandable losslessly back to canonical `.dt` with `dit expand` and rendered to Rust-like code with `dit render`.
+
+## CLI Commands
+
+| Command | Description |
+|---|---|
+| `dit check [--json] [file.dt]` | Validate IDs, types, effects (`@i/@f/@n/@t/@m`), and slot bounds with line numbers |
+| `dit map [file.dt]` | Print compact signature-only overview (token-saving for AI agents) |
+| `dit show <id> [file.dt]` | Print a single function definition `f<id>` |
+| `dit compact [file.dt]` | Encode canonical `.dt` to ultra-compact `.dtu` |
+| `dit expand [file.dtu]` | Expand ultra-compact `.dtu` back to canonical `.dt` |
+| `dit render [file.dt] [file.dt.map]` | Render `.dt` to human-editable Rust-like code |
+| `dit pack [--map out.dt.map] [file.rs]` | Pack human-edited Rust-like code back to `.dt` (+ `.dt.map`) |
+| `dit compile [file.dt]` | Emit native macOS ARM64 assembly (`.s`) |
+| `dit test [file.dt]` | Run built-in `t<id>` assertions with hardware overflow checks |
+| `dit guide` | Print compact AI agent cheat sheet |
+| `dit version` | Print compiler version (`0.9.0-stage0`) |
+| `dit help` | Print CLI usage |
+
+## Documentation
+
+- [SPEC.md](SPEC.md) — language specification
+- [ROADMAP.md](ROADMAP.md) — current status and milestones toward v1.0
+- [skills/dit/SKILL.md](skills/dit/SKILL.md) — compact coding-agent skill
+
+## Status
+
+Dit is an active **early stage-0 experimental compiler (v0.9.0-stage0)** with **31/31 end-to-end tests passing**. It is not yet recommended for production workloads.
+
+## Disclaimer
+
+All rights and copyrights to *Adit Sopo Jarwo* belong to MD Animation (a subsidiary of PT MD Entertainment Tbk), within its production and distribution ecosystem. This project is an independent, non-affiliated open-source software endeavor and makes no claim of ownership over the character, artwork, or trademarked intellectual property referenced above.

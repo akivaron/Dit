@@ -1,0 +1,4 @@
+0=max:a,b
+1=sum_squares:a,b
+2=sum_to:n,acc
+3=abs_diff:a,b
