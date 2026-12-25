@@ -991,4 +991,13 @@ as -arch arm64 -o "$TMP/pure_api.o" "$TMP/pure_api.s"
 ld -arch arm64 -lSystem -syslibroot "$SDK" -e _main -o "$TMP/pure_api" "$TMP/pure_api.o"
 ok "pure-Dit HTTP/1.1 JSON API (examples/pure_api.dt) compiles and links cleanly"
 
+# 78. Pre-fork opcode F enforces @n effect and fast_api.dt checks, compiles, links cleanly
+printf 'f0 >v F\n' | "$DIT" check --json > "$TMP/err_fork.json" || true
+grep -q '"error":"missing required effect @n"' "$TMP/err_fork.json"
+"$DIT" check --json examples/fast_api.dt | grep -q '{"ok":true,"functions":1,"errors":\[\]}'
+"$DIT" compile examples/fast_api.dt > "$TMP/fast_api.s"
+as -arch arm64 -o "$TMP/fast_api.o" "$TMP/fast_api.s"
+ld -arch arm64 -lSystem -syslibroot "$SDK" -e _main -o "$TMP/fast_api" "$TMP/fast_api.o"
+ok "pre-fork + keep-alive HTTP/1.1 JSON API (examples/fast_api.dt) compiles and links cleanly"
+
 echo "All $pass tests passed."
