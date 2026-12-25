@@ -1428,6 +1428,48 @@ check_expr:
     b       .Lce_ret
 
 .Lce_not_read:
+    // Write file: O"<path>" "<data>" (enforces @f effect!)
+    cmp     w27, #'O'
+    b.ne    .Lce_not_write
+    cmp     x19, x20
+    b.ge    .Lce_syn
+    ldrb    w0, [x19], #1
+    cmp     w0, #'"'
+    b.ne    .Lce_syn
+.Lce_op:
+    cmp     x19, x20
+    b.ge    .Lce_syn
+    ldrb    w0, [x19], #1
+    cmp     w0, #'"'
+    b.ne    .Lce_op
+    bl      skip_hspace
+    cmp     x19, x20
+    b.ge    .Lce_syn
+    ldrb    w0, [x19], #1
+    cmp     w0, #'"'
+    b.ne    .Lce_syn
+.Lce_od:
+    cmp     x19, x20
+    b.ge    .Lce_syn
+    ldrb    w0, [x19], #1
+    cmp     w0, #'"'
+    b.eq    .Lce_od_done
+    cmp     w0, #'\\'
+    b.ne    .Lce_od
+    cmp     x19, x20
+    b.ge    .Lce_syn
+    add     x19, x19, #1
+    b       .Lce_od
+.Lce_od_done:
+    adrp    x0, err_has_fs@PAGE
+    add     x0, x0, err_has_fs@PAGEOFF
+    ldrb    w0, [x0]
+    cbz     w0, .Lce_no_fs
+    mov     w0, #'v'
+    mov     w1, #0
+    b       .Lce_ret
+
+.Lce_not_write:
     // Unix timestamp (seconds): T (enforces @t effect!)
     cmp     w27, #'T'
     b.ne    .Lce_not_time
@@ -1690,6 +1732,9 @@ cmd_compile_exec:
     adrp    x0, need_cat_flag@PAGE
     add     x0, x0, need_cat_flag@PAGEOFF
     strb    wzr, [x0]
+    adrp    x0, need_wr_flag@PAGE
+    add     x0, x0, need_wr_flag@PAGEOFF
+    strb    wzr, [x0]
 
     adrp    x0, cg_header@PAGE
     add     x0, x0, cg_header@PAGEOFF
@@ -1818,9 +1863,18 @@ cmd_compile_exec:
     adrp    x0, need_cat_flag@PAGE
     add     x0, x0, need_cat_flag@PAGEOFF
     ldrb    w0, [x0]
-    cbz     w0, .Lcg_emit_pool
+    cbz     w0, .Lcg_chk_wr
     adrp    x0, cg_cat_helper@PAGE
     add     x0, x0, cg_cat_helper@PAGEOFF
+    bl      emit_cstr
+
+.Lcg_chk_wr:
+    adrp    x0, need_wr_flag@PAGE
+    add     x0, x0, need_wr_flag@PAGEOFF
+    ldrb    w0, [x0]
+    cbz     w0, .Lcg_emit_pool
+    adrp    x0, cg_wr_helper@PAGE
+    add     x0, x0, cg_wr_helper@PAGEOFF
     bl      emit_cstr
 
 .Lcg_emit_pool:
@@ -2081,6 +2135,127 @@ compile_emit_expr:
     b       .Lcm_ret
 
 .Lcm_not_read:
+    // Write file: O"<path>" "<data>"
+    cmp     w24, #'O'
+    b.ne    .Lcm_not_write
+    cmp     x19, x20
+    b.ge    .Lcm_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'"'
+    b.ne    .Lcm_err
+
+    // id1 = path label, id2 = data label
+    mov     x25, x23
+    add     x23, x23, #2
+
+    stp     x21, xzr, [sp, #-16]!
+    adrp    x21, str_pool_ptr@PAGE
+    add     x21, x21, str_pool_ptr@PAGEOFF
+    ldr     x21, [x21]
+
+    // Emit path: dit_str_<id1>: .asciz "<path>"
+    adrp    x0, cg_str_1@PAGE
+    add     x0, x0, cg_str_1@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      emit_i32_dec
+    adrp    x0, cg_asciz@PAGE
+    add     x0, x0, cg_asciz@PAGEOFF
+    bl      emit_cstr
+.Lcm_ow_path:
+    cmp     x19, x20
+    b.ge    .Lcm_pstr_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'"'
+    b.eq    .Lcm_ow_pend
+    strb    w0, [x21], #1
+    b       .Lcm_ow_path
+.Lcm_ow_pend:
+    adrp    x0, cg_str_3@PAGE
+    add     x0, x0, cg_str_3@PAGEOFF
+    bl      emit_cstr
+
+    bl      skip_hspace
+    cmp     x19, x20
+    b.ge    .Lcm_pstr_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'"'
+    b.ne    .Lcm_pstr_err
+
+    // Emit data: dit_str_<id1+1>: .ascii "<data>"
+    adrp    x0, cg_str_1@PAGE
+    add     x0, x0, cg_str_1@PAGEOFF
+    bl      emit_cstr
+    add     x0, x25, #1
+    bl      emit_i32_dec
+    adrp    x0, cg_str_2@PAGE
+    add     x0, x0, cg_str_2@PAGEOFF
+    bl      emit_cstr
+    mov     x24, #0                 // decoded byte length
+.Lcm_ow_data:
+    cmp     x19, x20
+    b.ge    .Lcm_pstr_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'"'
+    b.eq    .Lcm_ow_dend
+    strb    w0, [x21], #1
+    cmp     w0, #'\\'
+    b.ne    .Lcm_ow_inc
+    cmp     x19, x20
+    b.ge    .Lcm_pstr_err
+    ldrb    w0, [x19], #1
+    strb    w0, [x21], #1
+.Lcm_ow_inc:
+    add     x24, x24, #1
+    b       .Lcm_ow_data
+.Lcm_ow_dend:
+    adrp    x0, cg_str_3@PAGE
+    add     x0, x0, cg_str_3@PAGEOFF
+    bl      emit_cstr
+
+    adrp    x0, str_pool_ptr@PAGE
+    add     x0, x0, str_pool_ptr@PAGEOFF
+    str     x21, [x0]
+    ldp     x21, xzr, [sp], #16
+
+    adrp    x0, need_wr_flag@PAGE
+    add     x0, x0, need_wr_flag@PAGEOFF
+    mov     w1, #1
+    strb    w1, [x0]
+
+    // Emit call: _dit_write_file(path, data, len)
+    adrp    x0, cg_wf_1@PAGE
+    add     x0, x0, cg_wf_1@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      emit_i32_dec
+    adrp    x0, cg_wf_2@PAGE
+    add     x0, x0, cg_wf_2@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      emit_i32_dec
+    adrp    x0, cg_wf_3@PAGE
+    add     x0, x0, cg_wf_3@PAGEOFF
+    bl      emit_cstr
+    add     x0, x25, #1
+    bl      emit_i32_dec
+    adrp    x0, cg_wf_4@PAGE
+    add     x0, x0, cg_wf_4@PAGEOFF
+    bl      emit_cstr
+    add     x0, x25, #1
+    bl      emit_i32_dec
+    adrp    x0, cg_wf_5@PAGE
+    add     x0, x0, cg_wf_5@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x24
+    bl      emit_i32_dec
+    adrp    x0, cg_wf_6@PAGE
+    add     x0, x0, cg_wf_6@PAGEOFF
+    bl      emit_cstr
+    mov     x0, #0
+    b       .Lcm_ret
+
+.Lcm_not_write:
     // Unix timestamp (seconds): T -> Darwin SYS_GETTIMEOFDAY (116)
     cmp     w24, #'T'
     b.ne    .Lcm_not_time
@@ -3231,6 +3406,51 @@ render_emit_expr:
     b       .Lre_ret
 
 .Lre_not_read:
+    // Write file: O"<path>" "<data>"
+    cmp     w25, #'O'
+    b.ne    .Lre_not_write
+    cmp     x19, x20
+    b.ge    .Lre_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'"'
+    b.ne    .Lre_err
+    adrp    x0, str_wf_open@PAGE
+    add     x0, x0, str_wf_open@PAGEOFF
+    bl      emit_cstr
+.Lre_ow_p:
+    cmp     x19, x20
+    b.ge    .Lre_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'"'
+    b.eq    .Lre_ow_sep
+    strb    w0, [x21], #1
+    b       .Lre_ow_p
+.Lre_ow_sep:
+    adrp    x0, str_wf_mid@PAGE
+    add     x0, x0, str_wf_mid@PAGEOFF
+    bl      emit_cstr
+    bl      skip_hspace
+    cmp     x19, x20
+    b.ge    .Lre_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'"'
+    b.ne    .Lre_err
+.Lre_ow_d:
+    cmp     x19, x20
+    b.ge    .Lre_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'"'
+    b.eq    .Lre_ow_done
+    strb    w0, [x21], #1
+    b       .Lre_ow_d
+.Lre_ow_done:
+    adrp    x0, str_print_close@PAGE
+    add     x0, x0, str_print_close@PAGEOFF
+    bl      emit_cstr
+    mov     x0, #0
+    b       .Lre_ret
+
+.Lre_not_write:
     // Unix timestamp: T
     cmp     w25, #'T'
     b.ne    .Lre_not_time
@@ -4568,6 +4788,8 @@ e_syn:          .asciz "syntax error"
 
 str_print_open: .asciz "print(\""
 str_cat_open:   .asciz "read_print(\""
+str_wf_open:    .asciz "write_file(\""
+str_wf_mid:     .asciz "\", \""
 str_time_now:   .asciz "time_now()"
 str_print_close: .asciz "\")"
 
@@ -4621,6 +4843,13 @@ cg_cat_1:       .asciz "    adrp x0, dit_str_"
 cg_cat_2:       .asciz "@PAGE\n    add x0, x0, dit_str_"
 cg_cat_3:       .asciz "@PAGEOFF\n    bl _dit_cat_file\n    mov w0, #0\n"
 cg_time_now:    .asciz "    sub sp, sp, #16\n    mov x0, sp\n    mov x1, #0\n    mov x16, #116\n    svc #0x80\n    ldr w0, [sp]\n    add sp, sp, #16\n"
+cg_wf_1:        .asciz "    adrp x0, dit_str_"
+cg_wf_2:        .asciz "@PAGE\n    add x0, x0, dit_str_"
+cg_wf_3:        .asciz "@PAGEOFF\n    adrp x1, dit_str_"
+cg_wf_4:        .asciz "@PAGE\n    add x1, x1, dit_str_"
+cg_wf_5:        .asciz "@PAGEOFF\n    mov x2, #"
+cg_wf_6:        .asciz "\n    bl _dit_write_file\n    mov w0, #0\n"
+cg_wr_helper:   .asciz "\n_dit_write_file:\n    stp x29, x30, [sp, #-32]!\n    mov x29, sp\n    stp x19, x20, [sp, #16]\n    mov x19, x1\n    mov x20, x2\n    mov x1, #0x0601\n    mov x2, #0x01a4\n    mov x16, #5\n    svc #0x80\n    b.cs .Lwf_hd\n    mov x9, x0\n    mov x1, x19\n    mov x2, x20\n    mov x16, #4\n    svc #0x80\n    mov x0, x9\n    mov x16, #6\n    svc #0x80\n.Lwf_hd:\n    ldp x19, x20, [sp, #16]\n    ldp x29, x30, [sp], #32\n    ret\n"
 cg_cat_helper:  .asciz "\n_dit_cat_file:\n    stp x29, x30, [sp, #-16]!\n    mov x29, sp\n    sub sp, sp, #4096\n    mov x1, #0\n    mov x2, #0\n    mov x16, #5\n    svc #0x80\n    b.cs .Lcf_done\n    mov x9, x0\n.Lcf_rd:\n    mov x0, x9\n    mov x1, sp\n    mov x2, #4096\n    mov x16, #3\n    svc #0x80\n    b.cs .Lcf_cl\n    cbz x0, .Lcf_cl\n    mov x2, x0\n    mov x0, #1\n    mov x1, sp\n    mov x16, #4\n    svc #0x80\n    b .Lcf_rd\n.Lcf_cl:\n    mov x0, x9\n    mov x16, #6\n    svc #0x80\n.Lcf_done:\n    add sp, sp, #4096\n    ldp x29, x30, [sp], #16\n    ret\n"
 cg_wr_1:        .asciz "    mov x0, #1\n    adrp x1, dit_str_"
 cg_wr_2:        .asciz "@PAGE\n    add x1, x1, dit_str_"
@@ -4653,7 +4882,7 @@ cg_op_cdiv7:    .asciz ":\n    mov w0, #0\n    mov w1, #0\n.Lend_cd_"
 
 .section __TEXT,__const
 .align 2
-msg_version:    .ascii "dit 1.1.0-alpha (arm64-apple-darwin)\n"
+msg_version:    .ascii "dit 1.2.0-alpha (arm64-apple-darwin)\n"
 .equ msg_version_len, . - msg_version
 
 msg_usage:      .ascii "dit v0.6 — AI-Native Compact Language (ARM64 Assembly Bootstrap)\nusage:\n  dit check   [--json] [file.dt]\n  dit map     [file.dt]\n  dit show    <id> [file.dt]\n  dit compact [file.dt]\n  dit expand  [file.dtu]\n  dit render  [file.dt] [file.dt.map]\n  dit pack    [--map out.dt.map] [file.rs]\n  dit compile [file.dt]\n  dit test    [file.dt]\n  dit guide\n  dit version\n  dit help\n"
@@ -4690,6 +4919,7 @@ err_has_time:   .space 1
 has_main_flag:  .space 1
 need_pi_flag:   .space 1
 need_cat_flag:  .space 1
+need_wr_flag:   .space 1
 .align 4
 str_pool_ptr:   .space 8
 str_pool:       .space 8192
