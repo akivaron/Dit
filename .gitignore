@@ -4,3 +4,5 @@ build/
 *.s
 !src/dit.s
 !tools/dit-watch.s
+__pycache__/
+*.pyc

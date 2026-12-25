@@ -808,8 +808,8 @@ grep -q '@dit_muldiv64' "$TMP/sc_kK.ll"
 ok "self-hosted ditc compiles k (RAII scope) and K (64-bit mul-div) under clang -O3"
 
 # 63. Minimal zero-dependency LSP server (tools/dit-lsp.py) & module helper (tools/dit-pkg.sh)
-python3 -m py_compile tools/dit-lsp.py
-python3 tools/dit-lsp.py --help > /dev/null
+python3 -B -c "import ast; ast.parse(open('tools/dit-lsp.py').read())"
+python3 -B tools/dit-lsp.py --help > /dev/null
 ok "tools/dit-lsp.py compiles cleanly and handles --help"
 
 sh tools/dit-pkg.sh list | grep -q 'std/string.dt'
@@ -951,5 +951,30 @@ clang -O3 -x ir "$TMP/ditc_big.ll" -o "$TMP/ditc_big"
 out=$("$TMP/ditc_big")
 [ "$out" = "42" ]
 ok "self-hosted ditc.ll dynamic calloc/realloc heap grows past 256 KB (H#200000 -> 42)"
+
+# 74. Self-hosted ditc exits non-zero (rc=2) directly on missing @i/@f/@t/@n effects
+rc=0; printf '%s\n' 'f0 >v p #1' | "$TMP/ditc_heap" > "$TMP/ditc_ei.out" || rc=$?
+[ "$rc" -eq 2 ] && grep -q 'ERROR: missing required effect @i' "$TMP/ditc_ei.out"
+rc=0; printf '%s\n' 'f0 >v R"examples/hello.dt"' | "$TMP/ditc_heap" > "$TMP/ditc_ef.out" || rc=$?
+[ "$rc" -eq 2 ] && grep -q 'ERROR: missing required effect @f' "$TMP/ditc_ef.out"
+rc=0; printf '%s\n' 'f0 >v T' | "$TMP/ditc_heap" > "$TMP/ditc_et.out" || rc=$?
+[ "$rc" -eq 2 ] && grep -q 'ERROR: missing required effect @t' "$TMP/ditc_et.out"
+rc=0; printf '%s\n' 'f0 >v N' | "$TMP/ditc_heap" > "$TMP/ditc_en.out" || rc=$?
+[ "$rc" -eq 2 ] && grep -q 'ERROR: missing required effect @n' "$TMP/ditc_en.out"
+ok "self-hosted ditc exits non-zero (exit 2) directly on missing @i/@f/@t/@n effects"
+
+# 75. std/hashmap.dt auto-resizes transparently from cap=4 across 50 keys
+cat > "$TMP/hm_resize.dt" <<'EOF'
+u std/hashmap.dt +20
+f0 >v@i S L0 c20 #4 S L1 #0 S W < 1 #50 S c21 0 - 1 #10 * 1 #7 L1 + 1 #1 S c21 0 #0 #888 S L2 #0 S L1 #0 S W < 1 #50 S L3 ~ = 1 #10 #888 * 1 #7 S ~ ! c22 0 - 1 #10 3 S L2 + 2 #1 #0 #0 L1 + 1 #1 S p 2 p c22 0 #0
+EOF
+"$DIT" check --json "$TMP/hm_resize.dt" | grep -q '"ok":true'
+sh tools/dit-run.sh "$TMP/hm_resize.dt" | tail -n 2 > "$TMP/hm_resize.out"
+cat > "$TMP/hm_resize.exp" <<'EOF'
+0
+888
+EOF
+diff -u "$TMP/hm_resize.exp" "$TMP/hm_resize.out"
+ok "std/hashmap.dt auto-resizes from cap=4 across 50 keys (0 mismatches, overwrite=888)"
 
 echo "All $pass tests passed."

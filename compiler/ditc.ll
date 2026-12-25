@@ -8554,20 +8554,22 @@ Lthen_442:
   call i32 @putchar(i32 64)
   call i32 @putchar(i32 105)
   call i32 @putchar(i32 10)
+  %t443 = add i32 0, -1
+  %t444 = call i32 @dit_alloc(i32 %t443)
   br label %Lend_442
 Lelse_442:
   br label %Lend_442
 Lend_442:
-  %t443 = phi i32 [ 0, %Lthen_442 ], [ 0, %Lelse_442 ]
-  %t444 = load i32, ptr %s0
-  %t445 = add i32 0, 0
-  %t446 = call i32 @dit_f3(i32 %t444, i32 %t445)
-  store i32 %t446, ptr %s3
+  %t445 = phi i32 [ 0, %Lthen_442 ], [ 0, %Lelse_442 ]
+  %t446 = load i32, ptr %s0
+  %t447 = add i32 0, 0
+  %t448 = call i32 @dit_f3(i32 %t446, i32 %t447)
+  store i32 %t448, ptr %s3
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
-  %t447 = load i32, ptr %s0
-  %t448 = load i32, ptr %s3
-  %t449 = call i32 @dit_f5(i32 %t447, i32 %t448)
+  %t449 = load i32, ptr %s0
+  %t450 = load i32, ptr %s3
+  %t451 = call i32 @dit_f5(i32 %t449, i32 %t450)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 61)
   call i32 @putchar(i32 32)
@@ -8591,35 +8593,35 @@ Lend_442:
   call i32 @putchar(i32 40)
   call i32 @putchar(i32 41)
   call i32 @putchar(i32 10)
-  %t450 = load i32, ptr %s3
+  %t452 = load i32, ptr %s3
   br label %Lend_425
 Lelse_425:
-  %t451 = load i32, ptr %s2
-  %t452 = add i32 0, 119
-  %t453 = icmp eq i32 %t451, %t452
-  %t454 = zext i1 %t453 to i32
-  %t455 = icmp ne i32 %t454, 0
-  br i1 %t455, label %Lthen_455, label %Lelse_455
-Lthen_455:
-  %t456 = load i32, ptr %s0
-  %t457 = add i32 %t456, 7
-  %t458 = call ptr @dit_ptr(i32 %t457)
-  %t459 = load i32, ptr %t458
-  %t460 = load i32, ptr %s0
-  %t461 = add i32 %t460, 7
-  %t462 = call ptr @dit_ptr(i32 %t461)
-  %t463 = load i32, ptr %t462
-  %t464 = add i32 0, 2
-  %t465 = sdiv i32 %t463, %t464
+  %t453 = load i32, ptr %s2
+  %t454 = add i32 0, 119
+  %t455 = icmp eq i32 %t453, %t454
+  %t456 = zext i1 %t455 to i32
+  %t457 = icmp ne i32 %t456, 0
+  br i1 %t457, label %Lthen_457, label %Lelse_457
+Lthen_457:
+  %t458 = load i32, ptr %s0
+  %t459 = add i32 %t458, 7
+  %t460 = call ptr @dit_ptr(i32 %t459)
+  %t461 = load i32, ptr %t460
+  %t462 = load i32, ptr %s0
+  %t463 = add i32 %t462, 7
+  %t464 = call ptr @dit_ptr(i32 %t463)
+  %t465 = load i32, ptr %t464
   %t466 = add i32 0, 2
-  %t467 = mul i32 %t465, %t466
-  %t468 = sub i32 %t459, %t467
-  %t469 = add i32 0, 0
-  %t470 = icmp eq i32 %t468, %t469
-  %t471 = zext i1 %t470 to i32
-  %t472 = icmp ne i32 %t471, 0
-  br i1 %t472, label %Lthen_472, label %Lelse_472
-Lthen_472:
+  %t467 = sdiv i32 %t465, %t466
+  %t468 = add i32 0, 2
+  %t469 = mul i32 %t467, %t468
+  %t470 = sub i32 %t461, %t469
+  %t471 = add i32 0, 0
+  %t472 = icmp eq i32 %t470, %t471
+  %t473 = zext i1 %t472 to i32
+  %t474 = icmp ne i32 %t473, 0
+  br i1 %t474, label %Lthen_474, label %Lelse_474
+Lthen_474:
   call i32 @putchar(i32 69)
   call i32 @putchar(i32 82)
   call i32 @putchar(i32 82)
@@ -8654,15 +8656,17 @@ Lthen_472:
   call i32 @putchar(i32 64)
   call i32 @putchar(i32 105)
   call i32 @putchar(i32 10)
-  br label %Lend_472
-Lelse_472:
-  br label %Lend_472
-Lend_472:
-  %t473 = phi i32 [ 0, %Lthen_472 ], [ 0, %Lelse_472 ]
-  %t474 = load i32, ptr %s0
-  %t475 = add i32 0, 0
-  %t476 = call i32 @dit_f1(i32 %t474, i32 %t475)
-  store i32 %t476, ptr %s5
+  %t475 = add i32 0, -1
+  %t476 = call i32 @dit_alloc(i32 %t475)
+  br label %Lend_474
+Lelse_474:
+  br label %Lend_474
+Lend_474:
+  %t477 = phi i32 [ 0, %Lthen_474 ], [ 0, %Lelse_474 ]
+  %t478 = load i32, ptr %s0
+  %t479 = add i32 0, 0
+  %t480 = call i32 @dit_f1(i32 %t478, i32 %t479)
+  store i32 %t480, ptr %s5
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 99)
@@ -8687,20 +8691,20 @@ Lend_472:
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
   call i32 @putchar(i32 32)
-  %t477 = load i32, ptr %s0
-  %t478 = load i32, ptr %s5
-  %t479 = call i32 @dit_f5(i32 %t477, i32 %t478)
+  %t481 = load i32, ptr %s0
+  %t482 = load i32, ptr %s5
+  %t483 = call i32 @dit_f5(i32 %t481, i32 %t482)
   call i32 @putchar(i32 41)
   call i32 @putchar(i32 10)
-  %t480 = load i32, ptr %s0
-  %t481 = add i32 0, 0
-  %t482 = call i32 @dit_f3(i32 %t480, i32 %t481)
-  store i32 %t482, ptr %s3
+  %t484 = load i32, ptr %s0
+  %t485 = add i32 0, 0
+  %t486 = call i32 @dit_f3(i32 %t484, i32 %t485)
+  store i32 %t486, ptr %s3
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
-  %t483 = load i32, ptr %s0
-  %t484 = load i32, ptr %s3
-  %t485 = call i32 @dit_f5(i32 %t483, i32 %t484)
+  %t487 = load i32, ptr %s0
+  %t488 = load i32, ptr %s3
+  %t489 = call i32 @dit_f5(i32 %t487, i32 %t488)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 61)
   call i32 @putchar(i32 32)
@@ -8717,35 +8721,35 @@ Lend_472:
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 48)
   call i32 @putchar(i32 10)
-  %t486 = load i32, ptr %s3
-  br label %Lend_455
-Lelse_455:
-  %t487 = load i32, ptr %s2
-  %t488 = add i32 0, 112
-  %t489 = icmp eq i32 %t487, %t488
-  %t490 = zext i1 %t489 to i32
-  %t491 = icmp ne i32 %t490, 0
-  br i1 %t491, label %Lthen_491, label %Lelse_491
-Lthen_491:
-  %t492 = load i32, ptr %s0
-  %t493 = add i32 %t492, 7
-  %t494 = call ptr @dit_ptr(i32 %t493)
-  %t495 = load i32, ptr %t494
+  %t490 = load i32, ptr %s3
+  br label %Lend_457
+Lelse_457:
+  %t491 = load i32, ptr %s2
+  %t492 = add i32 0, 112
+  %t493 = icmp eq i32 %t491, %t492
+  %t494 = zext i1 %t493 to i32
+  %t495 = icmp ne i32 %t494, 0
+  br i1 %t495, label %Lthen_495, label %Lelse_495
+Lthen_495:
   %t496 = load i32, ptr %s0
   %t497 = add i32 %t496, 7
   %t498 = call ptr @dit_ptr(i32 %t497)
   %t499 = load i32, ptr %t498
-  %t500 = add i32 0, 2
-  %t501 = sdiv i32 %t499, %t500
-  %t502 = add i32 0, 2
-  %t503 = mul i32 %t501, %t502
-  %t504 = sub i32 %t495, %t503
-  %t505 = add i32 0, 0
-  %t506 = icmp eq i32 %t504, %t505
-  %t507 = zext i1 %t506 to i32
-  %t508 = icmp ne i32 %t507, 0
-  br i1 %t508, label %Lthen_508, label %Lelse_508
-Lthen_508:
+  %t500 = load i32, ptr %s0
+  %t501 = add i32 %t500, 7
+  %t502 = call ptr @dit_ptr(i32 %t501)
+  %t503 = load i32, ptr %t502
+  %t504 = add i32 0, 2
+  %t505 = sdiv i32 %t503, %t504
+  %t506 = add i32 0, 2
+  %t507 = mul i32 %t505, %t506
+  %t508 = sub i32 %t499, %t507
+  %t509 = add i32 0, 0
+  %t510 = icmp eq i32 %t508, %t509
+  %t511 = zext i1 %t510 to i32
+  %t512 = icmp ne i32 %t511, 0
+  br i1 %t512, label %Lthen_512, label %Lelse_512
+Lthen_512:
   call i32 @putchar(i32 69)
   call i32 @putchar(i32 82)
   call i32 @putchar(i32 82)
@@ -8780,15 +8784,17 @@ Lthen_508:
   call i32 @putchar(i32 64)
   call i32 @putchar(i32 105)
   call i32 @putchar(i32 10)
-  br label %Lend_508
-Lelse_508:
-  br label %Lend_508
-Lend_508:
-  %t509 = phi i32 [ 0, %Lthen_508 ], [ 0, %Lelse_508 ]
-  %t510 = load i32, ptr %s0
-  %t511 = add i32 0, 0
-  %t512 = call i32 @dit_f1(i32 %t510, i32 %t511)
-  store i32 %t512, ptr %s5
+  %t513 = add i32 0, -1
+  %t514 = call i32 @dit_alloc(i32 %t513)
+  br label %Lend_512
+Lelse_512:
+  br label %Lend_512
+Lend_512:
+  %t515 = phi i32 [ 0, %Lthen_512 ], [ 0, %Lelse_512 ]
+  %t516 = load i32, ptr %s0
+  %t517 = add i32 0, 0
+  %t518 = call i32 @dit_f1(i32 %t516, i32 %t517)
+  store i32 %t518, ptr %s5
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 99)
@@ -8818,20 +8824,20 @@ Lend_508:
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
   call i32 @putchar(i32 32)
-  %t513 = load i32, ptr %s0
-  %t514 = load i32, ptr %s5
-  %t515 = call i32 @dit_f5(i32 %t513, i32 %t514)
+  %t519 = load i32, ptr %s0
+  %t520 = load i32, ptr %s5
+  %t521 = call i32 @dit_f5(i32 %t519, i32 %t520)
   call i32 @putchar(i32 41)
   call i32 @putchar(i32 10)
-  %t516 = load i32, ptr %s0
-  %t517 = add i32 0, 0
-  %t518 = call i32 @dit_f3(i32 %t516, i32 %t517)
-  store i32 %t518, ptr %s3
+  %t522 = load i32, ptr %s0
+  %t523 = add i32 0, 0
+  %t524 = call i32 @dit_f3(i32 %t522, i32 %t523)
+  store i32 %t524, ptr %s3
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
-  %t519 = load i32, ptr %s0
-  %t520 = load i32, ptr %s3
-  %t521 = call i32 @dit_f5(i32 %t519, i32 %t520)
+  %t525 = load i32, ptr %s0
+  %t526 = load i32, ptr %s3
+  %t527 = call i32 @dit_f5(i32 %t525, i32 %t526)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 61)
   call i32 @putchar(i32 32)
@@ -8848,87 +8854,89 @@ Lend_508:
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 48)
   call i32 @putchar(i32 10)
-  %t522 = load i32, ptr %s3
-  br label %Lend_491
-Lelse_491:
-  %t523 = load i32, ptr %s2
-  %t524 = add i32 0, 84
-  %t525 = icmp eq i32 %t523, %t524
-  %t526 = zext i1 %t525 to i32
-  %t527 = icmp ne i32 %t526, 0
-  br i1 %t527, label %Lthen_527, label %Lelse_527
-Lthen_527:
-  %t528 = load i32, ptr %s0
-  %t529 = add i32 %t528, 7
-  %t530 = call ptr @dit_ptr(i32 %t529)
-  %t531 = load i32, ptr %t530
-  %t532 = add i32 0, 4
-  %t533 = sdiv i32 %t531, %t532
+  %t528 = load i32, ptr %s3
+  br label %Lend_495
+Lelse_495:
+  %t529 = load i32, ptr %s2
+  %t530 = add i32 0, 84
+  %t531 = icmp eq i32 %t529, %t530
+  %t532 = zext i1 %t531 to i32
+  %t533 = icmp ne i32 %t532, 0
+  br i1 %t533, label %Lthen_533, label %Lelse_533
+Lthen_533:
   %t534 = load i32, ptr %s0
   %t535 = add i32 %t534, 7
   %t536 = call ptr @dit_ptr(i32 %t535)
   %t537 = load i32, ptr %t536
   %t538 = add i32 0, 4
   %t539 = sdiv i32 %t537, %t538
-  %t540 = add i32 0, 2
-  %t541 = sdiv i32 %t539, %t540
-  %t542 = add i32 0, 2
-  %t543 = mul i32 %t541, %t542
-  %t544 = sub i32 %t533, %t543
-  %t545 = add i32 0, 0
-  %t546 = icmp eq i32 %t544, %t545
-  %t547 = zext i1 %t546 to i32
-  %t548 = icmp ne i32 %t547, 0
-  br i1 %t548, label %Lthen_548, label %Lelse_548
-Lthen_548:
-  call i32 @putchar(i32 69)
-  call i32 @putchar(i32 82)
-  call i32 @putchar(i32 82)
-  call i32 @putchar(i32 79)
-  call i32 @putchar(i32 82)
-  call i32 @putchar(i32 58)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 109)
-  call i32 @putchar(i32 105)
-  call i32 @putchar(i32 115)
-  call i32 @putchar(i32 115)
-  call i32 @putchar(i32 105)
-  call i32 @putchar(i32 110)
-  call i32 @putchar(i32 103)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 114)
-  call i32 @putchar(i32 101)
-  call i32 @putchar(i32 113)
-  call i32 @putchar(i32 117)
-  call i32 @putchar(i32 105)
-  call i32 @putchar(i32 114)
-  call i32 @putchar(i32 101)
-  call i32 @putchar(i32 100)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 101)
-  call i32 @putchar(i32 102)
-  call i32 @putchar(i32 102)
-  call i32 @putchar(i32 101)
-  call i32 @putchar(i32 99)
-  call i32 @putchar(i32 116)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 64)
-  call i32 @putchar(i32 116)
-  call i32 @putchar(i32 10)
-  br label %Lend_548
-Lelse_548:
-  br label %Lend_548
-Lend_548:
-  %t549 = phi i32 [ 0, %Lthen_548 ], [ 0, %Lelse_548 ]
-  %t550 = load i32, ptr %s0
+  %t540 = load i32, ptr %s0
+  %t541 = add i32 %t540, 7
+  %t542 = call ptr @dit_ptr(i32 %t541)
+  %t543 = load i32, ptr %t542
+  %t544 = add i32 0, 4
+  %t545 = sdiv i32 %t543, %t544
+  %t546 = add i32 0, 2
+  %t547 = sdiv i32 %t545, %t546
+  %t548 = add i32 0, 2
+  %t549 = mul i32 %t547, %t548
+  %t550 = sub i32 %t539, %t549
   %t551 = add i32 0, 0
-  %t552 = call i32 @dit_f3(i32 %t550, i32 %t551)
-  store i32 %t552, ptr %s4
+  %t552 = icmp eq i32 %t550, %t551
+  %t553 = zext i1 %t552 to i32
+  %t554 = icmp ne i32 %t553, 0
+  br i1 %t554, label %Lthen_554, label %Lelse_554
+Lthen_554:
+  call i32 @putchar(i32 69)
+  call i32 @putchar(i32 82)
+  call i32 @putchar(i32 82)
+  call i32 @putchar(i32 79)
+  call i32 @putchar(i32 82)
+  call i32 @putchar(i32 58)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 109)
+  call i32 @putchar(i32 105)
+  call i32 @putchar(i32 115)
+  call i32 @putchar(i32 115)
+  call i32 @putchar(i32 105)
+  call i32 @putchar(i32 110)
+  call i32 @putchar(i32 103)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 114)
+  call i32 @putchar(i32 101)
+  call i32 @putchar(i32 113)
+  call i32 @putchar(i32 117)
+  call i32 @putchar(i32 105)
+  call i32 @putchar(i32 114)
+  call i32 @putchar(i32 101)
+  call i32 @putchar(i32 100)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 101)
+  call i32 @putchar(i32 102)
+  call i32 @putchar(i32 102)
+  call i32 @putchar(i32 101)
+  call i32 @putchar(i32 99)
+  call i32 @putchar(i32 116)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 64)
+  call i32 @putchar(i32 116)
+  call i32 @putchar(i32 10)
+  %t555 = add i32 0, -1
+  %t556 = call i32 @dit_alloc(i32 %t555)
+  br label %Lend_554
+Lelse_554:
+  br label %Lend_554
+Lend_554:
+  %t557 = phi i32 [ 0, %Lthen_554 ], [ 0, %Lelse_554 ]
+  %t558 = load i32, ptr %s0
+  %t559 = add i32 0, 0
+  %t560 = call i32 @dit_f3(i32 %t558, i32 %t559)
+  store i32 %t560, ptr %s4
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
-  %t553 = load i32, ptr %s0
-  %t554 = load i32, ptr %s4
-  %t555 = call i32 @dit_f5(i32 %t553, i32 %t554)
+  %t561 = load i32, ptr %s0
+  %t562 = load i32, ptr %s4
+  %t563 = call i32 @dit_f5(i32 %t561, i32 %t562)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 61)
   call i32 @putchar(i32 32)
@@ -8957,15 +8965,15 @@ Lend_548:
   call i32 @putchar(i32 108)
   call i32 @putchar(i32 41)
   call i32 @putchar(i32 10)
-  %t556 = load i32, ptr %s0
-  %t557 = add i32 0, 0
-  %t558 = call i32 @dit_f3(i32 %t556, i32 %t557)
-  store i32 %t558, ptr %s3
+  %t564 = load i32, ptr %s0
+  %t565 = add i32 0, 0
+  %t566 = call i32 @dit_f3(i32 %t564, i32 %t565)
+  store i32 %t566, ptr %s3
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
-  %t559 = load i32, ptr %s0
-  %t560 = load i32, ptr %s3
-  %t561 = call i32 @dit_f5(i32 %t559, i32 %t560)
+  %t567 = load i32, ptr %s0
+  %t568 = load i32, ptr %s3
+  %t569 = call i32 @dit_f5(i32 %t567, i32 %t568)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 61)
   call i32 @putchar(i32 32)
@@ -8979,9 +8987,9 @@ Lend_548:
   call i32 @putchar(i32 54)
   call i32 @putchar(i32 52)
   call i32 @putchar(i32 32)
-  %t562 = load i32, ptr %s0
-  %t563 = load i32, ptr %s4
-  %t564 = call i32 @dit_f5(i32 %t562, i32 %t563)
+  %t570 = load i32, ptr %s0
+  %t571 = load i32, ptr %s4
+  %t572 = call i32 @dit_f5(i32 %t570, i32 %t571)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 116)
   call i32 @putchar(i32 111)
@@ -8990,39 +8998,39 @@ Lend_548:
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
   call i32 @putchar(i32 10)
-  %t565 = load i32, ptr %s3
-  br label %Lend_527
-Lelse_527:
-  %t566 = load i32, ptr %s2
-  %t567 = add i32 0, 78
-  %t568 = icmp eq i32 %t566, %t567
-  %t569 = zext i1 %t568 to i32
-  %t570 = icmp ne i32 %t569, 0
-  br i1 %t570, label %Lthen_570, label %Lelse_570
-Lthen_570:
-  %t571 = load i32, ptr %s0
-  %t572 = add i32 %t571, 7
-  %t573 = call ptr @dit_ptr(i32 %t572)
-  %t574 = load i32, ptr %t573
-  %t575 = add i32 0, 8
-  %t576 = sdiv i32 %t574, %t575
-  %t577 = load i32, ptr %s0
-  %t578 = add i32 %t577, 7
-  %t579 = call ptr @dit_ptr(i32 %t578)
-  %t580 = load i32, ptr %t579
-  %t581 = add i32 0, 8
-  %t582 = sdiv i32 %t580, %t581
-  %t583 = add i32 0, 2
+  %t573 = load i32, ptr %s3
+  br label %Lend_533
+Lelse_533:
+  %t574 = load i32, ptr %s2
+  %t575 = add i32 0, 78
+  %t576 = icmp eq i32 %t574, %t575
+  %t577 = zext i1 %t576 to i32
+  %t578 = icmp ne i32 %t577, 0
+  br i1 %t578, label %Lthen_578, label %Lelse_578
+Lthen_578:
+  %t579 = load i32, ptr %s0
+  %t580 = add i32 %t579, 7
+  %t581 = call ptr @dit_ptr(i32 %t580)
+  %t582 = load i32, ptr %t581
+  %t583 = add i32 0, 8
   %t584 = sdiv i32 %t582, %t583
-  %t585 = add i32 0, 2
-  %t586 = mul i32 %t584, %t585
-  %t587 = sub i32 %t576, %t586
-  %t588 = add i32 0, 0
-  %t589 = icmp eq i32 %t587, %t588
-  %t590 = zext i1 %t589 to i32
-  %t591 = icmp ne i32 %t590, 0
-  br i1 %t591, label %Lthen_591, label %Lelse_591
-Lthen_591:
+  %t585 = load i32, ptr %s0
+  %t586 = add i32 %t585, 7
+  %t587 = call ptr @dit_ptr(i32 %t586)
+  %t588 = load i32, ptr %t587
+  %t589 = add i32 0, 8
+  %t590 = sdiv i32 %t588, %t589
+  %t591 = add i32 0, 2
+  %t592 = sdiv i32 %t590, %t591
+  %t593 = add i32 0, 2
+  %t594 = mul i32 %t592, %t593
+  %t595 = sub i32 %t584, %t594
+  %t596 = add i32 0, 0
+  %t597 = icmp eq i32 %t595, %t596
+  %t598 = zext i1 %t597 to i32
+  %t599 = icmp ne i32 %t598, 0
+  br i1 %t599, label %Lthen_599, label %Lelse_599
+Lthen_599:
   call i32 @putchar(i32 69)
   call i32 @putchar(i32 82)
   call i32 @putchar(i32 82)
@@ -9057,20 +9065,22 @@ Lthen_591:
   call i32 @putchar(i32 64)
   call i32 @putchar(i32 110)
   call i32 @putchar(i32 10)
-  br label %Lend_591
-Lelse_591:
-  br label %Lend_591
-Lend_591:
-  %t592 = phi i32 [ 0, %Lthen_591 ], [ 0, %Lelse_591 ]
-  %t593 = load i32, ptr %s0
-  %t594 = add i32 0, 0
-  %t595 = call i32 @dit_f3(i32 %t593, i32 %t594)
-  store i32 %t595, ptr %s3
+  %t600 = add i32 0, -1
+  %t601 = call i32 @dit_alloc(i32 %t600)
+  br label %Lend_599
+Lelse_599:
+  br label %Lend_599
+Lend_599:
+  %t602 = phi i32 [ 0, %Lthen_599 ], [ 0, %Lelse_599 ]
+  %t603 = load i32, ptr %s0
+  %t604 = add i32 0, 0
+  %t605 = call i32 @dit_f3(i32 %t603, i32 %t604)
+  store i32 %t605, ptr %s3
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
-  %t596 = load i32, ptr %s0
-  %t597 = load i32, ptr %s3
-  %t598 = call i32 @dit_f5(i32 %t596, i32 %t597)
+  %t606 = load i32, ptr %s0
+  %t607 = load i32, ptr %s3
+  %t608 = call i32 @dit_f5(i32 %t606, i32 %t607)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 61)
   call i32 @putchar(i32 32)
@@ -9100,39 +9110,39 @@ Lend_591:
   call i32 @putchar(i32 40)
   call i32 @putchar(i32 41)
   call i32 @putchar(i32 10)
-  %t599 = load i32, ptr %s3
-  br label %Lend_570
-Lelse_570:
-  %t600 = load i32, ptr %s2
-  %t601 = add i32 0, 90
-  %t602 = icmp eq i32 %t600, %t601
-  %t603 = zext i1 %t602 to i32
-  %t604 = icmp ne i32 %t603, 0
-  br i1 %t604, label %Lthen_604, label %Lelse_604
-Lthen_604:
-  %t605 = load i32, ptr %s0
-  %t606 = add i32 %t605, 7
-  %t607 = call ptr @dit_ptr(i32 %t606)
-  %t608 = load i32, ptr %t607
-  %t609 = add i32 0, 8
-  %t610 = sdiv i32 %t608, %t609
-  %t611 = load i32, ptr %s0
-  %t612 = add i32 %t611, 7
-  %t613 = call ptr @dit_ptr(i32 %t612)
-  %t614 = load i32, ptr %t613
-  %t615 = add i32 0, 8
-  %t616 = sdiv i32 %t614, %t615
-  %t617 = add i32 0, 2
-  %t618 = sdiv i32 %t616, %t617
-  %t619 = add i32 0, 2
-  %t620 = mul i32 %t618, %t619
-  %t621 = sub i32 %t610, %t620
-  %t622 = add i32 0, 0
-  %t623 = icmp eq i32 %t621, %t622
-  %t624 = zext i1 %t623 to i32
-  %t625 = icmp ne i32 %t624, 0
-  br i1 %t625, label %Lthen_625, label %Lelse_625
-Lthen_625:
+  %t609 = load i32, ptr %s3
+  br label %Lend_578
+Lelse_578:
+  %t610 = load i32, ptr %s2
+  %t611 = add i32 0, 90
+  %t612 = icmp eq i32 %t610, %t611
+  %t613 = zext i1 %t612 to i32
+  %t614 = icmp ne i32 %t613, 0
+  br i1 %t614, label %Lthen_614, label %Lelse_614
+Lthen_614:
+  %t615 = load i32, ptr %s0
+  %t616 = add i32 %t615, 7
+  %t617 = call ptr @dit_ptr(i32 %t616)
+  %t618 = load i32, ptr %t617
+  %t619 = add i32 0, 8
+  %t620 = sdiv i32 %t618, %t619
+  %t621 = load i32, ptr %s0
+  %t622 = add i32 %t621, 7
+  %t623 = call ptr @dit_ptr(i32 %t622)
+  %t624 = load i32, ptr %t623
+  %t625 = add i32 0, 8
+  %t626 = sdiv i32 %t624, %t625
+  %t627 = add i32 0, 2
+  %t628 = sdiv i32 %t626, %t627
+  %t629 = add i32 0, 2
+  %t630 = mul i32 %t628, %t629
+  %t631 = sub i32 %t620, %t630
+  %t632 = add i32 0, 0
+  %t633 = icmp eq i32 %t631, %t632
+  %t634 = zext i1 %t633 to i32
+  %t635 = icmp ne i32 %t634, 0
+  br i1 %t635, label %Lthen_635, label %Lelse_635
+Lthen_635:
   call i32 @putchar(i32 69)
   call i32 @putchar(i32 82)
   call i32 @putchar(i32 82)
@@ -9167,15 +9177,17 @@ Lthen_625:
   call i32 @putchar(i32 64)
   call i32 @putchar(i32 110)
   call i32 @putchar(i32 10)
-  br label %Lend_625
-Lelse_625:
-  br label %Lend_625
-Lend_625:
-  %t626 = phi i32 [ 0, %Lthen_625 ], [ 0, %Lelse_625 ]
-  %t627 = load i32, ptr %s0
-  %t628 = add i32 0, 0
-  %t629 = call i32 @dit_f1(i32 %t627, i32 %t628)
-  store i32 %t629, ptr %s5
+  %t636 = add i32 0, -1
+  %t637 = call i32 @dit_alloc(i32 %t636)
+  br label %Lend_635
+Lelse_635:
+  br label %Lend_635
+Lend_635:
+  %t638 = phi i32 [ 0, %Lthen_635 ], [ 0, %Lelse_635 ]
+  %t639 = load i32, ptr %s0
+  %t640 = add i32 0, 0
+  %t641 = call i32 @dit_f1(i32 %t639, i32 %t640)
+  store i32 %t641, ptr %s5
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 99)
@@ -9208,65 +9220,65 @@ Lend_625:
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
   call i32 @putchar(i32 32)
-  %t630 = load i32, ptr %s0
-  %t631 = load i32, ptr %s5
-  %t632 = call i32 @dit_f5(i32 %t630, i32 %t631)
+  %t642 = load i32, ptr %s0
+  %t643 = load i32, ptr %s5
+  %t644 = call i32 @dit_f5(i32 %t642, i32 %t643)
   call i32 @putchar(i32 41)
   call i32 @putchar(i32 10)
-  %t633 = load i32, ptr %s0
-  %t634 = add i32 0, 0
-  %t635 = call i32 @dit_f3(i32 %t633, i32 %t634)
-  store i32 %t635, ptr %s3
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 32)
-  %t636 = load i32, ptr %s0
-  %t637 = load i32, ptr %s3
-  %t638 = call i32 @dit_f5(i32 %t636, i32 %t637)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 61)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 97)
-  call i32 @putchar(i32 100)
-  call i32 @putchar(i32 100)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 105)
-  call i32 @putchar(i32 51)
-  call i32 @putchar(i32 50)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 48)
-  call i32 @putchar(i32 44)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 48)
-  call i32 @putchar(i32 10)
-  %t639 = load i32, ptr %s3
-  br label %Lend_604
-Lelse_604:
-  %t640 = load i32, ptr %s2
-  %t641 = add i32 0, 73
-  %t642 = icmp eq i32 %t640, %t641
-  %t643 = zext i1 %t642 to i32
-  %t644 = icmp ne i32 %t643, 0
-  br i1 %t644, label %Lthen_644, label %Lelse_644
-Lthen_644:
   %t645 = load i32, ptr %s0
-  %t646 = add i32 %t645, 7
-  %t647 = call ptr @dit_ptr(i32 %t646)
-  %t648 = load i32, ptr %t647
-  %t649 = load i32, ptr %s0
-  %t650 = add i32 %t649, 7
-  %t651 = call ptr @dit_ptr(i32 %t650)
-  %t652 = load i32, ptr %t651
-  %t653 = add i32 0, 2
-  %t654 = sdiv i32 %t652, %t653
-  %t655 = add i32 0, 2
-  %t656 = mul i32 %t654, %t655
-  %t657 = sub i32 %t648, %t656
-  %t658 = add i32 0, 0
-  %t659 = icmp eq i32 %t657, %t658
-  %t660 = zext i1 %t659 to i32
-  %t661 = icmp ne i32 %t660, 0
-  br i1 %t661, label %Lthen_661, label %Lelse_661
-Lthen_661:
+  %t646 = add i32 0, 0
+  %t647 = call i32 @dit_f3(i32 %t645, i32 %t646)
+  store i32 %t647, ptr %s3
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 32)
+  %t648 = load i32, ptr %s0
+  %t649 = load i32, ptr %s3
+  %t650 = call i32 @dit_f5(i32 %t648, i32 %t649)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 61)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 97)
+  call i32 @putchar(i32 100)
+  call i32 @putchar(i32 100)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 105)
+  call i32 @putchar(i32 51)
+  call i32 @putchar(i32 50)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 48)
+  call i32 @putchar(i32 44)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 48)
+  call i32 @putchar(i32 10)
+  %t651 = load i32, ptr %s3
+  br label %Lend_614
+Lelse_614:
+  %t652 = load i32, ptr %s2
+  %t653 = add i32 0, 73
+  %t654 = icmp eq i32 %t652, %t653
+  %t655 = zext i1 %t654 to i32
+  %t656 = icmp ne i32 %t655, 0
+  br i1 %t656, label %Lthen_656, label %Lelse_656
+Lthen_656:
+  %t657 = load i32, ptr %s0
+  %t658 = add i32 %t657, 7
+  %t659 = call ptr @dit_ptr(i32 %t658)
+  %t660 = load i32, ptr %t659
+  %t661 = load i32, ptr %s0
+  %t662 = add i32 %t661, 7
+  %t663 = call ptr @dit_ptr(i32 %t662)
+  %t664 = load i32, ptr %t663
+  %t665 = add i32 0, 2
+  %t666 = sdiv i32 %t664, %t665
+  %t667 = add i32 0, 2
+  %t668 = mul i32 %t666, %t667
+  %t669 = sub i32 %t660, %t668
+  %t670 = add i32 0, 0
+  %t671 = icmp eq i32 %t669, %t670
+  %t672 = zext i1 %t671 to i32
+  %t673 = icmp ne i32 %t672, 0
+  br i1 %t673, label %Lthen_673, label %Lelse_673
+Lthen_673:
   call i32 @putchar(i32 69)
   call i32 @putchar(i32 82)
   call i32 @putchar(i32 82)
@@ -9301,15 +9313,17 @@ Lthen_661:
   call i32 @putchar(i32 64)
   call i32 @putchar(i32 105)
   call i32 @putchar(i32 10)
-  br label %Lend_661
-Lelse_661:
-  br label %Lend_661
-Lend_661:
-  %t662 = phi i32 [ 0, %Lthen_661 ], [ 0, %Lelse_661 ]
-  %t663 = load i32, ptr %s0
-  %t664 = add i32 0, 0
-  %t665 = call i32 @dit_f3(i32 %t663, i32 %t664)
-  store i32 %t665, ptr %s4
+  %t674 = add i32 0, -1
+  %t675 = call i32 @dit_alloc(i32 %t674)
+  br label %Lend_673
+Lelse_673:
+  br label %Lend_673
+Lend_673:
+  %t676 = phi i32 [ 0, %Lthen_673 ], [ 0, %Lelse_673 ]
+  %t677 = load i32, ptr %s0
+  %t678 = add i32 0, 0
+  %t679 = call i32 @dit_f3(i32 %t677, i32 %t678)
+  store i32 %t679, ptr %s4
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 98)
@@ -9326,28 +9340,28 @@ Lend_661:
   call i32 @putchar(i32 105)
   call i32 @putchar(i32 110)
   call i32 @putchar(i32 95)
-  %t666 = load i32, ptr %s0
-  %t667 = load i32, ptr %s4
-  %t668 = call i32 @dit_f2(i32 %t666, i32 %t667)
+  %t680 = load i32, ptr %s0
+  %t681 = load i32, ptr %s4
+  %t682 = call i32 @dit_f2(i32 %t680, i32 %t681)
   call i32 @putchar(i32 10)
   call i32 @putchar(i32 76)
   call i32 @putchar(i32 105)
   call i32 @putchar(i32 110)
   call i32 @putchar(i32 95)
-  %t669 = load i32, ptr %s0
-  %t670 = load i32, ptr %s4
-  %t671 = call i32 @dit_f2(i32 %t669, i32 %t670)
+  %t683 = load i32, ptr %s0
+  %t684 = load i32, ptr %s4
+  %t685 = call i32 @dit_f2(i32 %t683, i32 %t684)
   call i32 @putchar(i32 58)
   call i32 @putchar(i32 10)
-  %t672 = load i32, ptr %s0
-  %t673 = add i32 0, 0
-  %t674 = call i32 @dit_f3(i32 %t672, i32 %t673)
-  store i32 %t674, ptr %s5
+  %t686 = load i32, ptr %s0
+  %t687 = add i32 0, 0
+  %t688 = call i32 @dit_f3(i32 %t686, i32 %t687)
+  store i32 %t688, ptr %s5
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
-  %t675 = load i32, ptr %s0
-  %t676 = load i32, ptr %s5
-  %t677 = call i32 @dit_f5(i32 %t675, i32 %t676)
+  %t689 = load i32, ptr %s0
+  %t690 = load i32, ptr %s5
+  %t691 = call i32 @dit_f5(i32 %t689, i32 %t690)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 61)
   call i32 @putchar(i32 32)
@@ -9371,15 +9385,15 @@ Lend_661:
   call i32 @putchar(i32 40)
   call i32 @putchar(i32 41)
   call i32 @putchar(i32 10)
-  %t678 = load i32, ptr %s0
-  %t679 = add i32 0, 0
-  %t680 = call i32 @dit_f3(i32 %t678, i32 %t679)
-  store i32 %t680, ptr %s6
+  %t692 = load i32, ptr %s0
+  %t693 = add i32 0, 0
+  %t694 = call i32 @dit_f3(i32 %t692, i32 %t693)
+  store i32 %t694, ptr %s6
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
-  %t681 = load i32, ptr %s0
-  %t682 = load i32, ptr %s6
-  %t683 = call i32 @dit_f5(i32 %t681, i32 %t682)
+  %t695 = load i32, ptr %s0
+  %t696 = load i32, ptr %s6
+  %t697 = call i32 @dit_f5(i32 %t695, i32 %t696)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 61)
   call i32 @putchar(i32 32)
@@ -9395,9 +9409,9 @@ Lend_661:
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
   call i32 @putchar(i32 32)
-  %t684 = load i32, ptr %s0
-  %t685 = load i32, ptr %s5
-  %t686 = call i32 @dit_f5(i32 %t684, i32 %t685)
+  %t698 = load i32, ptr %s0
+  %t699 = load i32, ptr %s5
+  %t700 = call i32 @dit_f5(i32 %t698, i32 %t699)
   call i32 @putchar(i32 44)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 45)
@@ -9411,9 +9425,9 @@ Lend_661:
   call i32 @putchar(i32 105)
   call i32 @putchar(i32 49)
   call i32 @putchar(i32 32)
-  %t687 = load i32, ptr %s0
-  %t688 = load i32, ptr %s6
-  %t689 = call i32 @dit_f5(i32 %t687, i32 %t688)
+  %t701 = load i32, ptr %s0
+  %t702 = load i32, ptr %s6
+  %t703 = call i32 @dit_f5(i32 %t701, i32 %t702)
   call i32 @putchar(i32 44)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 108)
@@ -9427,9 +9441,9 @@ Lend_661:
   call i32 @putchar(i32 119)
   call i32 @putchar(i32 101)
   call i32 @putchar(i32 95)
-  %t690 = load i32, ptr %s0
-  %t691 = load i32, ptr %s4
-  %t692 = call i32 @dit_f2(i32 %t690, i32 %t691)
+  %t704 = load i32, ptr %s0
+  %t705 = load i32, ptr %s4
+  %t706 = call i32 @dit_f2(i32 %t704, i32 %t705)
   call i32 @putchar(i32 44)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 108)
@@ -9443,17 +9457,17 @@ Lend_661:
   call i32 @putchar(i32 105)
   call i32 @putchar(i32 111)
   call i32 @putchar(i32 95)
-  %t693 = load i32, ptr %s0
-  %t694 = load i32, ptr %s4
-  %t695 = call i32 @dit_f2(i32 %t693, i32 %t694)
+  %t707 = load i32, ptr %s0
+  %t708 = load i32, ptr %s4
+  %t709 = call i32 @dit_f2(i32 %t707, i32 %t708)
   call i32 @putchar(i32 10)
   call i32 @putchar(i32 76)
   call i32 @putchar(i32 105)
   call i32 @putchar(i32 111)
   call i32 @putchar(i32 95)
-  %t696 = load i32, ptr %s0
-  %t697 = load i32, ptr %s4
-  %t698 = call i32 @dit_f2(i32 %t696, i32 %t697)
+  %t710 = load i32, ptr %s0
+  %t711 = load i32, ptr %s4
+  %t712 = call i32 @dit_f2(i32 %t710, i32 %t711)
   call i32 @putchar(i32 58)
   call i32 @putchar(i32 10)
   call i32 @putchar(i32 32)
@@ -9480,9 +9494,9 @@ Lend_661:
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
   call i32 @putchar(i32 32)
-  %t699 = load i32, ptr %s0
-  %t700 = load i32, ptr %s5
-  %t701 = call i32 @dit_f5(i32 %t699, i32 %t700)
+  %t713 = load i32, ptr %s0
+  %t714 = load i32, ptr %s5
+  %t715 = call i32 @dit_f5(i32 %t713, i32 %t714)
   call i32 @putchar(i32 41)
   call i32 @putchar(i32 10)
   call i32 @putchar(i32 32)
@@ -9501,38 +9515,38 @@ Lend_661:
   call i32 @putchar(i32 105)
   call i32 @putchar(i32 110)
   call i32 @putchar(i32 95)
-  %t702 = load i32, ptr %s0
-  %t703 = load i32, ptr %s4
-  %t704 = call i32 @dit_f2(i32 %t702, i32 %t703)
-  call i32 @putchar(i32 10)
-  call i32 @putchar(i32 76)
-  call i32 @putchar(i32 119)
-  call i32 @putchar(i32 101)
-  call i32 @putchar(i32 95)
-  %t705 = load i32, ptr %s0
-  %t706 = load i32, ptr %s4
-  %t707 = call i32 @dit_f2(i32 %t705, i32 %t706)
-  call i32 @putchar(i32 58)
-  call i32 @putchar(i32 10)
-  %t708 = load i32, ptr %s0
-  %t709 = add i32 0, 4
-  %t710 = add i32 %t708, 4
-  %t711 = call ptr @dit_ptr(i32 %t710)
-  store i32 %t709, ptr %t711
-  %t712 = load i32, ptr %s0
-  %t713 = load i32, ptr %s4
-  %t714 = add i32 %t712, 5
-  %t715 = call ptr @dit_ptr(i32 %t714)
-  store i32 %t713, ptr %t715
   %t716 = load i32, ptr %s0
-  %t717 = add i32 0, 0
-  %t718 = call i32 @dit_f3(i32 %t716, i32 %t717)
-  store i32 %t718, ptr %s3
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 32)
+  %t717 = load i32, ptr %s4
+  %t718 = call i32 @dit_f2(i32 %t716, i32 %t717)
+  call i32 @putchar(i32 10)
+  call i32 @putchar(i32 76)
+  call i32 @putchar(i32 119)
+  call i32 @putchar(i32 101)
+  call i32 @putchar(i32 95)
   %t719 = load i32, ptr %s0
-  %t720 = load i32, ptr %s3
-  %t721 = call i32 @dit_f5(i32 %t719, i32 %t720)
+  %t720 = load i32, ptr %s4
+  %t721 = call i32 @dit_f2(i32 %t719, i32 %t720)
+  call i32 @putchar(i32 58)
+  call i32 @putchar(i32 10)
+  %t722 = load i32, ptr %s0
+  %t723 = add i32 0, 4
+  %t724 = add i32 %t722, 4
+  %t725 = call ptr @dit_ptr(i32 %t724)
+  store i32 %t723, ptr %t725
+  %t726 = load i32, ptr %s0
+  %t727 = load i32, ptr %s4
+  %t728 = add i32 %t726, 5
+  %t729 = call ptr @dit_ptr(i32 %t728)
+  store i32 %t727, ptr %t729
+  %t730 = load i32, ptr %s0
+  %t731 = add i32 0, 0
+  %t732 = call i32 @dit_f3(i32 %t730, i32 %t731)
+  store i32 %t732, ptr %s3
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 32)
+  %t733 = load i32, ptr %s0
+  %t734 = load i32, ptr %s3
+  %t735 = call i32 @dit_f5(i32 %t733, i32 %t734)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 61)
   call i32 @putchar(i32 32)
@@ -9549,39 +9563,39 @@ Lend_661:
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 48)
   call i32 @putchar(i32 10)
-  %t722 = load i32, ptr %s3
-  br label %Lend_644
-Lelse_644:
-  %t723 = load i32, ptr %s2
-  %t724 = add i32 0, 82
-  %t725 = icmp eq i32 %t723, %t724
-  %t726 = zext i1 %t725 to i32
-  %t727 = icmp ne i32 %t726, 0
-  br i1 %t727, label %Lthen_727, label %Lelse_727
-Lthen_727:
-  %t728 = load i32, ptr %s0
-  %t729 = add i32 %t728, 7
-  %t730 = call ptr @dit_ptr(i32 %t729)
-  %t731 = load i32, ptr %t730
-  %t732 = add i32 0, 2
-  %t733 = sdiv i32 %t731, %t732
-  %t734 = load i32, ptr %s0
-  %t735 = add i32 %t734, 7
-  %t736 = call ptr @dit_ptr(i32 %t735)
-  %t737 = load i32, ptr %t736
-  %t738 = add i32 0, 2
-  %t739 = sdiv i32 %t737, %t738
-  %t740 = add i32 0, 2
-  %t741 = sdiv i32 %t739, %t740
-  %t742 = add i32 0, 2
-  %t743 = mul i32 %t741, %t742
-  %t744 = sub i32 %t733, %t743
-  %t745 = add i32 0, 0
-  %t746 = icmp eq i32 %t744, %t745
-  %t747 = zext i1 %t746 to i32
-  %t748 = icmp ne i32 %t747, 0
-  br i1 %t748, label %Lthen_748, label %Lelse_748
-Lthen_748:
+  %t736 = load i32, ptr %s3
+  br label %Lend_656
+Lelse_656:
+  %t737 = load i32, ptr %s2
+  %t738 = add i32 0, 82
+  %t739 = icmp eq i32 %t737, %t738
+  %t740 = zext i1 %t739 to i32
+  %t741 = icmp ne i32 %t740, 0
+  br i1 %t741, label %Lthen_741, label %Lelse_741
+Lthen_741:
+  %t742 = load i32, ptr %s0
+  %t743 = add i32 %t742, 7
+  %t744 = call ptr @dit_ptr(i32 %t743)
+  %t745 = load i32, ptr %t744
+  %t746 = add i32 0, 2
+  %t747 = sdiv i32 %t745, %t746
+  %t748 = load i32, ptr %s0
+  %t749 = add i32 %t748, 7
+  %t750 = call ptr @dit_ptr(i32 %t749)
+  %t751 = load i32, ptr %t750
+  %t752 = add i32 0, 2
+  %t753 = sdiv i32 %t751, %t752
+  %t754 = add i32 0, 2
+  %t755 = sdiv i32 %t753, %t754
+  %t756 = add i32 0, 2
+  %t757 = mul i32 %t755, %t756
+  %t758 = sub i32 %t747, %t757
+  %t759 = add i32 0, 0
+  %t760 = icmp eq i32 %t758, %t759
+  %t761 = zext i1 %t760 to i32
+  %t762 = icmp ne i32 %t761, 0
+  br i1 %t762, label %Lthen_762, label %Lelse_762
+Lthen_762:
   call i32 @putchar(i32 69)
   call i32 @putchar(i32 82)
   call i32 @putchar(i32 82)
@@ -9616,20 +9630,22 @@ Lthen_748:
   call i32 @putchar(i32 64)
   call i32 @putchar(i32 102)
   call i32 @putchar(i32 10)
-  br label %Lend_748
-Lelse_748:
-  br label %Lend_748
-Lend_748:
-  %t749 = phi i32 [ 0, %Lthen_748 ], [ 0, %Lelse_748 ]
-  %t750 = load i32, ptr %s0
-  %t751 = add i32 0, 0
-  %t752 = call i32 @dit_f3(i32 %t750, i32 %t751)
-  store i32 %t752, ptr %s6
+  %t763 = add i32 0, -1
+  %t764 = call i32 @dit_alloc(i32 %t763)
+  br label %Lend_762
+Lelse_762:
+  br label %Lend_762
+Lend_762:
+  %t765 = phi i32 [ 0, %Lthen_762 ], [ 0, %Lelse_762 ]
+  %t766 = load i32, ptr %s0
+  %t767 = add i32 0, 0
+  %t768 = call i32 @dit_f3(i32 %t766, i32 %t767)
+  store i32 %t768, ptr %s6
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
-  %t753 = load i32, ptr %s0
-  %t754 = load i32, ptr %s6
-  %t755 = call i32 @dit_f5(i32 %t753, i32 %t754)
+  %t769 = load i32, ptr %s0
+  %t770 = load i32, ptr %s6
+  %t771 = call i32 @dit_f5(i32 %t769, i32 %t770)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 61)
   call i32 @putchar(i32 32)
@@ -9651,192 +9667,89 @@ Lend_748:
   call i32 @putchar(i32 56)
   call i32 @putchar(i32 93)
   call i32 @putchar(i32 10)
-  %t756 = add i32 0, 0
-  store i32 %t756, ptr %s7
-  %t757 = load i32, ptr %s0
-  %t758 = add i32 0, 0
-  %t759 = call i32 @dit_f4(i32 %t757, i32 %t758)
-  store i32 %t759, ptr %s4
-  %t760 = load i32, ptr %s0
-  %t761 = add i32 0, 0
-  %t762 = call i32 @dit_f4(i32 %t760, i32 %t761)
-  store i32 %t762, ptr %s4
-  br label %Lwc_763
-Lwc_763:
-  %t764 = load i32, ptr %s4
-  %t765 = add i32 0, 34
-  %t766 = icmp ne i32 %t764, %t765
-  %t767 = zext i1 %t766 to i32
-  %t768 = icmp ne i32 %t767, 0
-  br i1 %t768, label %Lwb_763, label %Lwe_763
-Lwb_763:
-  %t769 = load i32, ptr %s4
-  %t770 = add i32 0, 92
-  %t771 = icmp eq i32 %t769, %t770
-  %t772 = zext i1 %t771 to i32
-  %t773 = icmp ne i32 %t772, 0
-  br i1 %t773, label %Lthen_773, label %Lelse_773
-Lthen_773:
-  %t774 = load i32, ptr %s0
-  %t775 = add i32 0, 0
-  %t776 = call i32 @dit_f4(i32 %t774, i32 %t775)
-  store i32 %t776, ptr %s5
-  %t777 = load i32, ptr %s5
-  %t778 = add i32 0, 110
-  %t779 = icmp eq i32 %t777, %t778
-  %t780 = zext i1 %t779 to i32
-  %t781 = icmp ne i32 %t780, 0
-  br i1 %t781, label %Lthen_781, label %Lelse_781
-Lthen_781:
-  %t782 = add i32 0, 10
-  store i32 %t782, ptr %s4
-  br label %Lend_781
-Lelse_781:
-  %t783 = load i32, ptr %s5
-  %t784 = add i32 0, 116
-  %t785 = icmp eq i32 %t783, %t784
-  %t786 = zext i1 %t785 to i32
-  %t787 = icmp ne i32 %t786, 0
-  br i1 %t787, label %Lthen_787, label %Lelse_787
-Lthen_787:
-  %t788 = add i32 0, 9
-  store i32 %t788, ptr %s4
-  br label %Lend_787
-Lelse_787:
-  %t789 = load i32, ptr %s5
-  store i32 %t789, ptr %s4
-  br label %Lend_787
-Lend_787:
-  %t790 = phi i32 [ 0, %Lthen_787 ], [ 0, %Lelse_787 ]
-  br label %Lend_781
-Lend_781:
-  %t791 = phi i32 [ 0, %Lthen_781 ], [ %t790, %Lend_787 ]
-  br label %Lend_773
-Lelse_773:
-  %t792 = load i32, ptr %s4
-  store i32 %t792, ptr %s4
-  br label %Lend_773
-Lend_773:
-  %t793 = phi i32 [ %t791, %Lend_781 ], [ 0, %Lelse_773 ]
-  %t794 = load i32, ptr %s7
-  %t795 = add i32 0, 255
-  %t796 = icmp slt i32 %t794, %t795
-  %t797 = zext i1 %t796 to i32
-  %t798 = icmp ne i32 %t797, 0
-  br i1 %t798, label %Lthen_798, label %Lelse_798
-Lthen_798:
-  %t799 = load i32, ptr %s0
-  %t800 = add i32 0, 0
-  %t801 = call i32 @dit_f3(i32 %t799, i32 %t800)
-  store i32 %t801, ptr %s5
+  %t772 = add i32 0, 0
+  store i32 %t772, ptr %s7
+  %t773 = load i32, ptr %s0
+  %t774 = add i32 0, 0
+  %t775 = call i32 @dit_f4(i32 %t773, i32 %t774)
+  store i32 %t775, ptr %s4
+  %t776 = load i32, ptr %s0
+  %t777 = add i32 0, 0
+  %t778 = call i32 @dit_f4(i32 %t776, i32 %t777)
+  store i32 %t778, ptr %s4
+  br label %Lwc_779
+Lwc_779:
+  %t780 = load i32, ptr %s4
+  %t781 = add i32 0, 34
+  %t782 = icmp ne i32 %t780, %t781
+  %t783 = zext i1 %t782 to i32
+  %t784 = icmp ne i32 %t783, 0
+  br i1 %t784, label %Lwb_779, label %Lwe_779
+Lwb_779:
+  %t785 = load i32, ptr %s4
+  %t786 = add i32 0, 92
+  %t787 = icmp eq i32 %t785, %t786
+  %t788 = zext i1 %t787 to i32
+  %t789 = icmp ne i32 %t788, 0
+  br i1 %t789, label %Lthen_789, label %Lelse_789
+Lthen_789:
+  %t790 = load i32, ptr %s0
+  %t791 = add i32 0, 0
+  %t792 = call i32 @dit_f4(i32 %t790, i32 %t791)
+  store i32 %t792, ptr %s5
+  %t793 = load i32, ptr %s5
+  %t794 = add i32 0, 110
+  %t795 = icmp eq i32 %t793, %t794
+  %t796 = zext i1 %t795 to i32
+  %t797 = icmp ne i32 %t796, 0
+  br i1 %t797, label %Lthen_797, label %Lelse_797
+Lthen_797:
+  %t798 = add i32 0, 10
+  store i32 %t798, ptr %s4
+  br label %Lend_797
+Lelse_797:
+  %t799 = load i32, ptr %s5
+  %t800 = add i32 0, 116
+  %t801 = icmp eq i32 %t799, %t800
+  %t802 = zext i1 %t801 to i32
+  %t803 = icmp ne i32 %t802, 0
+  br i1 %t803, label %Lthen_803, label %Lelse_803
+Lthen_803:
+  %t804 = add i32 0, 9
+  store i32 %t804, ptr %s4
+  br label %Lend_803
+Lelse_803:
+  %t805 = load i32, ptr %s5
+  store i32 %t805, ptr %s4
+  br label %Lend_803
+Lend_803:
+  %t806 = phi i32 [ 0, %Lthen_803 ], [ 0, %Lelse_803 ]
+  br label %Lend_797
+Lend_797:
+  %t807 = phi i32 [ 0, %Lthen_797 ], [ %t806, %Lend_803 ]
+  br label %Lend_789
+Lelse_789:
+  %t808 = load i32, ptr %s4
+  store i32 %t808, ptr %s4
+  br label %Lend_789
+Lend_789:
+  %t809 = phi i32 [ %t807, %Lend_797 ], [ 0, %Lelse_789 ]
+  %t810 = load i32, ptr %s7
+  %t811 = add i32 0, 255
+  %t812 = icmp slt i32 %t810, %t811
+  %t813 = zext i1 %t812 to i32
+  %t814 = icmp ne i32 %t813, 0
+  br i1 %t814, label %Lthen_814, label %Lelse_814
+Lthen_814:
+  %t815 = load i32, ptr %s0
+  %t816 = add i32 0, 0
+  %t817 = call i32 @dit_f3(i32 %t815, i32 %t816)
+  store i32 %t817, ptr %s5
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
-  %t802 = load i32, ptr %s0
-  %t803 = load i32, ptr %s5
-  %t804 = call i32 @dit_f5(i32 %t802, i32 %t803)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 61)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 103)
-  call i32 @putchar(i32 101)
-  call i32 @putchar(i32 116)
-  call i32 @putchar(i32 101)
-  call i32 @putchar(i32 108)
-  call i32 @putchar(i32 101)
-  call i32 @putchar(i32 109)
-  call i32 @putchar(i32 101)
-  call i32 @putchar(i32 110)
-  call i32 @putchar(i32 116)
-  call i32 @putchar(i32 112)
-  call i32 @putchar(i32 116)
-  call i32 @putchar(i32 114)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 91)
-  call i32 @putchar(i32 50)
-  call i32 @putchar(i32 53)
-  call i32 @putchar(i32 54)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 120)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 105)
-  call i32 @putchar(i32 56)
-  call i32 @putchar(i32 93)
-  call i32 @putchar(i32 44)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 112)
-  call i32 @putchar(i32 116)
-  call i32 @putchar(i32 114)
-  call i32 @putchar(i32 32)
-  %t805 = load i32, ptr %s0
-  %t806 = load i32, ptr %s6
-  %t807 = call i32 @dit_f5(i32 %t805, i32 %t806)
-  call i32 @putchar(i32 44)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 105)
-  call i32 @putchar(i32 51)
-  call i32 @putchar(i32 50)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 48)
-  call i32 @putchar(i32 44)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 105)
-  call i32 @putchar(i32 51)
-  call i32 @putchar(i32 50)
-  call i32 @putchar(i32 32)
-  %t808 = load i32, ptr %s0
-  %t809 = load i32, ptr %s7
-  %t810 = call i32 @dit_f2(i32 %t808, i32 %t809)
-  call i32 @putchar(i32 10)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 115)
-  call i32 @putchar(i32 116)
-  call i32 @putchar(i32 111)
-  call i32 @putchar(i32 114)
-  call i32 @putchar(i32 101)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 105)
-  call i32 @putchar(i32 56)
-  call i32 @putchar(i32 32)
-  %t811 = load i32, ptr %s0
-  %t812 = load i32, ptr %s4
-  %t813 = call i32 @dit_f2(i32 %t811, i32 %t812)
-  call i32 @putchar(i32 44)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 112)
-  call i32 @putchar(i32 116)
-  call i32 @putchar(i32 114)
-  call i32 @putchar(i32 32)
-  %t814 = load i32, ptr %s0
-  %t815 = load i32, ptr %s5
-  %t816 = call i32 @dit_f5(i32 %t814, i32 %t815)
-  call i32 @putchar(i32 10)
-  %t817 = load i32, ptr %s7
-  %t818 = add i32 0, 1
-  %t819 = add i32 %t817, %t818
-  store i32 %t819, ptr %s7
-  %t820 = add i32 0, 0
-  br label %Lend_798
-Lelse_798:
-  %t821 = add i32 0, 0
-  br label %Lend_798
-Lend_798:
-  %t822 = phi i32 [ %t820, %Lthen_798 ], [ %t821, %Lelse_798 ]
-  %t823 = load i32, ptr %s0
-  %t824 = add i32 0, 0
-  %t825 = call i32 @dit_f4(i32 %t823, i32 %t824)
-  store i32 %t825, ptr %s4
-  br label %Lwc_763
-Lwe_763:
-  %t826 = load i32, ptr %s0
-  %t827 = add i32 0, 0
-  %t828 = call i32 @dit_f3(i32 %t826, i32 %t827)
-  store i32 %t828, ptr %s5
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 32)
-  %t829 = load i32, ptr %s0
-  %t830 = load i32, ptr %s5
-  %t831 = call i32 @dit_f5(i32 %t829, i32 %t830)
+  %t818 = load i32, ptr %s0
+  %t819 = load i32, ptr %s5
+  %t820 = call i32 @dit_f5(i32 %t818, i32 %t819)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 61)
   call i32 @putchar(i32 32)
@@ -9870,9 +9783,9 @@ Lwe_763:
   call i32 @putchar(i32 116)
   call i32 @putchar(i32 114)
   call i32 @putchar(i32 32)
-  %t832 = load i32, ptr %s0
-  %t833 = load i32, ptr %s6
-  %t834 = call i32 @dit_f5(i32 %t832, i32 %t833)
+  %t821 = load i32, ptr %s0
+  %t822 = load i32, ptr %s6
+  %t823 = call i32 @dit_f5(i32 %t821, i32 %t822)
   call i32 @putchar(i32 44)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 105)
@@ -9886,9 +9799,112 @@ Lwe_763:
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
   call i32 @putchar(i32 32)
-  %t835 = load i32, ptr %s0
-  %t836 = load i32, ptr %s7
-  %t837 = call i32 @dit_f2(i32 %t835, i32 %t836)
+  %t824 = load i32, ptr %s0
+  %t825 = load i32, ptr %s7
+  %t826 = call i32 @dit_f2(i32 %t824, i32 %t825)
+  call i32 @putchar(i32 10)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 115)
+  call i32 @putchar(i32 116)
+  call i32 @putchar(i32 111)
+  call i32 @putchar(i32 114)
+  call i32 @putchar(i32 101)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 105)
+  call i32 @putchar(i32 56)
+  call i32 @putchar(i32 32)
+  %t827 = load i32, ptr %s0
+  %t828 = load i32, ptr %s4
+  %t829 = call i32 @dit_f2(i32 %t827, i32 %t828)
+  call i32 @putchar(i32 44)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 112)
+  call i32 @putchar(i32 116)
+  call i32 @putchar(i32 114)
+  call i32 @putchar(i32 32)
+  %t830 = load i32, ptr %s0
+  %t831 = load i32, ptr %s5
+  %t832 = call i32 @dit_f5(i32 %t830, i32 %t831)
+  call i32 @putchar(i32 10)
+  %t833 = load i32, ptr %s7
+  %t834 = add i32 0, 1
+  %t835 = add i32 %t833, %t834
+  store i32 %t835, ptr %s7
+  %t836 = add i32 0, 0
+  br label %Lend_814
+Lelse_814:
+  %t837 = add i32 0, 0
+  br label %Lend_814
+Lend_814:
+  %t838 = phi i32 [ %t836, %Lthen_814 ], [ %t837, %Lelse_814 ]
+  %t839 = load i32, ptr %s0
+  %t840 = add i32 0, 0
+  %t841 = call i32 @dit_f4(i32 %t839, i32 %t840)
+  store i32 %t841, ptr %s4
+  br label %Lwc_779
+Lwe_779:
+  %t842 = load i32, ptr %s0
+  %t843 = add i32 0, 0
+  %t844 = call i32 @dit_f3(i32 %t842, i32 %t843)
+  store i32 %t844, ptr %s5
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 32)
+  %t845 = load i32, ptr %s0
+  %t846 = load i32, ptr %s5
+  %t847 = call i32 @dit_f5(i32 %t845, i32 %t846)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 61)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 103)
+  call i32 @putchar(i32 101)
+  call i32 @putchar(i32 116)
+  call i32 @putchar(i32 101)
+  call i32 @putchar(i32 108)
+  call i32 @putchar(i32 101)
+  call i32 @putchar(i32 109)
+  call i32 @putchar(i32 101)
+  call i32 @putchar(i32 110)
+  call i32 @putchar(i32 116)
+  call i32 @putchar(i32 112)
+  call i32 @putchar(i32 116)
+  call i32 @putchar(i32 114)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 91)
+  call i32 @putchar(i32 50)
+  call i32 @putchar(i32 53)
+  call i32 @putchar(i32 54)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 120)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 105)
+  call i32 @putchar(i32 56)
+  call i32 @putchar(i32 93)
+  call i32 @putchar(i32 44)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 112)
+  call i32 @putchar(i32 116)
+  call i32 @putchar(i32 114)
+  call i32 @putchar(i32 32)
+  %t848 = load i32, ptr %s0
+  %t849 = load i32, ptr %s6
+  %t850 = call i32 @dit_f5(i32 %t848, i32 %t849)
+  call i32 @putchar(i32 44)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 105)
+  call i32 @putchar(i32 51)
+  call i32 @putchar(i32 50)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 48)
+  call i32 @putchar(i32 44)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 105)
+  call i32 @putchar(i32 51)
+  call i32 @putchar(i32 50)
+  call i32 @putchar(i32 32)
+  %t851 = load i32, ptr %s0
+  %t852 = load i32, ptr %s7
+  %t853 = call i32 @dit_f2(i32 %t851, i32 %t852)
   call i32 @putchar(i32 10)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
@@ -9908,19 +9924,19 @@ Lwe_763:
   call i32 @putchar(i32 116)
   call i32 @putchar(i32 114)
   call i32 @putchar(i32 32)
-  %t838 = load i32, ptr %s0
-  %t839 = load i32, ptr %s5
-  %t840 = call i32 @dit_f5(i32 %t838, i32 %t839)
+  %t854 = load i32, ptr %s0
+  %t855 = load i32, ptr %s5
+  %t856 = call i32 @dit_f5(i32 %t854, i32 %t855)
   call i32 @putchar(i32 10)
-  %t841 = load i32, ptr %s0
-  %t842 = add i32 0, 0
-  %t843 = call i32 @dit_f3(i32 %t841, i32 %t842)
-  store i32 %t843, ptr %s4
+  %t857 = load i32, ptr %s0
+  %t858 = add i32 0, 0
+  %t859 = call i32 @dit_f3(i32 %t857, i32 %t858)
+  store i32 %t859, ptr %s4
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
-  %t844 = load i32, ptr %s0
-  %t845 = load i32, ptr %s4
-  %t846 = call i32 @dit_f5(i32 %t844, i32 %t845)
+  %t860 = load i32, ptr %s0
+  %t861 = load i32, ptr %s4
+  %t862 = call i32 @dit_f5(i32 %t860, i32 %t861)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 61)
   call i32 @putchar(i32 32)
@@ -9944,9 +9960,9 @@ Lwe_763:
   call i32 @putchar(i32 116)
   call i32 @putchar(i32 114)
   call i32 @putchar(i32 32)
-  %t847 = load i32, ptr %s0
-  %t848 = load i32, ptr %s6
-  %t849 = call i32 @dit_f5(i32 %t847, i32 %t848)
+  %t863 = load i32, ptr %s0
+  %t864 = load i32, ptr %s6
+  %t865 = call i32 @dit_f5(i32 %t863, i32 %t864)
   call i32 @putchar(i32 44)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 112)
@@ -9962,15 +9978,15 @@ Lwe_763:
   call i32 @putchar(i32 114)
   call i32 @putchar(i32 41)
   call i32 @putchar(i32 10)
-  %t850 = load i32, ptr %s0
-  %t851 = add i32 0, 0
-  %t852 = call i32 @dit_f3(i32 %t850, i32 %t851)
-  store i32 %t852, ptr %s5
+  %t866 = load i32, ptr %s0
+  %t867 = add i32 0, 0
+  %t868 = call i32 @dit_f3(i32 %t866, i32 %t867)
+  store i32 %t868, ptr %s5
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
-  %t853 = load i32, ptr %s0
-  %t854 = load i32, ptr %s5
-  %t855 = call i32 @dit_f5(i32 %t853, i32 %t854)
+  %t869 = load i32, ptr %s0
+  %t870 = load i32, ptr %s5
+  %t871 = call i32 @dit_f5(i32 %t869, i32 %t870)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 61)
   call i32 @putchar(i32 32)
@@ -9986,9 +10002,9 @@ Lwe_763:
   call i32 @putchar(i32 116)
   call i32 @putchar(i32 114)
   call i32 @putchar(i32 32)
-  %t856 = load i32, ptr %s0
-  %t857 = load i32, ptr %s4
-  %t858 = call i32 @dit_f5(i32 %t856, i32 %t857)
+  %t872 = load i32, ptr %s0
+  %t873 = load i32, ptr %s4
+  %t874 = call i32 @dit_f5(i32 %t872, i32 %t873)
   call i32 @putchar(i32 44)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 110)
@@ -10004,9 +10020,9 @@ Lwe_763:
   call i32 @putchar(i32 105)
   call i32 @putchar(i32 49)
   call i32 @putchar(i32 32)
-  %t859 = load i32, ptr %s0
-  %t860 = load i32, ptr %s5
-  %t861 = call i32 @dit_f5(i32 %t859, i32 %t860)
+  %t875 = load i32, ptr %s0
+  %t876 = load i32, ptr %s5
+  %t877 = call i32 @dit_f5(i32 %t875, i32 %t876)
   call i32 @putchar(i32 44)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 108)
@@ -10020,9 +10036,9 @@ Lwe_763:
   call i32 @putchar(i32 119)
   call i32 @putchar(i32 101)
   call i32 @putchar(i32 95)
-  %t862 = load i32, ptr %s0
-  %t863 = load i32, ptr %s5
-  %t864 = call i32 @dit_f2(i32 %t862, i32 %t863)
+  %t878 = load i32, ptr %s0
+  %t879 = load i32, ptr %s5
+  %t880 = call i32 @dit_f2(i32 %t878, i32 %t879)
   call i32 @putchar(i32 44)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 108)
@@ -10036,28 +10052,28 @@ Lwe_763:
   call i32 @putchar(i32 114)
   call i32 @putchar(i32 102)
   call i32 @putchar(i32 95)
-  %t865 = load i32, ptr %s0
-  %t866 = load i32, ptr %s5
-  %t867 = call i32 @dit_f2(i32 %t865, i32 %t866)
+  %t881 = load i32, ptr %s0
+  %t882 = load i32, ptr %s5
+  %t883 = call i32 @dit_f2(i32 %t881, i32 %t882)
   call i32 @putchar(i32 10)
   call i32 @putchar(i32 76)
   call i32 @putchar(i32 114)
   call i32 @putchar(i32 102)
   call i32 @putchar(i32 95)
-  %t868 = load i32, ptr %s0
-  %t869 = load i32, ptr %s5
-  %t870 = call i32 @dit_f2(i32 %t868, i32 %t869)
+  %t884 = load i32, ptr %s0
+  %t885 = load i32, ptr %s5
+  %t886 = call i32 @dit_f2(i32 %t884, i32 %t885)
   call i32 @putchar(i32 58)
   call i32 @putchar(i32 10)
-  %t871 = load i32, ptr %s0
-  %t872 = add i32 0, 0
-  %t873 = call i32 @dit_f3(i32 %t871, i32 %t872)
-  store i32 %t873, ptr %s6
+  %t887 = load i32, ptr %s0
+  %t888 = add i32 0, 0
+  %t889 = call i32 @dit_f3(i32 %t887, i32 %t888)
+  store i32 %t889, ptr %s6
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
-  %t874 = load i32, ptr %s0
-  %t875 = load i32, ptr %s6
-  %t876 = call i32 @dit_f5(i32 %t874, i32 %t875)
+  %t890 = load i32, ptr %s0
+  %t891 = load i32, ptr %s6
+  %t892 = call i32 @dit_f5(i32 %t890, i32 %t891)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 61)
   call i32 @putchar(i32 32)
@@ -10081,20 +10097,20 @@ Lwe_763:
   call i32 @putchar(i32 116)
   call i32 @putchar(i32 114)
   call i32 @putchar(i32 32)
-  %t877 = load i32, ptr %s0
-  %t878 = load i32, ptr %s4
-  %t879 = call i32 @dit_f5(i32 %t877, i32 %t878)
+  %t893 = load i32, ptr %s0
+  %t894 = load i32, ptr %s4
+  %t895 = call i32 @dit_f5(i32 %t893, i32 %t894)
   call i32 @putchar(i32 41)
   call i32 @putchar(i32 10)
-  %t880 = load i32, ptr %s0
-  %t881 = add i32 0, 0
-  %t882 = call i32 @dit_f3(i32 %t880, i32 %t881)
-  store i32 %t882, ptr %s7
+  %t896 = load i32, ptr %s0
+  %t897 = add i32 0, 0
+  %t898 = call i32 @dit_f3(i32 %t896, i32 %t897)
+  store i32 %t898, ptr %s7
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
-  %t883 = load i32, ptr %s0
-  %t884 = load i32, ptr %s7
-  %t885 = call i32 @dit_f5(i32 %t883, i32 %t884)
+  %t899 = load i32, ptr %s0
+  %t900 = load i32, ptr %s7
+  %t901 = call i32 @dit_f5(i32 %t899, i32 %t900)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 61)
   call i32 @putchar(i32 32)
@@ -10110,9 +10126,9 @@ Lwe_763:
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
   call i32 @putchar(i32 32)
-  %t886 = load i32, ptr %s0
-  %t887 = load i32, ptr %s6
-  %t888 = call i32 @dit_f5(i32 %t886, i32 %t887)
+  %t902 = load i32, ptr %s0
+  %t903 = load i32, ptr %s6
+  %t904 = call i32 @dit_f5(i32 %t902, i32 %t903)
   call i32 @putchar(i32 44)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 45)
@@ -10126,9 +10142,9 @@ Lwe_763:
   call i32 @putchar(i32 105)
   call i32 @putchar(i32 49)
   call i32 @putchar(i32 32)
-  %t889 = load i32, ptr %s0
-  %t890 = load i32, ptr %s7
-  %t891 = call i32 @dit_f5(i32 %t889, i32 %t890)
+  %t905 = load i32, ptr %s0
+  %t906 = load i32, ptr %s7
+  %t907 = call i32 @dit_f5(i32 %t905, i32 %t906)
   call i32 @putchar(i32 44)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 108)
@@ -10142,9 +10158,9 @@ Lwe_763:
   call i32 @putchar(i32 114)
   call i32 @putchar(i32 99)
   call i32 @putchar(i32 95)
-  %t892 = load i32, ptr %s0
-  %t893 = load i32, ptr %s5
-  %t894 = call i32 @dit_f2(i32 %t892, i32 %t893)
+  %t908 = load i32, ptr %s0
+  %t909 = load i32, ptr %s5
+  %t910 = call i32 @dit_f2(i32 %t908, i32 %t909)
   call i32 @putchar(i32 44)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 108)
@@ -10158,17 +10174,17 @@ Lwe_763:
   call i32 @putchar(i32 114)
   call i32 @putchar(i32 112)
   call i32 @putchar(i32 95)
-  %t895 = load i32, ptr %s0
-  %t896 = load i32, ptr %s5
-  %t897 = call i32 @dit_f2(i32 %t895, i32 %t896)
+  %t911 = load i32, ptr %s0
+  %t912 = load i32, ptr %s5
+  %t913 = call i32 @dit_f2(i32 %t911, i32 %t912)
   call i32 @putchar(i32 10)
   call i32 @putchar(i32 76)
   call i32 @putchar(i32 114)
   call i32 @putchar(i32 112)
   call i32 @putchar(i32 95)
-  %t898 = load i32, ptr %s0
-  %t899 = load i32, ptr %s5
-  %t900 = call i32 @dit_f2(i32 %t898, i32 %t899)
+  %t914 = load i32, ptr %s0
+  %t915 = load i32, ptr %s5
+  %t916 = call i32 @dit_f2(i32 %t914, i32 %t915)
   call i32 @putchar(i32 58)
   call i32 @putchar(i32 10)
   call i32 @putchar(i32 32)
@@ -10195,9 +10211,9 @@ Lwe_763:
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
   call i32 @putchar(i32 32)
-  %t901 = load i32, ptr %s0
-  %t902 = load i32, ptr %s6
-  %t903 = call i32 @dit_f5(i32 %t901, i32 %t902)
+  %t917 = load i32, ptr %s0
+  %t918 = load i32, ptr %s6
+  %t919 = call i32 @dit_f5(i32 %t917, i32 %t918)
   call i32 @putchar(i32 41)
   call i32 @putchar(i32 10)
   call i32 @putchar(i32 32)
@@ -10216,95 +10232,95 @@ Lwe_763:
   call i32 @putchar(i32 114)
   call i32 @putchar(i32 102)
   call i32 @putchar(i32 95)
-  %t904 = load i32, ptr %s0
-  %t905 = load i32, ptr %s5
-  %t906 = call i32 @dit_f2(i32 %t904, i32 %t905)
+  %t920 = load i32, ptr %s0
+  %t921 = load i32, ptr %s5
+  %t922 = call i32 @dit_f2(i32 %t920, i32 %t921)
   call i32 @putchar(i32 10)
   call i32 @putchar(i32 76)
   call i32 @putchar(i32 114)
   call i32 @putchar(i32 99)
   call i32 @putchar(i32 95)
-  %t907 = load i32, ptr %s0
-  %t908 = load i32, ptr %s5
-  %t909 = call i32 @dit_f2(i32 %t907, i32 %t908)
-  call i32 @putchar(i32 58)
-  call i32 @putchar(i32 10)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 99)
-  call i32 @putchar(i32 97)
-  call i32 @putchar(i32 108)
-  call i32 @putchar(i32 108)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 105)
-  call i32 @putchar(i32 51)
-  call i32 @putchar(i32 50)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 64)
-  call i32 @putchar(i32 102)
-  call i32 @putchar(i32 99)
-  call i32 @putchar(i32 108)
-  call i32 @putchar(i32 111)
-  call i32 @putchar(i32 115)
-  call i32 @putchar(i32 101)
-  call i32 @putchar(i32 40)
-  call i32 @putchar(i32 112)
-  call i32 @putchar(i32 116)
-  call i32 @putchar(i32 114)
-  call i32 @putchar(i32 32)
-  %t910 = load i32, ptr %s0
-  %t911 = load i32, ptr %s4
-  %t912 = call i32 @dit_f5(i32 %t910, i32 %t911)
-  call i32 @putchar(i32 41)
-  call i32 @putchar(i32 10)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 98)
-  call i32 @putchar(i32 114)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 108)
-  call i32 @putchar(i32 97)
-  call i32 @putchar(i32 98)
-  call i32 @putchar(i32 101)
-  call i32 @putchar(i32 108)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 37)
-  call i32 @putchar(i32 76)
-  call i32 @putchar(i32 119)
-  call i32 @putchar(i32 101)
-  call i32 @putchar(i32 95)
-  %t913 = load i32, ptr %s0
-  %t914 = load i32, ptr %s5
-  %t915 = call i32 @dit_f2(i32 %t913, i32 %t914)
-  call i32 @putchar(i32 10)
-  call i32 @putchar(i32 76)
-  call i32 @putchar(i32 119)
-  call i32 @putchar(i32 101)
-  call i32 @putchar(i32 95)
-  %t916 = load i32, ptr %s0
-  %t917 = load i32, ptr %s5
-  %t918 = call i32 @dit_f2(i32 %t916, i32 %t917)
-  call i32 @putchar(i32 58)
-  call i32 @putchar(i32 10)
-  %t919 = load i32, ptr %s0
-  %t920 = add i32 0, 4
-  %t921 = add i32 %t919, 4
-  %t922 = call ptr @dit_ptr(i32 %t921)
-  store i32 %t920, ptr %t922
   %t923 = load i32, ptr %s0
   %t924 = load i32, ptr %s5
-  %t925 = add i32 %t923, 5
-  %t926 = call ptr @dit_ptr(i32 %t925)
-  store i32 %t924, ptr %t926
-  %t927 = load i32, ptr %s0
-  %t928 = add i32 0, 0
-  %t929 = call i32 @dit_f3(i32 %t927, i32 %t928)
-  store i32 %t929, ptr %s3
+  %t925 = call i32 @dit_f2(i32 %t923, i32 %t924)
+  call i32 @putchar(i32 58)
+  call i32 @putchar(i32 10)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
-  %t930 = load i32, ptr %s0
-  %t931 = load i32, ptr %s3
-  %t932 = call i32 @dit_f5(i32 %t930, i32 %t931)
+  call i32 @putchar(i32 99)
+  call i32 @putchar(i32 97)
+  call i32 @putchar(i32 108)
+  call i32 @putchar(i32 108)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 105)
+  call i32 @putchar(i32 51)
+  call i32 @putchar(i32 50)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 64)
+  call i32 @putchar(i32 102)
+  call i32 @putchar(i32 99)
+  call i32 @putchar(i32 108)
+  call i32 @putchar(i32 111)
+  call i32 @putchar(i32 115)
+  call i32 @putchar(i32 101)
+  call i32 @putchar(i32 40)
+  call i32 @putchar(i32 112)
+  call i32 @putchar(i32 116)
+  call i32 @putchar(i32 114)
+  call i32 @putchar(i32 32)
+  %t926 = load i32, ptr %s0
+  %t927 = load i32, ptr %s4
+  %t928 = call i32 @dit_f5(i32 %t926, i32 %t927)
+  call i32 @putchar(i32 41)
+  call i32 @putchar(i32 10)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 98)
+  call i32 @putchar(i32 114)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 108)
+  call i32 @putchar(i32 97)
+  call i32 @putchar(i32 98)
+  call i32 @putchar(i32 101)
+  call i32 @putchar(i32 108)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 37)
+  call i32 @putchar(i32 76)
+  call i32 @putchar(i32 119)
+  call i32 @putchar(i32 101)
+  call i32 @putchar(i32 95)
+  %t929 = load i32, ptr %s0
+  %t930 = load i32, ptr %s5
+  %t931 = call i32 @dit_f2(i32 %t929, i32 %t930)
+  call i32 @putchar(i32 10)
+  call i32 @putchar(i32 76)
+  call i32 @putchar(i32 119)
+  call i32 @putchar(i32 101)
+  call i32 @putchar(i32 95)
+  %t932 = load i32, ptr %s0
+  %t933 = load i32, ptr %s5
+  %t934 = call i32 @dit_f2(i32 %t932, i32 %t933)
+  call i32 @putchar(i32 58)
+  call i32 @putchar(i32 10)
+  %t935 = load i32, ptr %s0
+  %t936 = add i32 0, 4
+  %t937 = add i32 %t935, 4
+  %t938 = call ptr @dit_ptr(i32 %t937)
+  store i32 %t936, ptr %t938
+  %t939 = load i32, ptr %s0
+  %t940 = load i32, ptr %s5
+  %t941 = add i32 %t939, 5
+  %t942 = call ptr @dit_ptr(i32 %t941)
+  store i32 %t940, ptr %t942
+  %t943 = load i32, ptr %s0
+  %t944 = add i32 0, 0
+  %t945 = call i32 @dit_f3(i32 %t943, i32 %t944)
+  store i32 %t945, ptr %s3
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 32)
+  %t946 = load i32, ptr %s0
+  %t947 = load i32, ptr %s3
+  %t948 = call i32 @dit_f5(i32 %t946, i32 %t947)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 61)
   call i32 @putchar(i32 32)
@@ -10321,39 +10337,39 @@ Lwe_763:
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 48)
   call i32 @putchar(i32 10)
-  %t933 = load i32, ptr %s3
-  br label %Lend_727
-Lelse_727:
-  %t934 = load i32, ptr %s2
-  %t935 = add i32 0, 79
-  %t936 = icmp eq i32 %t934, %t935
-  %t937 = zext i1 %t936 to i32
-  %t938 = icmp ne i32 %t937, 0
-  br i1 %t938, label %Lthen_938, label %Lelse_938
-Lthen_938:
-  %t939 = load i32, ptr %s0
-  %t940 = add i32 %t939, 7
-  %t941 = call ptr @dit_ptr(i32 %t940)
-  %t942 = load i32, ptr %t941
-  %t943 = add i32 0, 2
-  %t944 = sdiv i32 %t942, %t943
-  %t945 = load i32, ptr %s0
-  %t946 = add i32 %t945, 7
-  %t947 = call ptr @dit_ptr(i32 %t946)
-  %t948 = load i32, ptr %t947
-  %t949 = add i32 0, 2
-  %t950 = sdiv i32 %t948, %t949
-  %t951 = add i32 0, 2
-  %t952 = sdiv i32 %t950, %t951
-  %t953 = add i32 0, 2
-  %t954 = mul i32 %t952, %t953
-  %t955 = sub i32 %t944, %t954
-  %t956 = add i32 0, 0
-  %t957 = icmp eq i32 %t955, %t956
-  %t958 = zext i1 %t957 to i32
-  %t959 = icmp ne i32 %t958, 0
-  br i1 %t959, label %Lthen_959, label %Lelse_959
-Lthen_959:
+  %t949 = load i32, ptr %s3
+  br label %Lend_741
+Lelse_741:
+  %t950 = load i32, ptr %s2
+  %t951 = add i32 0, 79
+  %t952 = icmp eq i32 %t950, %t951
+  %t953 = zext i1 %t952 to i32
+  %t954 = icmp ne i32 %t953, 0
+  br i1 %t954, label %Lthen_954, label %Lelse_954
+Lthen_954:
+  %t955 = load i32, ptr %s0
+  %t956 = add i32 %t955, 7
+  %t957 = call ptr @dit_ptr(i32 %t956)
+  %t958 = load i32, ptr %t957
+  %t959 = add i32 0, 2
+  %t960 = sdiv i32 %t958, %t959
+  %t961 = load i32, ptr %s0
+  %t962 = add i32 %t961, 7
+  %t963 = call ptr @dit_ptr(i32 %t962)
+  %t964 = load i32, ptr %t963
+  %t965 = add i32 0, 2
+  %t966 = sdiv i32 %t964, %t965
+  %t967 = add i32 0, 2
+  %t968 = sdiv i32 %t966, %t967
+  %t969 = add i32 0, 2
+  %t970 = mul i32 %t968, %t969
+  %t971 = sub i32 %t960, %t970
+  %t972 = add i32 0, 0
+  %t973 = icmp eq i32 %t971, %t972
+  %t974 = zext i1 %t973 to i32
+  %t975 = icmp ne i32 %t974, 0
+  br i1 %t975, label %Lthen_975, label %Lelse_975
+Lthen_975:
   call i32 @putchar(i32 69)
   call i32 @putchar(i32 82)
   call i32 @putchar(i32 82)
@@ -10388,20 +10404,22 @@ Lthen_959:
   call i32 @putchar(i32 64)
   call i32 @putchar(i32 102)
   call i32 @putchar(i32 10)
-  br label %Lend_959
-Lelse_959:
-  br label %Lend_959
-Lend_959:
-  %t960 = phi i32 [ 0, %Lthen_959 ], [ 0, %Lelse_959 ]
-  %t961 = load i32, ptr %s0
-  %t962 = add i32 0, 0
-  %t963 = call i32 @dit_f3(i32 %t961, i32 %t962)
-  store i32 %t963, ptr %s6
+  %t976 = add i32 0, -1
+  %t977 = call i32 @dit_alloc(i32 %t976)
+  br label %Lend_975
+Lelse_975:
+  br label %Lend_975
+Lend_975:
+  %t978 = phi i32 [ 0, %Lthen_975 ], [ 0, %Lelse_975 ]
+  %t979 = load i32, ptr %s0
+  %t980 = add i32 0, 0
+  %t981 = call i32 @dit_f3(i32 %t979, i32 %t980)
+  store i32 %t981, ptr %s6
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
-  %t964 = load i32, ptr %s0
-  %t965 = load i32, ptr %s6
-  %t966 = call i32 @dit_f5(i32 %t964, i32 %t965)
+  %t982 = load i32, ptr %s0
+  %t983 = load i32, ptr %s6
+  %t984 = call i32 @dit_f5(i32 %t982, i32 %t983)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 61)
   call i32 @putchar(i32 32)
@@ -10423,89 +10441,89 @@ Lend_959:
   call i32 @putchar(i32 56)
   call i32 @putchar(i32 93)
   call i32 @putchar(i32 10)
-  %t967 = add i32 0, 0
-  store i32 %t967, ptr %s7
-  %t968 = load i32, ptr %s0
-  %t969 = add i32 0, 0
-  %t970 = call i32 @dit_f4(i32 %t968, i32 %t969)
-  store i32 %t970, ptr %s4
-  %t971 = load i32, ptr %s0
-  %t972 = add i32 0, 0
-  %t973 = call i32 @dit_f4(i32 %t971, i32 %t972)
-  store i32 %t973, ptr %s4
-  br label %Lwc_974
-Lwc_974:
-  %t975 = load i32, ptr %s4
-  %t976 = add i32 0, 34
-  %t977 = icmp ne i32 %t975, %t976
-  %t978 = zext i1 %t977 to i32
-  %t979 = icmp ne i32 %t978, 0
-  br i1 %t979, label %Lwb_974, label %Lwe_974
-Lwb_974:
-  %t980 = load i32, ptr %s4
-  %t981 = add i32 0, 92
-  %t982 = icmp eq i32 %t980, %t981
-  %t983 = zext i1 %t982 to i32
-  %t984 = icmp ne i32 %t983, 0
-  br i1 %t984, label %Lthen_984, label %Lelse_984
-Lthen_984:
-  %t985 = load i32, ptr %s0
-  %t986 = add i32 0, 0
-  %t987 = call i32 @dit_f4(i32 %t985, i32 %t986)
-  store i32 %t987, ptr %s5
-  %t988 = load i32, ptr %s5
-  %t989 = add i32 0, 110
-  %t990 = icmp eq i32 %t988, %t989
-  %t991 = zext i1 %t990 to i32
-  %t992 = icmp ne i32 %t991, 0
-  br i1 %t992, label %Lthen_992, label %Lelse_992
-Lthen_992:
-  %t993 = add i32 0, 10
-  store i32 %t993, ptr %s4
-  br label %Lend_992
-Lelse_992:
-  %t994 = load i32, ptr %s5
-  %t995 = add i32 0, 116
-  %t996 = icmp eq i32 %t994, %t995
-  %t997 = zext i1 %t996 to i32
-  %t998 = icmp ne i32 %t997, 0
-  br i1 %t998, label %Lthen_998, label %Lelse_998
-Lthen_998:
-  %t999 = add i32 0, 9
-  store i32 %t999, ptr %s4
-  br label %Lend_998
-Lelse_998:
-  %t1000 = load i32, ptr %s5
-  store i32 %t1000, ptr %s4
-  br label %Lend_998
-Lend_998:
-  %t1001 = phi i32 [ 0, %Lthen_998 ], [ 0, %Lelse_998 ]
-  br label %Lend_992
-Lend_992:
-  %t1002 = phi i32 [ 0, %Lthen_992 ], [ %t1001, %Lend_998 ]
-  br label %Lend_984
-Lelse_984:
-  %t1003 = load i32, ptr %s4
-  store i32 %t1003, ptr %s4
-  br label %Lend_984
-Lend_984:
-  %t1004 = phi i32 [ %t1002, %Lend_992 ], [ 0, %Lelse_984 ]
-  %t1005 = load i32, ptr %s7
-  %t1006 = add i32 0, 255
-  %t1007 = icmp slt i32 %t1005, %t1006
-  %t1008 = zext i1 %t1007 to i32
-  %t1009 = icmp ne i32 %t1008, 0
-  br i1 %t1009, label %Lthen_1009, label %Lelse_1009
-Lthen_1009:
-  %t1010 = load i32, ptr %s0
-  %t1011 = add i32 0, 0
-  %t1012 = call i32 @dit_f3(i32 %t1010, i32 %t1011)
-  store i32 %t1012, ptr %s5
+  %t985 = add i32 0, 0
+  store i32 %t985, ptr %s7
+  %t986 = load i32, ptr %s0
+  %t987 = add i32 0, 0
+  %t988 = call i32 @dit_f4(i32 %t986, i32 %t987)
+  store i32 %t988, ptr %s4
+  %t989 = load i32, ptr %s0
+  %t990 = add i32 0, 0
+  %t991 = call i32 @dit_f4(i32 %t989, i32 %t990)
+  store i32 %t991, ptr %s4
+  br label %Lwc_992
+Lwc_992:
+  %t993 = load i32, ptr %s4
+  %t994 = add i32 0, 34
+  %t995 = icmp ne i32 %t993, %t994
+  %t996 = zext i1 %t995 to i32
+  %t997 = icmp ne i32 %t996, 0
+  br i1 %t997, label %Lwb_992, label %Lwe_992
+Lwb_992:
+  %t998 = load i32, ptr %s4
+  %t999 = add i32 0, 92
+  %t1000 = icmp eq i32 %t998, %t999
+  %t1001 = zext i1 %t1000 to i32
+  %t1002 = icmp ne i32 %t1001, 0
+  br i1 %t1002, label %Lthen_1002, label %Lelse_1002
+Lthen_1002:
+  %t1003 = load i32, ptr %s0
+  %t1004 = add i32 0, 0
+  %t1005 = call i32 @dit_f4(i32 %t1003, i32 %t1004)
+  store i32 %t1005, ptr %s5
+  %t1006 = load i32, ptr %s5
+  %t1007 = add i32 0, 110
+  %t1008 = icmp eq i32 %t1006, %t1007
+  %t1009 = zext i1 %t1008 to i32
+  %t1010 = icmp ne i32 %t1009, 0
+  br i1 %t1010, label %Lthen_1010, label %Lelse_1010
+Lthen_1010:
+  %t1011 = add i32 0, 10
+  store i32 %t1011, ptr %s4
+  br label %Lend_1010
+Lelse_1010:
+  %t1012 = load i32, ptr %s5
+  %t1013 = add i32 0, 116
+  %t1014 = icmp eq i32 %t1012, %t1013
+  %t1015 = zext i1 %t1014 to i32
+  %t1016 = icmp ne i32 %t1015, 0
+  br i1 %t1016, label %Lthen_1016, label %Lelse_1016
+Lthen_1016:
+  %t1017 = add i32 0, 9
+  store i32 %t1017, ptr %s4
+  br label %Lend_1016
+Lelse_1016:
+  %t1018 = load i32, ptr %s5
+  store i32 %t1018, ptr %s4
+  br label %Lend_1016
+Lend_1016:
+  %t1019 = phi i32 [ 0, %Lthen_1016 ], [ 0, %Lelse_1016 ]
+  br label %Lend_1010
+Lend_1010:
+  %t1020 = phi i32 [ 0, %Lthen_1010 ], [ %t1019, %Lend_1016 ]
+  br label %Lend_1002
+Lelse_1002:
+  %t1021 = load i32, ptr %s4
+  store i32 %t1021, ptr %s4
+  br label %Lend_1002
+Lend_1002:
+  %t1022 = phi i32 [ %t1020, %Lend_1010 ], [ 0, %Lelse_1002 ]
+  %t1023 = load i32, ptr %s7
+  %t1024 = add i32 0, 255
+  %t1025 = icmp slt i32 %t1023, %t1024
+  %t1026 = zext i1 %t1025 to i32
+  %t1027 = icmp ne i32 %t1026, 0
+  br i1 %t1027, label %Lthen_1027, label %Lelse_1027
+Lthen_1027:
+  %t1028 = load i32, ptr %s0
+  %t1029 = add i32 0, 0
+  %t1030 = call i32 @dit_f3(i32 %t1028, i32 %t1029)
+  store i32 %t1030, ptr %s5
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
-  %t1013 = load i32, ptr %s0
-  %t1014 = load i32, ptr %s5
-  %t1015 = call i32 @dit_f5(i32 %t1013, i32 %t1014)
+  %t1031 = load i32, ptr %s0
+  %t1032 = load i32, ptr %s5
+  %t1033 = call i32 @dit_f5(i32 %t1031, i32 %t1032)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 61)
   call i32 @putchar(i32 32)
@@ -10539,9 +10557,9 @@ Lthen_1009:
   call i32 @putchar(i32 116)
   call i32 @putchar(i32 114)
   call i32 @putchar(i32 32)
-  %t1016 = load i32, ptr %s0
-  %t1017 = load i32, ptr %s6
-  %t1018 = call i32 @dit_f5(i32 %t1016, i32 %t1017)
+  %t1034 = load i32, ptr %s0
+  %t1035 = load i32, ptr %s6
+  %t1036 = call i32 @dit_f5(i32 %t1034, i32 %t1035)
   call i32 @putchar(i32 44)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 105)
@@ -10555,9 +10573,9 @@ Lthen_1009:
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
   call i32 @putchar(i32 32)
-  %t1019 = load i32, ptr %s0
-  %t1020 = load i32, ptr %s7
-  %t1021 = call i32 @dit_f2(i32 %t1019, i32 %t1020)
+  %t1037 = load i32, ptr %s0
+  %t1038 = load i32, ptr %s7
+  %t1039 = call i32 @dit_f2(i32 %t1037, i32 %t1038)
   call i32 @putchar(i32 10)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
@@ -10570,72 +10588,9 @@ Lthen_1009:
   call i32 @putchar(i32 105)
   call i32 @putchar(i32 56)
   call i32 @putchar(i32 32)
-  %t1022 = load i32, ptr %s0
-  %t1023 = load i32, ptr %s4
-  %t1024 = call i32 @dit_f2(i32 %t1022, i32 %t1023)
-  call i32 @putchar(i32 44)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 112)
-  call i32 @putchar(i32 116)
-  call i32 @putchar(i32 114)
-  call i32 @putchar(i32 32)
-  %t1025 = load i32, ptr %s0
-  %t1026 = load i32, ptr %s5
-  %t1027 = call i32 @dit_f5(i32 %t1025, i32 %t1026)
-  call i32 @putchar(i32 10)
-  %t1028 = load i32, ptr %s7
-  %t1029 = add i32 0, 1
-  %t1030 = add i32 %t1028, %t1029
-  store i32 %t1030, ptr %s7
-  %t1031 = add i32 0, 0
-  br label %Lend_1009
-Lelse_1009:
-  %t1032 = add i32 0, 0
-  br label %Lend_1009
-Lend_1009:
-  %t1033 = phi i32 [ %t1031, %Lthen_1009 ], [ %t1032, %Lelse_1009 ]
-  %t1034 = load i32, ptr %s0
-  %t1035 = add i32 0, 0
-  %t1036 = call i32 @dit_f4(i32 %t1034, i32 %t1035)
-  store i32 %t1036, ptr %s4
-  br label %Lwc_974
-Lwe_974:
-  %t1037 = load i32, ptr %s0
-  %t1038 = add i32 0, 0
-  %t1039 = call i32 @dit_f3(i32 %t1037, i32 %t1038)
-  store i32 %t1039, ptr %s5
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 32)
   %t1040 = load i32, ptr %s0
-  %t1041 = load i32, ptr %s5
-  %t1042 = call i32 @dit_f5(i32 %t1040, i32 %t1041)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 61)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 103)
-  call i32 @putchar(i32 101)
-  call i32 @putchar(i32 116)
-  call i32 @putchar(i32 101)
-  call i32 @putchar(i32 108)
-  call i32 @putchar(i32 101)
-  call i32 @putchar(i32 109)
-  call i32 @putchar(i32 101)
-  call i32 @putchar(i32 110)
-  call i32 @putchar(i32 116)
-  call i32 @putchar(i32 112)
-  call i32 @putchar(i32 116)
-  call i32 @putchar(i32 114)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 91)
-  call i32 @putchar(i32 50)
-  call i32 @putchar(i32 53)
-  call i32 @putchar(i32 54)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 120)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 105)
-  call i32 @putchar(i32 56)
-  call i32 @putchar(i32 93)
+  %t1041 = load i32, ptr %s4
+  %t1042 = call i32 @dit_f2(i32 %t1040, i32 %t1041)
   call i32 @putchar(i32 44)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 112)
@@ -10643,8 +10598,71 @@ Lwe_974:
   call i32 @putchar(i32 114)
   call i32 @putchar(i32 32)
   %t1043 = load i32, ptr %s0
-  %t1044 = load i32, ptr %s6
+  %t1044 = load i32, ptr %s5
   %t1045 = call i32 @dit_f5(i32 %t1043, i32 %t1044)
+  call i32 @putchar(i32 10)
+  %t1046 = load i32, ptr %s7
+  %t1047 = add i32 0, 1
+  %t1048 = add i32 %t1046, %t1047
+  store i32 %t1048, ptr %s7
+  %t1049 = add i32 0, 0
+  br label %Lend_1027
+Lelse_1027:
+  %t1050 = add i32 0, 0
+  br label %Lend_1027
+Lend_1027:
+  %t1051 = phi i32 [ %t1049, %Lthen_1027 ], [ %t1050, %Lelse_1027 ]
+  %t1052 = load i32, ptr %s0
+  %t1053 = add i32 0, 0
+  %t1054 = call i32 @dit_f4(i32 %t1052, i32 %t1053)
+  store i32 %t1054, ptr %s4
+  br label %Lwc_992
+Lwe_992:
+  %t1055 = load i32, ptr %s0
+  %t1056 = add i32 0, 0
+  %t1057 = call i32 @dit_f3(i32 %t1055, i32 %t1056)
+  store i32 %t1057, ptr %s5
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 32)
+  %t1058 = load i32, ptr %s0
+  %t1059 = load i32, ptr %s5
+  %t1060 = call i32 @dit_f5(i32 %t1058, i32 %t1059)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 61)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 103)
+  call i32 @putchar(i32 101)
+  call i32 @putchar(i32 116)
+  call i32 @putchar(i32 101)
+  call i32 @putchar(i32 108)
+  call i32 @putchar(i32 101)
+  call i32 @putchar(i32 109)
+  call i32 @putchar(i32 101)
+  call i32 @putchar(i32 110)
+  call i32 @putchar(i32 116)
+  call i32 @putchar(i32 112)
+  call i32 @putchar(i32 116)
+  call i32 @putchar(i32 114)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 91)
+  call i32 @putchar(i32 50)
+  call i32 @putchar(i32 53)
+  call i32 @putchar(i32 54)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 120)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 105)
+  call i32 @putchar(i32 56)
+  call i32 @putchar(i32 93)
+  call i32 @putchar(i32 44)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 112)
+  call i32 @putchar(i32 116)
+  call i32 @putchar(i32 114)
+  call i32 @putchar(i32 32)
+  %t1061 = load i32, ptr %s0
+  %t1062 = load i32, ptr %s6
+  %t1063 = call i32 @dit_f5(i32 %t1061, i32 %t1062)
   call i32 @putchar(i32 44)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 105)
@@ -10658,9 +10676,9 @@ Lwe_974:
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
   call i32 @putchar(i32 32)
-  %t1046 = load i32, ptr %s0
-  %t1047 = load i32, ptr %s7
-  %t1048 = call i32 @dit_f2(i32 %t1046, i32 %t1047)
+  %t1064 = load i32, ptr %s0
+  %t1065 = load i32, ptr %s7
+  %t1066 = call i32 @dit_f2(i32 %t1064, i32 %t1065)
   call i32 @putchar(i32 10)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
@@ -10680,74 +10698,74 @@ Lwe_974:
   call i32 @putchar(i32 116)
   call i32 @putchar(i32 114)
   call i32 @putchar(i32 32)
-  %t1049 = load i32, ptr %s0
-  %t1050 = load i32, ptr %s5
-  %t1051 = call i32 @dit_f5(i32 %t1049, i32 %t1050)
-  call i32 @putchar(i32 10)
-  br label %Lwc_1052
-Lwc_1052:
-  %t1053 = load i32, ptr %s0
-  %t1054 = add i32 %t1053, 1
-  %t1055 = call ptr @dit_ptr(i32 %t1054)
-  %t1056 = load i32, ptr %t1055
-  %t1057 = load i32, ptr %s0
-  %t1058 = add i32 %t1057, 2
-  %t1059 = call ptr @dit_ptr(i32 %t1058)
-  %t1060 = load i32, ptr %t1059
-  %t1061 = icmp slt i32 %t1056, %t1060
-  %t1062 = zext i1 %t1061 to i32
-  %t1063 = icmp ne i32 %t1062, 0
-  br i1 %t1063, label %Lthen_1063, label %Lelse_1063
-Lthen_1063:
-  %t1064 = load i32, ptr %s0
-  %t1065 = call ptr @dit_ptr(i32 %t1064)
-  %t1066 = load i32, ptr %t1065
   %t1067 = load i32, ptr %s0
-  %t1068 = add i32 %t1067, 1
-  %t1069 = call ptr @dit_ptr(i32 %t1068)
-  %t1070 = load i32, ptr %t1069
-  %t1071 = add i32 %t1066, 2
-  %t1072 = call ptr @dit_ptr(i32 %t1071)
-  %t1073 = load i32, ptr %t1072
-  %t1074 = add i32 %t1073, %t1070
-  %t1075 = call ptr @dit_ptr(i32 %t1074)
-  %t1076 = load i32, ptr %t1075
-  %t1077 = add i32 0, 32
-  %t1078 = icmp eq i32 %t1076, %t1077
-  %t1079 = zext i1 %t1078 to i32
-  br label %Lend_1063
-Lelse_1063:
-  %t1080 = add i32 0, 0
-  %t1081 = add i32 0, 1
-  %t1082 = icmp eq i32 %t1080, %t1081
-  %t1083 = zext i1 %t1082 to i32
-  br label %Lend_1063
-Lend_1063:
-  %t1084 = phi i32 [ %t1079, %Lthen_1063 ], [ %t1083, %Lelse_1063 ]
-  %t1085 = icmp ne i32 %t1084, 0
-  br i1 %t1085, label %Lwb_1052, label %Lwe_1052
-Lwb_1052:
-  %t1086 = load i32, ptr %s0
-  %t1087 = load i32, ptr %s0
-  %t1088 = add i32 %t1087, 1
-  %t1089 = call ptr @dit_ptr(i32 %t1088)
-  %t1090 = load i32, ptr %t1089
-  %t1091 = add i32 0, 1
-  %t1092 = add i32 %t1090, %t1091
-  %t1093 = add i32 %t1086, 1
-  %t1094 = call ptr @dit_ptr(i32 %t1093)
-  store i32 %t1092, ptr %t1094
-  br label %Lwc_1052
-Lwe_1052:
-  %t1095 = load i32, ptr %s0
-  %t1096 = add i32 0, 0
-  %t1097 = call i32 @dit_f3(i32 %t1095, i32 %t1096)
-  store i32 %t1097, ptr %s4
+  %t1068 = load i32, ptr %s5
+  %t1069 = call i32 @dit_f5(i32 %t1067, i32 %t1068)
+  call i32 @putchar(i32 10)
+  br label %Lwc_1070
+Lwc_1070:
+  %t1071 = load i32, ptr %s0
+  %t1072 = add i32 %t1071, 1
+  %t1073 = call ptr @dit_ptr(i32 %t1072)
+  %t1074 = load i32, ptr %t1073
+  %t1075 = load i32, ptr %s0
+  %t1076 = add i32 %t1075, 2
+  %t1077 = call ptr @dit_ptr(i32 %t1076)
+  %t1078 = load i32, ptr %t1077
+  %t1079 = icmp slt i32 %t1074, %t1078
+  %t1080 = zext i1 %t1079 to i32
+  %t1081 = icmp ne i32 %t1080, 0
+  br i1 %t1081, label %Lthen_1081, label %Lelse_1081
+Lthen_1081:
+  %t1082 = load i32, ptr %s0
+  %t1083 = call ptr @dit_ptr(i32 %t1082)
+  %t1084 = load i32, ptr %t1083
+  %t1085 = load i32, ptr %s0
+  %t1086 = add i32 %t1085, 1
+  %t1087 = call ptr @dit_ptr(i32 %t1086)
+  %t1088 = load i32, ptr %t1087
+  %t1089 = add i32 %t1084, 2
+  %t1090 = call ptr @dit_ptr(i32 %t1089)
+  %t1091 = load i32, ptr %t1090
+  %t1092 = add i32 %t1091, %t1088
+  %t1093 = call ptr @dit_ptr(i32 %t1092)
+  %t1094 = load i32, ptr %t1093
+  %t1095 = add i32 0, 32
+  %t1096 = icmp eq i32 %t1094, %t1095
+  %t1097 = zext i1 %t1096 to i32
+  br label %Lend_1081
+Lelse_1081:
+  %t1098 = add i32 0, 0
+  %t1099 = add i32 0, 1
+  %t1100 = icmp eq i32 %t1098, %t1099
+  %t1101 = zext i1 %t1100 to i32
+  br label %Lend_1081
+Lend_1081:
+  %t1102 = phi i32 [ %t1097, %Lthen_1081 ], [ %t1101, %Lelse_1081 ]
+  %t1103 = icmp ne i32 %t1102, 0
+  br i1 %t1103, label %Lwb_1070, label %Lwe_1070
+Lwb_1070:
+  %t1104 = load i32, ptr %s0
+  %t1105 = load i32, ptr %s0
+  %t1106 = add i32 %t1105, 1
+  %t1107 = call ptr @dit_ptr(i32 %t1106)
+  %t1108 = load i32, ptr %t1107
+  %t1109 = add i32 0, 1
+  %t1110 = add i32 %t1108, %t1109
+  %t1111 = add i32 %t1104, 1
+  %t1112 = call ptr @dit_ptr(i32 %t1111)
+  store i32 %t1110, ptr %t1112
+  br label %Lwc_1070
+Lwe_1070:
+  %t1113 = load i32, ptr %s0
+  %t1114 = add i32 0, 0
+  %t1115 = call i32 @dit_f3(i32 %t1113, i32 %t1114)
+  store i32 %t1115, ptr %s4
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
-  %t1098 = load i32, ptr %s0
-  %t1099 = load i32, ptr %s4
-  %t1100 = call i32 @dit_f5(i32 %t1098, i32 %t1099)
+  %t1116 = load i32, ptr %s0
+  %t1117 = load i32, ptr %s4
+  %t1118 = call i32 @dit_f5(i32 %t1116, i32 %t1117)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 61)
   call i32 @putchar(i32 32)
@@ -10771,9 +10789,9 @@ Lwe_1052:
   call i32 @putchar(i32 116)
   call i32 @putchar(i32 114)
   call i32 @putchar(i32 32)
-  %t1101 = load i32, ptr %s0
-  %t1102 = load i32, ptr %s6
-  %t1103 = call i32 @dit_f5(i32 %t1101, i32 %t1102)
+  %t1119 = load i32, ptr %s0
+  %t1120 = load i32, ptr %s6
+  %t1121 = call i32 @dit_f5(i32 %t1119, i32 %t1120)
   call i32 @putchar(i32 44)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 112)
@@ -10789,10 +10807,10 @@ Lwe_1052:
   call i32 @putchar(i32 119)
   call i32 @putchar(i32 41)
   call i32 @putchar(i32 10)
-  %t1104 = load i32, ptr %s0
-  %t1105 = add i32 0, 0
-  %t1106 = call i32 @dit_f3(i32 %t1104, i32 %t1105)
-  store i32 %t1106, ptr %s5
+  %t1122 = load i32, ptr %s0
+  %t1123 = add i32 0, 0
+  %t1124 = call i32 @dit_f3(i32 %t1122, i32 %t1123)
+  store i32 %t1124, ptr %s5
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 98)
@@ -10809,28 +10827,28 @@ Lwe_1052:
   call i32 @putchar(i32 119)
   call i32 @putchar(i32 111)
   call i32 @putchar(i32 95)
-  %t1107 = load i32, ptr %s0
-  %t1108 = load i32, ptr %s5
-  %t1109 = call i32 @dit_f2(i32 %t1107, i32 %t1108)
+  %t1125 = load i32, ptr %s0
+  %t1126 = load i32, ptr %s5
+  %t1127 = call i32 @dit_f2(i32 %t1125, i32 %t1126)
   call i32 @putchar(i32 10)
   call i32 @putchar(i32 76)
   call i32 @putchar(i32 119)
   call i32 @putchar(i32 111)
   call i32 @putchar(i32 95)
-  %t1110 = load i32, ptr %s0
-  %t1111 = load i32, ptr %s5
-  %t1112 = call i32 @dit_f2(i32 %t1110, i32 %t1111)
+  %t1128 = load i32, ptr %s0
+  %t1129 = load i32, ptr %s5
+  %t1130 = call i32 @dit_f2(i32 %t1128, i32 %t1129)
   call i32 @putchar(i32 58)
   call i32 @putchar(i32 10)
-  %t1113 = load i32, ptr %s0
-  %t1114 = add i32 0, 0
-  %t1115 = call i32 @dit_f3(i32 %t1113, i32 %t1114)
-  store i32 %t1115, ptr %s6
+  %t1131 = load i32, ptr %s0
+  %t1132 = add i32 0, 0
+  %t1133 = call i32 @dit_f3(i32 %t1131, i32 %t1132)
+  store i32 %t1133, ptr %s6
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
-  %t1116 = load i32, ptr %s0
-  %t1117 = load i32, ptr %s6
-  %t1118 = call i32 @dit_f5(i32 %t1116, i32 %t1117)
+  %t1134 = load i32, ptr %s0
+  %t1135 = load i32, ptr %s6
+  %t1136 = call i32 @dit_f5(i32 %t1134, i32 %t1135)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 61)
   call i32 @putchar(i32 32)
@@ -10846,9 +10864,9 @@ Lwe_1052:
   call i32 @putchar(i32 116)
   call i32 @putchar(i32 114)
   call i32 @putchar(i32 32)
-  %t1119 = load i32, ptr %s0
-  %t1120 = load i32, ptr %s4
-  %t1121 = call i32 @dit_f5(i32 %t1119, i32 %t1120)
+  %t1137 = load i32, ptr %s0
+  %t1138 = load i32, ptr %s4
+  %t1139 = call i32 @dit_f5(i32 %t1137, i32 %t1138)
   call i32 @putchar(i32 44)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 110)
@@ -10864,9 +10882,9 @@ Lwe_1052:
   call i32 @putchar(i32 105)
   call i32 @putchar(i32 49)
   call i32 @putchar(i32 32)
-  %t1122 = load i32, ptr %s0
-  %t1123 = load i32, ptr %s6
-  %t1124 = call i32 @dit_f5(i32 %t1122, i32 %t1123)
+  %t1140 = load i32, ptr %s0
+  %t1141 = load i32, ptr %s6
+  %t1142 = call i32 @dit_f5(i32 %t1140, i32 %t1141)
   call i32 @putchar(i32 44)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 108)
@@ -10880,9 +10898,9 @@ Lwe_1052:
   call i32 @putchar(i32 119)
   call i32 @putchar(i32 101)
   call i32 @putchar(i32 95)
-  %t1125 = load i32, ptr %s0
-  %t1126 = load i32, ptr %s5
-  %t1127 = call i32 @dit_f2(i32 %t1125, i32 %t1126)
+  %t1143 = load i32, ptr %s0
+  %t1144 = load i32, ptr %s5
+  %t1145 = call i32 @dit_f2(i32 %t1143, i32 %t1144)
   call i32 @putchar(i32 44)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 108)
@@ -10896,84 +10914,84 @@ Lwe_1052:
   call i32 @putchar(i32 119)
   call i32 @putchar(i32 98)
   call i32 @putchar(i32 95)
-  %t1128 = load i32, ptr %s0
-  %t1129 = load i32, ptr %s5
-  %t1130 = call i32 @dit_f2(i32 %t1128, i32 %t1129)
+  %t1146 = load i32, ptr %s0
+  %t1147 = load i32, ptr %s5
+  %t1148 = call i32 @dit_f2(i32 %t1146, i32 %t1147)
   call i32 @putchar(i32 10)
   call i32 @putchar(i32 76)
   call i32 @putchar(i32 119)
   call i32 @putchar(i32 98)
   call i32 @putchar(i32 95)
-  %t1131 = load i32, ptr %s0
-  %t1132 = load i32, ptr %s5
-  %t1133 = call i32 @dit_f2(i32 %t1131, i32 %t1132)
+  %t1149 = load i32, ptr %s0
+  %t1150 = load i32, ptr %s5
+  %t1151 = call i32 @dit_f2(i32 %t1149, i32 %t1150)
   call i32 @putchar(i32 58)
   call i32 @putchar(i32 10)
-  %t1134 = load i32, ptr %s0
-  %t1135 = add i32 0, 0
-  %t1136 = call i32 @dit_f4(i32 %t1134, i32 %t1135)
-  store i32 %t1136, ptr %s6
-  %t1137 = load i32, ptr %s0
-  %t1138 = add i32 0, 0
-  %t1139 = call i32 @dit_f4(i32 %t1137, i32 %t1138)
-  store i32 %t1139, ptr %s6
-  br label %Lwc_1140
-Lwc_1140:
-  %t1141 = load i32, ptr %s6
-  %t1142 = add i32 0, 34
-  %t1143 = icmp ne i32 %t1141, %t1142
-  %t1144 = zext i1 %t1143 to i32
-  %t1145 = icmp ne i32 %t1144, 0
-  br i1 %t1145, label %Lwb_1140, label %Lwe_1140
-Lwb_1140:
-  %t1146 = load i32, ptr %s6
-  %t1147 = add i32 0, 92
-  %t1148 = icmp eq i32 %t1146, %t1147
-  %t1149 = zext i1 %t1148 to i32
-  %t1150 = icmp ne i32 %t1149, 0
-  br i1 %t1150, label %Lthen_1150, label %Lelse_1150
-Lthen_1150:
-  %t1151 = load i32, ptr %s0
-  %t1152 = add i32 0, 0
-  %t1153 = call i32 @dit_f4(i32 %t1151, i32 %t1152)
-  store i32 %t1153, ptr %s7
-  %t1154 = load i32, ptr %s7
-  %t1155 = add i32 0, 110
-  %t1156 = icmp eq i32 %t1154, %t1155
-  %t1157 = zext i1 %t1156 to i32
-  %t1158 = icmp ne i32 %t1157, 0
-  br i1 %t1158, label %Lthen_1158, label %Lelse_1158
-Lthen_1158:
-  %t1159 = add i32 0, 10
-  store i32 %t1159, ptr %s6
-  br label %Lend_1158
-Lelse_1158:
-  %t1160 = load i32, ptr %s7
-  %t1161 = add i32 0, 116
-  %t1162 = icmp eq i32 %t1160, %t1161
-  %t1163 = zext i1 %t1162 to i32
-  %t1164 = icmp ne i32 %t1163, 0
-  br i1 %t1164, label %Lthen_1164, label %Lelse_1164
-Lthen_1164:
-  %t1165 = add i32 0, 9
-  store i32 %t1165, ptr %s6
-  br label %Lend_1164
-Lelse_1164:
-  %t1166 = load i32, ptr %s7
-  store i32 %t1166, ptr %s6
-  br label %Lend_1164
-Lend_1164:
-  %t1167 = phi i32 [ 0, %Lthen_1164 ], [ 0, %Lelse_1164 ]
-  br label %Lend_1158
-Lend_1158:
-  %t1168 = phi i32 [ 0, %Lthen_1158 ], [ %t1167, %Lend_1164 ]
-  br label %Lend_1150
-Lelse_1150:
-  %t1169 = load i32, ptr %s6
-  store i32 %t1169, ptr %s6
-  br label %Lend_1150
-Lend_1150:
-  %t1170 = phi i32 [ %t1168, %Lend_1158 ], [ 0, %Lelse_1150 ]
+  %t1152 = load i32, ptr %s0
+  %t1153 = add i32 0, 0
+  %t1154 = call i32 @dit_f4(i32 %t1152, i32 %t1153)
+  store i32 %t1154, ptr %s6
+  %t1155 = load i32, ptr %s0
+  %t1156 = add i32 0, 0
+  %t1157 = call i32 @dit_f4(i32 %t1155, i32 %t1156)
+  store i32 %t1157, ptr %s6
+  br label %Lwc_1158
+Lwc_1158:
+  %t1159 = load i32, ptr %s6
+  %t1160 = add i32 0, 34
+  %t1161 = icmp ne i32 %t1159, %t1160
+  %t1162 = zext i1 %t1161 to i32
+  %t1163 = icmp ne i32 %t1162, 0
+  br i1 %t1163, label %Lwb_1158, label %Lwe_1158
+Lwb_1158:
+  %t1164 = load i32, ptr %s6
+  %t1165 = add i32 0, 92
+  %t1166 = icmp eq i32 %t1164, %t1165
+  %t1167 = zext i1 %t1166 to i32
+  %t1168 = icmp ne i32 %t1167, 0
+  br i1 %t1168, label %Lthen_1168, label %Lelse_1168
+Lthen_1168:
+  %t1169 = load i32, ptr %s0
+  %t1170 = add i32 0, 0
+  %t1171 = call i32 @dit_f4(i32 %t1169, i32 %t1170)
+  store i32 %t1171, ptr %s7
+  %t1172 = load i32, ptr %s7
+  %t1173 = add i32 0, 110
+  %t1174 = icmp eq i32 %t1172, %t1173
+  %t1175 = zext i1 %t1174 to i32
+  %t1176 = icmp ne i32 %t1175, 0
+  br i1 %t1176, label %Lthen_1176, label %Lelse_1176
+Lthen_1176:
+  %t1177 = add i32 0, 10
+  store i32 %t1177, ptr %s6
+  br label %Lend_1176
+Lelse_1176:
+  %t1178 = load i32, ptr %s7
+  %t1179 = add i32 0, 116
+  %t1180 = icmp eq i32 %t1178, %t1179
+  %t1181 = zext i1 %t1180 to i32
+  %t1182 = icmp ne i32 %t1181, 0
+  br i1 %t1182, label %Lthen_1182, label %Lelse_1182
+Lthen_1182:
+  %t1183 = add i32 0, 9
+  store i32 %t1183, ptr %s6
+  br label %Lend_1182
+Lelse_1182:
+  %t1184 = load i32, ptr %s7
+  store i32 %t1184, ptr %s6
+  br label %Lend_1182
+Lend_1182:
+  %t1185 = phi i32 [ 0, %Lthen_1182 ], [ 0, %Lelse_1182 ]
+  br label %Lend_1176
+Lend_1176:
+  %t1186 = phi i32 [ 0, %Lthen_1176 ], [ %t1185, %Lend_1182 ]
+  br label %Lend_1168
+Lelse_1168:
+  %t1187 = load i32, ptr %s6
+  store i32 %t1187, ptr %s6
+  br label %Lend_1168
+Lend_1168:
+  %t1188 = phi i32 [ %t1186, %Lend_1176 ], [ 0, %Lelse_1168 ]
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 99)
@@ -10996,26 +11014,26 @@ Lend_1150:
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
   call i32 @putchar(i32 32)
-  %t1171 = load i32, ptr %s0
-  %t1172 = load i32, ptr %s6
-  %t1173 = call i32 @dit_f2(i32 %t1171, i32 %t1172)
+  %t1189 = load i32, ptr %s0
+  %t1190 = load i32, ptr %s6
+  %t1191 = call i32 @dit_f2(i32 %t1189, i32 %t1190)
   call i32 @putchar(i32 44)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 112)
   call i32 @putchar(i32 116)
   call i32 @putchar(i32 114)
   call i32 @putchar(i32 32)
-  %t1174 = load i32, ptr %s0
-  %t1175 = load i32, ptr %s4
-  %t1176 = call i32 @dit_f5(i32 %t1174, i32 %t1175)
+  %t1192 = load i32, ptr %s0
+  %t1193 = load i32, ptr %s4
+  %t1194 = call i32 @dit_f5(i32 %t1192, i32 %t1193)
   call i32 @putchar(i32 41)
   call i32 @putchar(i32 10)
-  %t1177 = load i32, ptr %s0
-  %t1178 = add i32 0, 0
-  %t1179 = call i32 @dit_f4(i32 %t1177, i32 %t1178)
-  store i32 %t1179, ptr %s6
-  br label %Lwc_1140
-Lwe_1140:
+  %t1195 = load i32, ptr %s0
+  %t1196 = add i32 0, 0
+  %t1197 = call i32 @dit_f4(i32 %t1195, i32 %t1196)
+  store i32 %t1197, ptr %s6
+  br label %Lwc_1158
+Lwe_1158:
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 99)
@@ -11039,9 +11057,9 @@ Lwe_1140:
   call i32 @putchar(i32 116)
   call i32 @putchar(i32 114)
   call i32 @putchar(i32 32)
-  %t1180 = load i32, ptr %s0
-  %t1181 = load i32, ptr %s4
-  %t1182 = call i32 @dit_f5(i32 %t1180, i32 %t1181)
+  %t1198 = load i32, ptr %s0
+  %t1199 = load i32, ptr %s4
+  %t1200 = call i32 @dit_f5(i32 %t1198, i32 %t1199)
   call i32 @putchar(i32 41)
   call i32 @putchar(i32 10)
   call i32 @putchar(i32 32)
@@ -11060,38 +11078,38 @@ Lwe_1140:
   call i32 @putchar(i32 119)
   call i32 @putchar(i32 101)
   call i32 @putchar(i32 95)
-  %t1183 = load i32, ptr %s0
-  %t1184 = load i32, ptr %s5
-  %t1185 = call i32 @dit_f2(i32 %t1183, i32 %t1184)
+  %t1201 = load i32, ptr %s0
+  %t1202 = load i32, ptr %s5
+  %t1203 = call i32 @dit_f2(i32 %t1201, i32 %t1202)
   call i32 @putchar(i32 10)
   call i32 @putchar(i32 76)
   call i32 @putchar(i32 119)
   call i32 @putchar(i32 101)
   call i32 @putchar(i32 95)
-  %t1186 = load i32, ptr %s0
-  %t1187 = load i32, ptr %s5
-  %t1188 = call i32 @dit_f2(i32 %t1186, i32 %t1187)
+  %t1204 = load i32, ptr %s0
+  %t1205 = load i32, ptr %s5
+  %t1206 = call i32 @dit_f2(i32 %t1204, i32 %t1205)
   call i32 @putchar(i32 58)
   call i32 @putchar(i32 10)
-  %t1189 = load i32, ptr %s0
-  %t1190 = add i32 0, 4
-  %t1191 = add i32 %t1189, 4
-  %t1192 = call ptr @dit_ptr(i32 %t1191)
-  store i32 %t1190, ptr %t1192
-  %t1193 = load i32, ptr %s0
-  %t1194 = load i32, ptr %s5
-  %t1195 = add i32 %t1193, 5
-  %t1196 = call ptr @dit_ptr(i32 %t1195)
-  store i32 %t1194, ptr %t1196
-  %t1197 = load i32, ptr %s0
-  %t1198 = add i32 0, 0
-  %t1199 = call i32 @dit_f3(i32 %t1197, i32 %t1198)
-  store i32 %t1199, ptr %s3
+  %t1207 = load i32, ptr %s0
+  %t1208 = add i32 0, 4
+  %t1209 = add i32 %t1207, 4
+  %t1210 = call ptr @dit_ptr(i32 %t1209)
+  store i32 %t1208, ptr %t1210
+  %t1211 = load i32, ptr %s0
+  %t1212 = load i32, ptr %s5
+  %t1213 = add i32 %t1211, 5
+  %t1214 = call ptr @dit_ptr(i32 %t1213)
+  store i32 %t1212, ptr %t1214
+  %t1215 = load i32, ptr %s0
+  %t1216 = add i32 0, 0
+  %t1217 = call i32 @dit_f3(i32 %t1215, i32 %t1216)
+  store i32 %t1217, ptr %s3
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
-  %t1200 = load i32, ptr %s0
-  %t1201 = load i32, ptr %s3
-  %t1202 = call i32 @dit_f5(i32 %t1200, i32 %t1201)
+  %t1218 = load i32, ptr %s0
+  %t1219 = load i32, ptr %s3
+  %t1220 = call i32 @dit_f5(i32 %t1218, i32 %t1219)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 61)
   call i32 @putchar(i32 32)
@@ -11108,35 +11126,35 @@ Lwe_1140:
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 48)
   call i32 @putchar(i32 10)
-  %t1203 = load i32, ptr %s3
-  br label %Lend_938
-Lelse_938:
-  %t1204 = load i32, ptr %s2
-  %t1205 = add i32 0, 80
-  %t1206 = icmp eq i32 %t1204, %t1205
-  %t1207 = zext i1 %t1206 to i32
-  %t1208 = icmp ne i32 %t1207, 0
-  br i1 %t1208, label %Lthen_1208, label %Lelse_1208
-Lthen_1208:
-  %t1209 = load i32, ptr %s0
-  %t1210 = add i32 %t1209, 7
-  %t1211 = call ptr @dit_ptr(i32 %t1210)
-  %t1212 = load i32, ptr %t1211
-  %t1213 = load i32, ptr %s0
-  %t1214 = add i32 %t1213, 7
-  %t1215 = call ptr @dit_ptr(i32 %t1214)
-  %t1216 = load i32, ptr %t1215
-  %t1217 = add i32 0, 2
-  %t1218 = sdiv i32 %t1216, %t1217
-  %t1219 = add i32 0, 2
-  %t1220 = mul i32 %t1218, %t1219
-  %t1221 = sub i32 %t1212, %t1220
-  %t1222 = add i32 0, 0
-  %t1223 = icmp eq i32 %t1221, %t1222
-  %t1224 = zext i1 %t1223 to i32
-  %t1225 = icmp ne i32 %t1224, 0
-  br i1 %t1225, label %Lthen_1225, label %Lelse_1225
-Lthen_1225:
+  %t1221 = load i32, ptr %s3
+  br label %Lend_954
+Lelse_954:
+  %t1222 = load i32, ptr %s2
+  %t1223 = add i32 0, 80
+  %t1224 = icmp eq i32 %t1222, %t1223
+  %t1225 = zext i1 %t1224 to i32
+  %t1226 = icmp ne i32 %t1225, 0
+  br i1 %t1226, label %Lthen_1226, label %Lelse_1226
+Lthen_1226:
+  %t1227 = load i32, ptr %s0
+  %t1228 = add i32 %t1227, 7
+  %t1229 = call ptr @dit_ptr(i32 %t1228)
+  %t1230 = load i32, ptr %t1229
+  %t1231 = load i32, ptr %s0
+  %t1232 = add i32 %t1231, 7
+  %t1233 = call ptr @dit_ptr(i32 %t1232)
+  %t1234 = load i32, ptr %t1233
+  %t1235 = add i32 0, 2
+  %t1236 = sdiv i32 %t1234, %t1235
+  %t1237 = add i32 0, 2
+  %t1238 = mul i32 %t1236, %t1237
+  %t1239 = sub i32 %t1230, %t1238
+  %t1240 = add i32 0, 0
+  %t1241 = icmp eq i32 %t1239, %t1240
+  %t1242 = zext i1 %t1241 to i32
+  %t1243 = icmp ne i32 %t1242, 0
+  br i1 %t1243, label %Lthen_1243, label %Lelse_1243
+Lthen_1243:
   call i32 @putchar(i32 69)
   call i32 @putchar(i32 82)
   call i32 @putchar(i32 82)
@@ -11171,76 +11189,78 @@ Lthen_1225:
   call i32 @putchar(i32 64)
   call i32 @putchar(i32 105)
   call i32 @putchar(i32 10)
-  br label %Lend_1225
-Lelse_1225:
-  br label %Lend_1225
-Lend_1225:
-  %t1226 = phi i32 [ 0, %Lthen_1225 ], [ 0, %Lelse_1225 ]
-  %t1227 = load i32, ptr %s0
-  %t1228 = add i32 0, 0
-  %t1229 = call i32 @dit_f4(i32 %t1227, i32 %t1228)
-  store i32 %t1229, ptr %s4
-  %t1230 = load i32, ptr %s0
-  %t1231 = add i32 0, 0
-  %t1232 = call i32 @dit_f4(i32 %t1230, i32 %t1231)
-  store i32 %t1232, ptr %s4
-  br label %Lwc_1233
-Lwc_1233:
-  %t1234 = load i32, ptr %s4
-  %t1235 = add i32 0, 34
-  %t1236 = icmp ne i32 %t1234, %t1235
-  %t1237 = zext i1 %t1236 to i32
-  %t1238 = icmp ne i32 %t1237, 0
-  br i1 %t1238, label %Lwb_1233, label %Lwe_1233
-Lwb_1233:
-  %t1239 = load i32, ptr %s4
-  %t1240 = add i32 0, 92
-  %t1241 = icmp eq i32 %t1239, %t1240
-  %t1242 = zext i1 %t1241 to i32
-  %t1243 = icmp ne i32 %t1242, 0
-  br i1 %t1243, label %Lthen_1243, label %Lelse_1243
-Lthen_1243:
-  %t1244 = load i32, ptr %s0
-  %t1245 = add i32 0, 0
-  %t1246 = call i32 @dit_f4(i32 %t1244, i32 %t1245)
-  store i32 %t1246, ptr %s5
-  %t1247 = load i32, ptr %s5
-  %t1248 = add i32 0, 110
-  %t1249 = icmp eq i32 %t1247, %t1248
-  %t1250 = zext i1 %t1249 to i32
-  %t1251 = icmp ne i32 %t1250, 0
-  br i1 %t1251, label %Lthen_1251, label %Lelse_1251
-Lthen_1251:
-  %t1252 = add i32 0, 10
-  store i32 %t1252, ptr %s4
-  br label %Lend_1251
-Lelse_1251:
-  %t1253 = load i32, ptr %s5
-  %t1254 = add i32 0, 116
-  %t1255 = icmp eq i32 %t1253, %t1254
-  %t1256 = zext i1 %t1255 to i32
-  %t1257 = icmp ne i32 %t1256, 0
-  br i1 %t1257, label %Lthen_1257, label %Lelse_1257
-Lthen_1257:
-  %t1258 = add i32 0, 9
-  store i32 %t1258, ptr %s4
-  br label %Lend_1257
-Lelse_1257:
-  %t1259 = load i32, ptr %s5
-  store i32 %t1259, ptr %s4
-  br label %Lend_1257
-Lend_1257:
-  %t1260 = phi i32 [ 0, %Lthen_1257 ], [ 0, %Lelse_1257 ]
-  br label %Lend_1251
-Lend_1251:
-  %t1261 = phi i32 [ 0, %Lthen_1251 ], [ %t1260, %Lend_1257 ]
+  %t1244 = add i32 0, -1
+  %t1245 = call i32 @dit_alloc(i32 %t1244)
   br label %Lend_1243
 Lelse_1243:
-  %t1262 = load i32, ptr %s4
-  store i32 %t1262, ptr %s4
   br label %Lend_1243
 Lend_1243:
-  %t1263 = phi i32 [ %t1261, %Lend_1251 ], [ 0, %Lelse_1243 ]
+  %t1246 = phi i32 [ 0, %Lthen_1243 ], [ 0, %Lelse_1243 ]
+  %t1247 = load i32, ptr %s0
+  %t1248 = add i32 0, 0
+  %t1249 = call i32 @dit_f4(i32 %t1247, i32 %t1248)
+  store i32 %t1249, ptr %s4
+  %t1250 = load i32, ptr %s0
+  %t1251 = add i32 0, 0
+  %t1252 = call i32 @dit_f4(i32 %t1250, i32 %t1251)
+  store i32 %t1252, ptr %s4
+  br label %Lwc_1253
+Lwc_1253:
+  %t1254 = load i32, ptr %s4
+  %t1255 = add i32 0, 34
+  %t1256 = icmp ne i32 %t1254, %t1255
+  %t1257 = zext i1 %t1256 to i32
+  %t1258 = icmp ne i32 %t1257, 0
+  br i1 %t1258, label %Lwb_1253, label %Lwe_1253
+Lwb_1253:
+  %t1259 = load i32, ptr %s4
+  %t1260 = add i32 0, 92
+  %t1261 = icmp eq i32 %t1259, %t1260
+  %t1262 = zext i1 %t1261 to i32
+  %t1263 = icmp ne i32 %t1262, 0
+  br i1 %t1263, label %Lthen_1263, label %Lelse_1263
+Lthen_1263:
+  %t1264 = load i32, ptr %s0
+  %t1265 = add i32 0, 0
+  %t1266 = call i32 @dit_f4(i32 %t1264, i32 %t1265)
+  store i32 %t1266, ptr %s5
+  %t1267 = load i32, ptr %s5
+  %t1268 = add i32 0, 110
+  %t1269 = icmp eq i32 %t1267, %t1268
+  %t1270 = zext i1 %t1269 to i32
+  %t1271 = icmp ne i32 %t1270, 0
+  br i1 %t1271, label %Lthen_1271, label %Lelse_1271
+Lthen_1271:
+  %t1272 = add i32 0, 10
+  store i32 %t1272, ptr %s4
+  br label %Lend_1271
+Lelse_1271:
+  %t1273 = load i32, ptr %s5
+  %t1274 = add i32 0, 116
+  %t1275 = icmp eq i32 %t1273, %t1274
+  %t1276 = zext i1 %t1275 to i32
+  %t1277 = icmp ne i32 %t1276, 0
+  br i1 %t1277, label %Lthen_1277, label %Lelse_1277
+Lthen_1277:
+  %t1278 = add i32 0, 9
+  store i32 %t1278, ptr %s4
+  br label %Lend_1277
+Lelse_1277:
+  %t1279 = load i32, ptr %s5
+  store i32 %t1279, ptr %s4
+  br label %Lend_1277
+Lend_1277:
+  %t1280 = phi i32 [ 0, %Lthen_1277 ], [ 0, %Lelse_1277 ]
+  br label %Lend_1271
+Lend_1271:
+  %t1281 = phi i32 [ 0, %Lthen_1271 ], [ %t1280, %Lend_1277 ]
+  br label %Lend_1263
+Lelse_1263:
+  %t1282 = load i32, ptr %s4
+  store i32 %t1282, ptr %s4
+  br label %Lend_1263
+Lend_1263:
+  %t1283 = phi i32 [ %t1281, %Lend_1271 ], [ 0, %Lelse_1263 ]
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 99)
@@ -11265,26 +11285,26 @@ Lend_1243:
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
   call i32 @putchar(i32 32)
-  %t1264 = load i32, ptr %s0
-  %t1265 = load i32, ptr %s4
-  %t1266 = call i32 @dit_f2(i32 %t1264, i32 %t1265)
+  %t1284 = load i32, ptr %s0
+  %t1285 = load i32, ptr %s4
+  %t1286 = call i32 @dit_f2(i32 %t1284, i32 %t1285)
   call i32 @putchar(i32 41)
   call i32 @putchar(i32 10)
-  %t1267 = load i32, ptr %s0
-  %t1268 = add i32 0, 0
-  %t1269 = call i32 @dit_f4(i32 %t1267, i32 %t1268)
-  store i32 %t1269, ptr %s4
-  br label %Lwc_1233
-Lwe_1233:
-  %t1270 = load i32, ptr %s0
-  %t1271 = add i32 0, 0
-  %t1272 = call i32 @dit_f3(i32 %t1270, i32 %t1271)
-  store i32 %t1272, ptr %s3
+  %t1287 = load i32, ptr %s0
+  %t1288 = add i32 0, 0
+  %t1289 = call i32 @dit_f4(i32 %t1287, i32 %t1288)
+  store i32 %t1289, ptr %s4
+  br label %Lwc_1253
+Lwe_1253:
+  %t1290 = load i32, ptr %s0
+  %t1291 = add i32 0, 0
+  %t1292 = call i32 @dit_f3(i32 %t1290, i32 %t1291)
+  store i32 %t1292, ptr %s3
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
-  %t1273 = load i32, ptr %s0
-  %t1274 = load i32, ptr %s3
-  %t1275 = call i32 @dit_f5(i32 %t1273, i32 %t1274)
+  %t1293 = load i32, ptr %s0
+  %t1294 = load i32, ptr %s3
+  %t1295 = call i32 @dit_f5(i32 %t1293, i32 %t1294)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 61)
   call i32 @putchar(i32 32)
@@ -11301,29 +11321,29 @@ Lwe_1233:
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 48)
   call i32 @putchar(i32 10)
-  %t1276 = load i32, ptr %s3
-  br label %Lend_1208
-Lelse_1208:
-  %t1277 = load i32, ptr %s2
-  %t1278 = add i32 0, 72
-  %t1279 = icmp eq i32 %t1277, %t1278
-  %t1280 = zext i1 %t1279 to i32
-  %t1281 = icmp ne i32 %t1280, 0
-  br i1 %t1281, label %Lthen_1281, label %Lelse_1281
-Lthen_1281:
-  %t1282 = load i32, ptr %s0
-  %t1283 = add i32 0, 0
-  %t1284 = call i32 @dit_f1(i32 %t1282, i32 %t1283)
-  store i32 %t1284, ptr %s5
-  %t1285 = load i32, ptr %s0
-  %t1286 = add i32 0, 0
-  %t1287 = call i32 @dit_f3(i32 %t1285, i32 %t1286)
-  store i32 %t1287, ptr %s3
+  %t1296 = load i32, ptr %s3
+  br label %Lend_1226
+Lelse_1226:
+  %t1297 = load i32, ptr %s2
+  %t1298 = add i32 0, 72
+  %t1299 = icmp eq i32 %t1297, %t1298
+  %t1300 = zext i1 %t1299 to i32
+  %t1301 = icmp ne i32 %t1300, 0
+  br i1 %t1301, label %Lthen_1301, label %Lelse_1301
+Lthen_1301:
+  %t1302 = load i32, ptr %s0
+  %t1303 = add i32 0, 0
+  %t1304 = call i32 @dit_f1(i32 %t1302, i32 %t1303)
+  store i32 %t1304, ptr %s5
+  %t1305 = load i32, ptr %s0
+  %t1306 = add i32 0, 0
+  %t1307 = call i32 @dit_f3(i32 %t1305, i32 %t1306)
+  store i32 %t1307, ptr %s3
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
-  %t1288 = load i32, ptr %s0
-  %t1289 = load i32, ptr %s3
-  %t1290 = call i32 @dit_f5(i32 %t1288, i32 %t1289)
+  %t1308 = load i32, ptr %s0
+  %t1309 = load i32, ptr %s3
+  %t1310 = call i32 @dit_f5(i32 %t1308, i32 %t1309)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 61)
   call i32 @putchar(i32 32)
@@ -11351,46 +11371,46 @@ Lthen_1281:
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
   call i32 @putchar(i32 32)
-  %t1291 = load i32, ptr %s0
-  %t1292 = load i32, ptr %s5
-  %t1293 = call i32 @dit_f5(i32 %t1291, i32 %t1292)
+  %t1311 = load i32, ptr %s0
+  %t1312 = load i32, ptr %s5
+  %t1313 = call i32 @dit_f5(i32 %t1311, i32 %t1312)
   call i32 @putchar(i32 41)
   call i32 @putchar(i32 10)
-  %t1294 = load i32, ptr %s3
-  br label %Lend_1281
-Lelse_1281:
-  %t1295 = load i32, ptr %s2
-  %t1296 = add i32 0, 91
-  %t1297 = icmp eq i32 %t1295, %t1296
-  %t1298 = zext i1 %t1297 to i32
-  %t1299 = icmp ne i32 %t1298, 0
-  br i1 %t1299, label %Lthen_1299, label %Lelse_1299
-Lthen_1299:
-  %t1300 = load i32, ptr %s0
-  %t1301 = add i32 0, 0
-  %t1302 = call i32 @dit_f1(i32 %t1300, i32 %t1301)
-  store i32 %t1302, ptr %s5
-  %t1303 = load i32, ptr %s0
-  %t1304 = add i32 0, 0
-  %t1305 = call i32 @dit_f1(i32 %t1303, i32 %t1304)
-  store i32 %t1305, ptr %s6
-  %t1306 = load i32, ptr %s0
-  %t1307 = load i32, ptr %s5
-  %t1308 = add i32 %t1306, 6
-  %t1309 = call ptr @dit_ptr(i32 %t1308)
-  store i32 %t1307, ptr %t1309
-  %t1310 = load i32, ptr %s0
-  %t1311 = load i32, ptr %s6
-  %t1312 = call i32 @dit_f8(i32 %t1310, i32 %t1311)
-  %t1313 = load i32, ptr %s0
-  %t1314 = add i32 0, 0
-  %t1315 = call i32 @dit_f3(i32 %t1313, i32 %t1314)
-  store i32 %t1315, ptr %s3
+  %t1314 = load i32, ptr %s3
+  br label %Lend_1301
+Lelse_1301:
+  %t1315 = load i32, ptr %s2
+  %t1316 = add i32 0, 91
+  %t1317 = icmp eq i32 %t1315, %t1316
+  %t1318 = zext i1 %t1317 to i32
+  %t1319 = icmp ne i32 %t1318, 0
+  br i1 %t1319, label %Lthen_1319, label %Lelse_1319
+Lthen_1319:
+  %t1320 = load i32, ptr %s0
+  %t1321 = add i32 0, 0
+  %t1322 = call i32 @dit_f1(i32 %t1320, i32 %t1321)
+  store i32 %t1322, ptr %s5
+  %t1323 = load i32, ptr %s0
+  %t1324 = add i32 0, 0
+  %t1325 = call i32 @dit_f1(i32 %t1323, i32 %t1324)
+  store i32 %t1325, ptr %s6
+  %t1326 = load i32, ptr %s0
+  %t1327 = load i32, ptr %s5
+  %t1328 = add i32 %t1326, 6
+  %t1329 = call ptr @dit_ptr(i32 %t1328)
+  store i32 %t1327, ptr %t1329
+  %t1330 = load i32, ptr %s0
+  %t1331 = load i32, ptr %s6
+  %t1332 = call i32 @dit_f8(i32 %t1330, i32 %t1331)
+  %t1333 = load i32, ptr %s0
+  %t1334 = add i32 0, 0
+  %t1335 = call i32 @dit_f3(i32 %t1333, i32 %t1334)
+  store i32 %t1335, ptr %s3
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
-  %t1316 = load i32, ptr %s0
-  %t1317 = load i32, ptr %s3
-  %t1318 = call i32 @dit_f5(i32 %t1316, i32 %t1317)
+  %t1336 = load i32, ptr %s0
+  %t1337 = load i32, ptr %s3
+  %t1338 = call i32 @dit_f5(i32 %t1336, i32 %t1337)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 61)
   call i32 @putchar(i32 32)
@@ -11407,269 +11427,169 @@ Lthen_1299:
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 48)
   call i32 @putchar(i32 10)
-  %t1319 = load i32, ptr %s3
-  br label %Lend_1299
-Lelse_1299:
-  %t1320 = load i32, ptr %s2
-  %t1321 = add i32 0, 93
-  %t1322 = icmp eq i32 %t1320, %t1321
-  %t1323 = zext i1 %t1322 to i32
-  %t1324 = icmp ne i32 %t1323, 0
-  br i1 %t1324, label %Lthen_1324, label %Lelse_1324
-Lthen_1324:
-  %t1325 = load i32, ptr %s0
-  %t1326 = add i32 0, 0
-  %t1327 = call i32 @dit_f1(i32 %t1325, i32 %t1326)
-  store i32 %t1327, ptr %s5
-  %t1328 = load i32, ptr %s0
-  %t1329 = load i32, ptr %s5
-  %t1330 = call i32 @dit_f7(i32 %t1328, i32 %t1329)
-  br label %Lend_1324
-Lelse_1324:
-  %t1331 = load i32, ptr %s2
-  %t1332 = add i32 0, 101
-  %t1333 = icmp eq i32 %t1331, %t1332
-  %t1334 = zext i1 %t1333 to i32
-  %t1335 = icmp ne i32 %t1334, 0
-  br i1 %t1335, label %Lthen_1335, label %Lelse_1335
-Lthen_1335:
-  %t1336 = load i32, ptr %s0
-  %t1337 = add i32 0, 0
-  %t1338 = call i32 @dit_f1(i32 %t1336, i32 %t1337)
-  store i32 %t1338, ptr %s5
-  %t1339 = load i32, ptr %s0
-  %t1340 = load i32, ptr %s5
-  %t1341 = call i32 @dit_f7(i32 %t1339, i32 %t1340)
-  br label %Lend_1335
-Lelse_1335:
-  %t1342 = load i32, ptr %s2
-  %t1343 = add i32 0, 58
-  %t1344 = icmp eq i32 %t1342, %t1343
-  %t1345 = zext i1 %t1344 to i32
-  %t1346 = icmp ne i32 %t1345, 0
-  br i1 %t1346, label %Lthen_1346, label %Lelse_1346
-Lthen_1346:
-  %t1347 = load i32, ptr %s0
-  %t1348 = add i32 0, 0
-  %t1349 = call i32 @dit_f4(i32 %t1347, i32 %t1348)
-  %t1350 = add i32 0, 48
-  %t1351 = sub i32 %t1349, %t1350
-  store i32 %t1351, ptr %s4
-  %t1352 = load i32, ptr %s0
-  %t1353 = add i32 0, 0
-  %t1354 = call i32 @dit_f1(i32 %t1352, i32 %t1353)
-  store i32 %t1354, ptr %s5
-  %t1355 = load i32, ptr %s0
-  %t1356 = add i32 0, 0
-  %t1357 = call i32 @dit_f1(i32 %t1355, i32 %t1356)
-  store i32 %t1357, ptr %s6
-  %t1358 = load i32, ptr %s0
-  %t1359 = load i32, ptr %s4
-  %t1360 = add i32 %t1358, 6
-  %t1361 = call ptr @dit_ptr(i32 %t1360)
-  store i32 %t1359, ptr %t1361
-  %t1362 = load i32, ptr %s0
-  %t1363 = load i32, ptr %s5
-  %t1364 = call i32 @dit_f9(i32 %t1362, i32 %t1363)
-  store i32 %t1364, ptr %s5
-  %t1365 = load i32, ptr %s0
-  %t1366 = load i32, ptr %s5
-  %t1367 = add i32 %t1365, 6
-  %t1368 = call ptr @dit_ptr(i32 %t1367)
-  store i32 %t1366, ptr %t1368
-  %t1369 = load i32, ptr %s0
-  %t1370 = load i32, ptr %s6
-  %t1371 = call i32 @dit_f8(i32 %t1369, i32 %t1370)
+  %t1339 = load i32, ptr %s3
+  br label %Lend_1319
+Lelse_1319:
+  %t1340 = load i32, ptr %s2
+  %t1341 = add i32 0, 93
+  %t1342 = icmp eq i32 %t1340, %t1341
+  %t1343 = zext i1 %t1342 to i32
+  %t1344 = icmp ne i32 %t1343, 0
+  br i1 %t1344, label %Lthen_1344, label %Lelse_1344
+Lthen_1344:
+  %t1345 = load i32, ptr %s0
+  %t1346 = add i32 0, 0
+  %t1347 = call i32 @dit_f1(i32 %t1345, i32 %t1346)
+  store i32 %t1347, ptr %s5
+  %t1348 = load i32, ptr %s0
+  %t1349 = load i32, ptr %s5
+  %t1350 = call i32 @dit_f7(i32 %t1348, i32 %t1349)
+  br label %Lend_1344
+Lelse_1344:
+  %t1351 = load i32, ptr %s2
+  %t1352 = add i32 0, 101
+  %t1353 = icmp eq i32 %t1351, %t1352
+  %t1354 = zext i1 %t1353 to i32
+  %t1355 = icmp ne i32 %t1354, 0
+  br i1 %t1355, label %Lthen_1355, label %Lelse_1355
+Lthen_1355:
+  %t1356 = load i32, ptr %s0
+  %t1357 = add i32 0, 0
+  %t1358 = call i32 @dit_f1(i32 %t1356, i32 %t1357)
+  store i32 %t1358, ptr %s5
+  %t1359 = load i32, ptr %s0
+  %t1360 = load i32, ptr %s5
+  %t1361 = call i32 @dit_f7(i32 %t1359, i32 %t1360)
+  br label %Lend_1355
+Lelse_1355:
+  %t1362 = load i32, ptr %s2
+  %t1363 = add i32 0, 58
+  %t1364 = icmp eq i32 %t1362, %t1363
+  %t1365 = zext i1 %t1364 to i32
+  %t1366 = icmp ne i32 %t1365, 0
+  br i1 %t1366, label %Lthen_1366, label %Lelse_1366
+Lthen_1366:
+  %t1367 = load i32, ptr %s0
+  %t1368 = add i32 0, 0
+  %t1369 = call i32 @dit_f4(i32 %t1367, i32 %t1368)
+  %t1370 = add i32 0, 48
+  %t1371 = sub i32 %t1369, %t1370
+  store i32 %t1371, ptr %s4
   %t1372 = load i32, ptr %s0
   %t1373 = add i32 0, 0
-  %t1374 = call i32 @dit_f3(i32 %t1372, i32 %t1373)
-  store i32 %t1374, ptr %s3
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 32)
+  %t1374 = call i32 @dit_f1(i32 %t1372, i32 %t1373)
+  store i32 %t1374, ptr %s5
   %t1375 = load i32, ptr %s0
-  %t1376 = load i32, ptr %s3
-  %t1377 = call i32 @dit_f5(i32 %t1375, i32 %t1376)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 61)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 97)
-  call i32 @putchar(i32 100)
-  call i32 @putchar(i32 100)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 105)
-  call i32 @putchar(i32 51)
-  call i32 @putchar(i32 50)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 48)
-  call i32 @putchar(i32 44)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 48)
-  call i32 @putchar(i32 10)
-  %t1378 = load i32, ptr %s3
-  br label %Lend_1346
-Lelse_1346:
-  %t1379 = load i32, ptr %s2
-  %t1380 = add i32 0, 46
-  %t1381 = icmp eq i32 %t1379, %t1380
-  %t1382 = zext i1 %t1381 to i32
-  %t1383 = icmp ne i32 %t1382, 0
-  br i1 %t1383, label %Lthen_1383, label %Lelse_1383
-Lthen_1383:
-  %t1384 = load i32, ptr %s0
-  %t1385 = add i32 0, 0
-  %t1386 = call i32 @dit_f4(i32 %t1384, i32 %t1385)
-  %t1387 = add i32 0, 48
-  %t1388 = sub i32 %t1386, %t1387
-  store i32 %t1388, ptr %s4
+  %t1376 = add i32 0, 0
+  %t1377 = call i32 @dit_f1(i32 %t1375, i32 %t1376)
+  store i32 %t1377, ptr %s6
+  %t1378 = load i32, ptr %s0
+  %t1379 = load i32, ptr %s4
+  %t1380 = add i32 %t1378, 6
+  %t1381 = call ptr @dit_ptr(i32 %t1380)
+  store i32 %t1379, ptr %t1381
+  %t1382 = load i32, ptr %s0
+  %t1383 = load i32, ptr %s5
+  %t1384 = call i32 @dit_f9(i32 %t1382, i32 %t1383)
+  store i32 %t1384, ptr %s5
+  %t1385 = load i32, ptr %s0
+  %t1386 = load i32, ptr %s5
+  %t1387 = add i32 %t1385, 6
+  %t1388 = call ptr @dit_ptr(i32 %t1387)
+  store i32 %t1386, ptr %t1388
   %t1389 = load i32, ptr %s0
-  %t1390 = add i32 0, 0
-  %t1391 = call i32 @dit_f1(i32 %t1389, i32 %t1390)
-  store i32 %t1391, ptr %s5
+  %t1390 = load i32, ptr %s6
+  %t1391 = call i32 @dit_f8(i32 %t1389, i32 %t1390)
   %t1392 = load i32, ptr %s0
-  %t1393 = load i32, ptr %s4
-  %t1394 = add i32 %t1392, 6
-  %t1395 = call ptr @dit_ptr(i32 %t1394)
-  store i32 %t1393, ptr %t1395
-  %t1396 = load i32, ptr %s0
-  %t1397 = load i32, ptr %s5
-  %t1398 = call i32 @dit_f9(i32 %t1396, i32 %t1397)
-  store i32 %t1398, ptr %s5
-  %t1399 = load i32, ptr %s0
-  %t1400 = load i32, ptr %s5
-  %t1401 = call i32 @dit_f7(i32 %t1399, i32 %t1400)
-  br label %Lend_1383
-Lelse_1383:
-  %t1402 = load i32, ptr %s2
-  %t1403 = add i32 0, 86
-  %t1404 = icmp eq i32 %t1402, %t1403
-  %t1405 = zext i1 %t1404 to i32
-  %t1406 = icmp ne i32 %t1405, 0
-  br i1 %t1406, label %Lthen_1406, label %Lelse_1406
-Lthen_1406:
-  %t1407 = load i32, ptr %s0
-  %t1408 = add i32 0, 0
-  %t1409 = call i32 @dit_f1(i32 %t1407, i32 %t1408)
-  store i32 %t1409, ptr %s5
-  %t1410 = load i32, ptr %s0
-  %t1411 = add i32 0, 0
-  %t1412 = call i32 @dit_f3(i32 %t1410, i32 %t1411)
-  store i32 %t1412, ptr %s3
+  %t1393 = add i32 0, 0
+  %t1394 = call i32 @dit_f3(i32 %t1392, i32 %t1393)
+  store i32 %t1394, ptr %s3
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
-  %t1413 = load i32, ptr %s0
-  %t1414 = load i32, ptr %s3
-  %t1415 = call i32 @dit_f5(i32 %t1413, i32 %t1414)
+  %t1395 = load i32, ptr %s0
+  %t1396 = load i32, ptr %s3
+  %t1397 = call i32 @dit_f5(i32 %t1395, i32 %t1396)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 61)
   call i32 @putchar(i32 32)
-  call i32 @putchar(i32 108)
-  call i32 @putchar(i32 111)
   call i32 @putchar(i32 97)
+  call i32 @putchar(i32 100)
   call i32 @putchar(i32 100)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 105)
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 48)
   call i32 @putchar(i32 44)
   call i32 @putchar(i32 32)
-  call i32 @putchar(i32 112)
-  call i32 @putchar(i32 116)
-  call i32 @putchar(i32 114)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 64)
-  call i32 @putchar(i32 100)
-  call i32 @putchar(i32 105)
-  call i32 @putchar(i32 116)
-  call i32 @putchar(i32 95)
-  call i32 @putchar(i32 104)
-  call i32 @putchar(i32 112)
+  call i32 @putchar(i32 48)
   call i32 @putchar(i32 10)
+  %t1398 = load i32, ptr %s3
+  br label %Lend_1366
+Lelse_1366:
+  %t1399 = load i32, ptr %s2
+  %t1400 = add i32 0, 46
+  %t1401 = icmp eq i32 %t1399, %t1400
+  %t1402 = zext i1 %t1401 to i32
+  %t1403 = icmp ne i32 %t1402, 0
+  br i1 %t1403, label %Lthen_1403, label %Lelse_1403
+Lthen_1403:
+  %t1404 = load i32, ptr %s0
+  %t1405 = add i32 0, 0
+  %t1406 = call i32 @dit_f4(i32 %t1404, i32 %t1405)
+  %t1407 = add i32 0, 48
+  %t1408 = sub i32 %t1406, %t1407
+  store i32 %t1408, ptr %s4
+  %t1409 = load i32, ptr %s0
+  %t1410 = add i32 0, 0
+  %t1411 = call i32 @dit_f1(i32 %t1409, i32 %t1410)
+  store i32 %t1411, ptr %s5
+  %t1412 = load i32, ptr %s0
+  %t1413 = load i32, ptr %s4
+  %t1414 = add i32 %t1412, 6
+  %t1415 = call ptr @dit_ptr(i32 %t1414)
+  store i32 %t1413, ptr %t1415
   %t1416 = load i32, ptr %s0
-  %t1417 = add i32 0, 0
-  %t1418 = call i32 @dit_f3(i32 %t1416, i32 %t1417)
-  store i32 %t1418, ptr %s4
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 32)
+  %t1417 = load i32, ptr %s5
+  %t1418 = call i32 @dit_f9(i32 %t1416, i32 %t1417)
+  store i32 %t1418, ptr %s5
   %t1419 = load i32, ptr %s0
-  %t1420 = load i32, ptr %s4
-  %t1421 = call i32 @dit_f5(i32 %t1419, i32 %t1420)
+  %t1420 = load i32, ptr %s5
+  %t1421 = call i32 @dit_f7(i32 %t1419, i32 %t1420)
+  br label %Lend_1403
+Lelse_1403:
+  %t1422 = load i32, ptr %s2
+  %t1423 = add i32 0, 86
+  %t1424 = icmp eq i32 %t1422, %t1423
+  %t1425 = zext i1 %t1424 to i32
+  %t1426 = icmp ne i32 %t1425, 0
+  br i1 %t1426, label %Lthen_1426, label %Lelse_1426
+Lthen_1426:
+  %t1427 = load i32, ptr %s0
+  %t1428 = add i32 0, 0
+  %t1429 = call i32 @dit_f1(i32 %t1427, i32 %t1428)
+  store i32 %t1429, ptr %s5
+  %t1430 = load i32, ptr %s0
+  %t1431 = add i32 0, 0
+  %t1432 = call i32 @dit_f3(i32 %t1430, i32 %t1431)
+  store i32 %t1432, ptr %s3
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 32)
+  %t1433 = load i32, ptr %s0
+  %t1434 = load i32, ptr %s3
+  %t1435 = call i32 @dit_f5(i32 %t1433, i32 %t1434)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 61)
   call i32 @putchar(i32 32)
+  call i32 @putchar(i32 108)
+  call i32 @putchar(i32 111)
   call i32 @putchar(i32 97)
   call i32 @putchar(i32 100)
-  call i32 @putchar(i32 100)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 105)
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
-  call i32 @putchar(i32 32)
-  %t1422 = load i32, ptr %s0
-  %t1423 = load i32, ptr %s3
-  %t1424 = call i32 @dit_f5(i32 %t1422, i32 %t1423)
-  call i32 @putchar(i32 44)
-  call i32 @putchar(i32 32)
-  %t1425 = load i32, ptr %s0
-  %t1426 = load i32, ptr %s5
-  %t1427 = call i32 @dit_f5(i32 %t1425, i32 %t1426)
-  call i32 @putchar(i32 10)
-  %t1428 = load i32, ptr %s0
-  %t1429 = add i32 0, 2
-  %t1430 = add i32 %t1428, 6
-  %t1431 = call ptr @dit_ptr(i32 %t1430)
-  store i32 %t1429, ptr %t1431
-  %t1432 = load i32, ptr %s0
-  %t1433 = load i32, ptr %s4
-  %t1434 = call i32 @dit_f9(i32 %t1432, i32 %t1433)
-  store i32 %t1434, ptr %s4
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 99)
-  call i32 @putchar(i32 97)
-  call i32 @putchar(i32 108)
-  call i32 @putchar(i32 108)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 118)
-  call i32 @putchar(i32 111)
-  call i32 @putchar(i32 105)
-  call i32 @putchar(i32 100)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 64)
-  call i32 @putchar(i32 100)
-  call i32 @putchar(i32 105)
-  call i32 @putchar(i32 116)
-  call i32 @putchar(i32 95)
-  call i32 @putchar(i32 101)
-  call i32 @putchar(i32 110)
-  call i32 @putchar(i32 115)
-  call i32 @putchar(i32 117)
-  call i32 @putchar(i32 114)
-  call i32 @putchar(i32 101)
-  call i32 @putchar(i32 40)
-  call i32 @putchar(i32 105)
-  call i32 @putchar(i32 51)
-  call i32 @putchar(i32 50)
-  call i32 @putchar(i32 32)
-  %t1435 = load i32, ptr %s0
-  %t1436 = load i32, ptr %s4
-  %t1437 = call i32 @dit_f5(i32 %t1435, i32 %t1436)
-  call i32 @putchar(i32 41)
-  call i32 @putchar(i32 10)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 115)
-  call i32 @putchar(i32 116)
-  call i32 @putchar(i32 111)
-  call i32 @putchar(i32 114)
-  call i32 @putchar(i32 101)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 105)
-  call i32 @putchar(i32 51)
-  call i32 @putchar(i32 50)
-  call i32 @putchar(i32 32)
-  %t1438 = load i32, ptr %s0
-  %t1439 = load i32, ptr %s4
-  %t1440 = call i32 @dit_f5(i32 %t1438, i32 %t1439)
   call i32 @putchar(i32 44)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 112)
@@ -11684,236 +11604,44 @@ Lthen_1406:
   call i32 @putchar(i32 104)
   call i32 @putchar(i32 112)
   call i32 @putchar(i32 10)
-  %t1441 = load i32, ptr %s0
-  %t1442 = load i32, ptr %s3
-  %t1443 = add i32 %t1441, 6
-  %t1444 = call ptr @dit_ptr(i32 %t1443)
-  store i32 %t1442, ptr %t1444
+  %t1436 = load i32, ptr %s0
+  %t1437 = add i32 0, 0
+  %t1438 = call i32 @dit_f3(i32 %t1436, i32 %t1437)
+  store i32 %t1438, ptr %s4
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 32)
+  %t1439 = load i32, ptr %s0
+  %t1440 = load i32, ptr %s4
+  %t1441 = call i32 @dit_f5(i32 %t1439, i32 %t1440)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 61)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 97)
+  call i32 @putchar(i32 100)
+  call i32 @putchar(i32 100)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 105)
+  call i32 @putchar(i32 51)
+  call i32 @putchar(i32 50)
+  call i32 @putchar(i32 32)
+  %t1442 = load i32, ptr %s0
+  %t1443 = load i32, ptr %s3
+  %t1444 = call i32 @dit_f5(i32 %t1442, i32 %t1443)
+  call i32 @putchar(i32 44)
+  call i32 @putchar(i32 32)
   %t1445 = load i32, ptr %s0
   %t1446 = load i32, ptr %s5
-  %t1447 = call i32 @dit_f8(i32 %t1445, i32 %t1446)
+  %t1447 = call i32 @dit_f5(i32 %t1445, i32 %t1446)
+  call i32 @putchar(i32 10)
   %t1448 = load i32, ptr %s0
-  %t1449 = add i32 0, 1
+  %t1449 = add i32 0, 2
   %t1450 = add i32 %t1448, 6
   %t1451 = call ptr @dit_ptr(i32 %t1450)
   store i32 %t1449, ptr %t1451
   %t1452 = load i32, ptr %s0
-  %t1453 = load i32, ptr %s3
+  %t1453 = load i32, ptr %s4
   %t1454 = call i32 @dit_f9(i32 %t1452, i32 %t1453)
-  store i32 %t1454, ptr %s6
-  %t1455 = load i32, ptr %s0
-  %t1456 = add i32 0, 0
-  %t1457 = call i32 @dit_f3(i32 %t1455, i32 %t1456)
-  store i32 %t1457, ptr %s7
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 32)
-  %t1458 = load i32, ptr %s0
-  %t1459 = load i32, ptr %s7
-  %t1460 = call i32 @dit_f5(i32 %t1458, i32 %t1459)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 61)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 97)
-  call i32 @putchar(i32 100)
-  call i32 @putchar(i32 100)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 105)
-  call i32 @putchar(i32 51)
-  call i32 @putchar(i32 50)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 48)
-  call i32 @putchar(i32 44)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 48)
-  call i32 @putchar(i32 10)
-  %t1461 = load i32, ptr %s0
-  %t1462 = load i32, ptr %s6
-  %t1463 = add i32 %t1461, 6
-  %t1464 = call ptr @dit_ptr(i32 %t1463)
-  store i32 %t1462, ptr %t1464
-  %t1465 = load i32, ptr %s0
-  %t1466 = load i32, ptr %s7
-  %t1467 = call i32 @dit_f8(i32 %t1465, i32 %t1466)
-  %t1468 = load i32, ptr %s3
-  br label %Lend_1406
-Lelse_1406:
-  %t1469 = load i32, ptr %s2
-  %t1470 = add i32 0, 94
-  %t1471 = icmp eq i32 %t1469, %t1470
-  %t1472 = zext i1 %t1471 to i32
-  %t1473 = icmp ne i32 %t1472, 0
-  br i1 %t1473, label %Lthen_1473, label %Lelse_1473
-Lthen_1473:
-  %t1474 = load i32, ptr %s0
-  %t1475 = add i32 0, 0
-  %t1476 = call i32 @dit_f1(i32 %t1474, i32 %t1475)
-  store i32 %t1476, ptr %s5
-  %t1477 = load i32, ptr %s0
-  %t1478 = add i32 0, 0
-  %t1479 = call i32 @dit_f1(i32 %t1477, i32 %t1478)
-  store i32 %t1479, ptr %s6
-  %t1480 = load i32, ptr %s0
-  %t1481 = add i32 0, 1
-  %t1482 = add i32 %t1480, 6
-  %t1483 = call ptr @dit_ptr(i32 %t1482)
-  store i32 %t1481, ptr %t1483
-  %t1484 = load i32, ptr %s0
-  %t1485 = load i32, ptr %s5
-  %t1486 = call i32 @dit_f9(i32 %t1484, i32 %t1485)
-  store i32 %t1486, ptr %s4
-  %t1487 = load i32, ptr %s0
-  %t1488 = load i32, ptr %s4
-  %t1489 = call i32 @dit_f7(i32 %t1487, i32 %t1488)
-  store i32 %t1489, ptr %s7
-  %t1490 = load i32, ptr %s0
-  %t1491 = add i32 0, 0
-  %t1492 = call i32 @dit_f3(i32 %t1490, i32 %t1491)
-  store i32 %t1492, ptr %s3
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 32)
-  %t1493 = load i32, ptr %s0
-  %t1494 = load i32, ptr %s3
-  %t1495 = call i32 @dit_f5(i32 %t1493, i32 %t1494)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 61)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 97)
-  call i32 @putchar(i32 100)
-  call i32 @putchar(i32 100)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 105)
-  call i32 @putchar(i32 51)
-  call i32 @putchar(i32 50)
-  call i32 @putchar(i32 32)
-  %t1496 = load i32, ptr %s0
-  %t1497 = load i32, ptr %s5
-  %t1498 = call i32 @dit_f5(i32 %t1496, i32 %t1497)
-  call i32 @putchar(i32 44)
-  call i32 @putchar(i32 32)
-  %t1499 = load i32, ptr %s0
-  %t1500 = load i32, ptr %s7
-  %t1501 = call i32 @dit_f5(i32 %t1499, i32 %t1500)
-  call i32 @putchar(i32 10)
-  %t1502 = load i32, ptr %s0
-  %t1503 = add i32 0, 2
-  %t1504 = add i32 %t1502, 6
-  %t1505 = call ptr @dit_ptr(i32 %t1504)
-  store i32 %t1503, ptr %t1505
-  %t1506 = load i32, ptr %s0
-  %t1507 = load i32, ptr %s3
-  %t1508 = call i32 @dit_f9(i32 %t1506, i32 %t1507)
-  store i32 %t1508, ptr %s3
-  %t1509 = load i32, ptr %s0
-  %t1510 = load i32, ptr %s3
-  %t1511 = add i32 %t1509, 6
-  %t1512 = call ptr @dit_ptr(i32 %t1511)
-  store i32 %t1510, ptr %t1512
-  %t1513 = load i32, ptr %s0
-  %t1514 = load i32, ptr %s6
-  %t1515 = call i32 @dit_f8(i32 %t1513, i32 %t1514)
-  %t1516 = load i32, ptr %s0
-  %t1517 = add i32 0, 1
-  %t1518 = add i32 %t1516, 6
-  %t1519 = call ptr @dit_ptr(i32 %t1518)
-  store i32 %t1517, ptr %t1519
-  %t1520 = load i32, ptr %s0
-  %t1521 = load i32, ptr %s7
-  %t1522 = call i32 @dit_f9(i32 %t1520, i32 %t1521)
-  store i32 %t1522, ptr %s7
-  %t1523 = load i32, ptr %s0
-  %t1524 = load i32, ptr %s4
-  %t1525 = add i32 %t1523, 6
-  %t1526 = call ptr @dit_ptr(i32 %t1525)
-  store i32 %t1524, ptr %t1526
-  %t1527 = load i32, ptr %s0
-  %t1528 = load i32, ptr %s7
-  %t1529 = call i32 @dit_f8(i32 %t1527, i32 %t1528)
-  %t1530 = load i32, ptr %s0
-  %t1531 = add i32 0, 0
-  %t1532 = call i32 @dit_f3(i32 %t1530, i32 %t1531)
-  store i32 %t1532, ptr %s3
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 32)
-  %t1533 = load i32, ptr %s0
-  %t1534 = load i32, ptr %s3
-  %t1535 = call i32 @dit_f5(i32 %t1533, i32 %t1534)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 61)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 97)
-  call i32 @putchar(i32 100)
-  call i32 @putchar(i32 100)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 105)
-  call i32 @putchar(i32 51)
-  call i32 @putchar(i32 50)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 48)
-  call i32 @putchar(i32 44)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 48)
-  call i32 @putchar(i32 10)
-  %t1536 = load i32, ptr %s3
-  br label %Lend_1473
-Lelse_1473:
-  %t1537 = load i32, ptr %s2
-  %t1538 = add i32 0, 69
-  %t1539 = icmp eq i32 %t1537, %t1538
-  %t1540 = zext i1 %t1539 to i32
-  %t1541 = icmp ne i32 %t1540, 0
-  br i1 %t1541, label %Lthen_1541, label %Lelse_1541
-Lthen_1541:
-  %t1542 = load i32, ptr %s0
-  %t1543 = add i32 0, 0
-  %t1544 = call i32 @dit_f1(i32 %t1542, i32 %t1543)
-  store i32 %t1544, ptr %s5
-  %t1545 = load i32, ptr %s0
-  %t1546 = add i32 0, 0
-  %t1547 = call i32 @dit_f1(i32 %t1545, i32 %t1546)
-  store i32 %t1547, ptr %s6
-  %t1548 = load i32, ptr %s0
-  %t1549 = add i32 0, 0
-  %t1550 = call i32 @dit_f3(i32 %t1548, i32 %t1549)
-  store i32 %t1550, ptr %s3
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 32)
-  %t1551 = load i32, ptr %s0
-  %t1552 = load i32, ptr %s3
-  %t1553 = call i32 @dit_f5(i32 %t1551, i32 %t1552)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 61)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 108)
-  call i32 @putchar(i32 111)
-  call i32 @putchar(i32 97)
-  call i32 @putchar(i32 100)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 105)
-  call i32 @putchar(i32 51)
-  call i32 @putchar(i32 50)
-  call i32 @putchar(i32 44)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 112)
-  call i32 @putchar(i32 116)
-  call i32 @putchar(i32 114)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 64)
-  call i32 @putchar(i32 100)
-  call i32 @putchar(i32 105)
-  call i32 @putchar(i32 116)
-  call i32 @putchar(i32 95)
-  call i32 @putchar(i32 104)
-  call i32 @putchar(i32 112)
-  call i32 @putchar(i32 10)
-  %t1554 = load i32, ptr %s0
-  %t1555 = add i32 0, 2
-  %t1556 = add i32 %t1554, 6
-  %t1557 = call ptr @dit_ptr(i32 %t1556)
-  store i32 %t1555, ptr %t1557
-  %t1558 = load i32, ptr %s0
-  %t1559 = load i32, ptr %s3
-  %t1560 = call i32 @dit_f9(i32 %t1558, i32 %t1559)
-  store i32 %t1560, ptr %s4
+  store i32 %t1454, ptr %s4
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 99)
@@ -11942,9 +11670,9 @@ Lthen_1541:
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
   call i32 @putchar(i32 32)
-  %t1561 = load i32, ptr %s0
-  %t1562 = load i32, ptr %s4
-  %t1563 = call i32 @dit_f5(i32 %t1561, i32 %t1562)
+  %t1455 = load i32, ptr %s0
+  %t1456 = load i32, ptr %s4
+  %t1457 = call i32 @dit_f5(i32 %t1455, i32 %t1456)
   call i32 @putchar(i32 41)
   call i32 @putchar(i32 10)
   call i32 @putchar(i32 32)
@@ -11959,9 +11687,9 @@ Lthen_1541:
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
   call i32 @putchar(i32 32)
-  %t1564 = load i32, ptr %s0
-  %t1565 = load i32, ptr %s4
-  %t1566 = call i32 @dit_f5(i32 %t1564, i32 %t1565)
+  %t1458 = load i32, ptr %s0
+  %t1459 = load i32, ptr %s4
+  %t1460 = call i32 @dit_f5(i32 %t1458, i32 %t1459)
   call i32 @putchar(i32 44)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 112)
@@ -11976,16 +11704,229 @@ Lthen_1541:
   call i32 @putchar(i32 104)
   call i32 @putchar(i32 112)
   call i32 @putchar(i32 10)
-  %t1567 = load i32, ptr %s0
-  %t1568 = load i32, ptr %s3
-  %t1569 = add i32 %t1567, 6
-  %t1570 = call ptr @dit_ptr(i32 %t1569)
-  store i32 %t1568, ptr %t1570
+  %t1461 = load i32, ptr %s0
+  %t1462 = load i32, ptr %s3
+  %t1463 = add i32 %t1461, 6
+  %t1464 = call ptr @dit_ptr(i32 %t1463)
+  store i32 %t1462, ptr %t1464
+  %t1465 = load i32, ptr %s0
+  %t1466 = load i32, ptr %s5
+  %t1467 = call i32 @dit_f8(i32 %t1465, i32 %t1466)
+  %t1468 = load i32, ptr %s0
+  %t1469 = add i32 0, 1
+  %t1470 = add i32 %t1468, 6
+  %t1471 = call ptr @dit_ptr(i32 %t1470)
+  store i32 %t1469, ptr %t1471
+  %t1472 = load i32, ptr %s0
+  %t1473 = load i32, ptr %s3
+  %t1474 = call i32 @dit_f9(i32 %t1472, i32 %t1473)
+  store i32 %t1474, ptr %s6
+  %t1475 = load i32, ptr %s0
+  %t1476 = add i32 0, 0
+  %t1477 = call i32 @dit_f3(i32 %t1475, i32 %t1476)
+  store i32 %t1477, ptr %s7
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 32)
+  %t1478 = load i32, ptr %s0
+  %t1479 = load i32, ptr %s7
+  %t1480 = call i32 @dit_f5(i32 %t1478, i32 %t1479)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 61)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 97)
+  call i32 @putchar(i32 100)
+  call i32 @putchar(i32 100)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 105)
+  call i32 @putchar(i32 51)
+  call i32 @putchar(i32 50)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 48)
+  call i32 @putchar(i32 44)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 48)
+  call i32 @putchar(i32 10)
+  %t1481 = load i32, ptr %s0
+  %t1482 = load i32, ptr %s6
+  %t1483 = add i32 %t1481, 6
+  %t1484 = call ptr @dit_ptr(i32 %t1483)
+  store i32 %t1482, ptr %t1484
+  %t1485 = load i32, ptr %s0
+  %t1486 = load i32, ptr %s7
+  %t1487 = call i32 @dit_f8(i32 %t1485, i32 %t1486)
+  %t1488 = load i32, ptr %s3
+  br label %Lend_1426
+Lelse_1426:
+  %t1489 = load i32, ptr %s2
+  %t1490 = add i32 0, 94
+  %t1491 = icmp eq i32 %t1489, %t1490
+  %t1492 = zext i1 %t1491 to i32
+  %t1493 = icmp ne i32 %t1492, 0
+  br i1 %t1493, label %Lthen_1493, label %Lelse_1493
+Lthen_1493:
+  %t1494 = load i32, ptr %s0
+  %t1495 = add i32 0, 0
+  %t1496 = call i32 @dit_f1(i32 %t1494, i32 %t1495)
+  store i32 %t1496, ptr %s5
+  %t1497 = load i32, ptr %s0
+  %t1498 = add i32 0, 0
+  %t1499 = call i32 @dit_f1(i32 %t1497, i32 %t1498)
+  store i32 %t1499, ptr %s6
+  %t1500 = load i32, ptr %s0
+  %t1501 = add i32 0, 1
+  %t1502 = add i32 %t1500, 6
+  %t1503 = call ptr @dit_ptr(i32 %t1502)
+  store i32 %t1501, ptr %t1503
+  %t1504 = load i32, ptr %s0
+  %t1505 = load i32, ptr %s5
+  %t1506 = call i32 @dit_f9(i32 %t1504, i32 %t1505)
+  store i32 %t1506, ptr %s4
+  %t1507 = load i32, ptr %s0
+  %t1508 = load i32, ptr %s4
+  %t1509 = call i32 @dit_f7(i32 %t1507, i32 %t1508)
+  store i32 %t1509, ptr %s7
+  %t1510 = load i32, ptr %s0
+  %t1511 = add i32 0, 0
+  %t1512 = call i32 @dit_f3(i32 %t1510, i32 %t1511)
+  store i32 %t1512, ptr %s3
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 32)
+  %t1513 = load i32, ptr %s0
+  %t1514 = load i32, ptr %s3
+  %t1515 = call i32 @dit_f5(i32 %t1513, i32 %t1514)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 61)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 97)
+  call i32 @putchar(i32 100)
+  call i32 @putchar(i32 100)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 105)
+  call i32 @putchar(i32 51)
+  call i32 @putchar(i32 50)
+  call i32 @putchar(i32 32)
+  %t1516 = load i32, ptr %s0
+  %t1517 = load i32, ptr %s5
+  %t1518 = call i32 @dit_f5(i32 %t1516, i32 %t1517)
+  call i32 @putchar(i32 44)
+  call i32 @putchar(i32 32)
+  %t1519 = load i32, ptr %s0
+  %t1520 = load i32, ptr %s7
+  %t1521 = call i32 @dit_f5(i32 %t1519, i32 %t1520)
+  call i32 @putchar(i32 10)
+  %t1522 = load i32, ptr %s0
+  %t1523 = add i32 0, 2
+  %t1524 = add i32 %t1522, 6
+  %t1525 = call ptr @dit_ptr(i32 %t1524)
+  store i32 %t1523, ptr %t1525
+  %t1526 = load i32, ptr %s0
+  %t1527 = load i32, ptr %s3
+  %t1528 = call i32 @dit_f9(i32 %t1526, i32 %t1527)
+  store i32 %t1528, ptr %s3
+  %t1529 = load i32, ptr %s0
+  %t1530 = load i32, ptr %s3
+  %t1531 = add i32 %t1529, 6
+  %t1532 = call ptr @dit_ptr(i32 %t1531)
+  store i32 %t1530, ptr %t1532
+  %t1533 = load i32, ptr %s0
+  %t1534 = load i32, ptr %s6
+  %t1535 = call i32 @dit_f8(i32 %t1533, i32 %t1534)
+  %t1536 = load i32, ptr %s0
+  %t1537 = add i32 0, 1
+  %t1538 = add i32 %t1536, 6
+  %t1539 = call ptr @dit_ptr(i32 %t1538)
+  store i32 %t1537, ptr %t1539
+  %t1540 = load i32, ptr %s0
+  %t1541 = load i32, ptr %s7
+  %t1542 = call i32 @dit_f9(i32 %t1540, i32 %t1541)
+  store i32 %t1542, ptr %s7
+  %t1543 = load i32, ptr %s0
+  %t1544 = load i32, ptr %s4
+  %t1545 = add i32 %t1543, 6
+  %t1546 = call ptr @dit_ptr(i32 %t1545)
+  store i32 %t1544, ptr %t1546
+  %t1547 = load i32, ptr %s0
+  %t1548 = load i32, ptr %s7
+  %t1549 = call i32 @dit_f8(i32 %t1547, i32 %t1548)
+  %t1550 = load i32, ptr %s0
+  %t1551 = add i32 0, 0
+  %t1552 = call i32 @dit_f3(i32 %t1550, i32 %t1551)
+  store i32 %t1552, ptr %s3
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 32)
+  %t1553 = load i32, ptr %s0
+  %t1554 = load i32, ptr %s3
+  %t1555 = call i32 @dit_f5(i32 %t1553, i32 %t1554)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 61)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 97)
+  call i32 @putchar(i32 100)
+  call i32 @putchar(i32 100)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 105)
+  call i32 @putchar(i32 51)
+  call i32 @putchar(i32 50)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 48)
+  call i32 @putchar(i32 44)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 48)
+  call i32 @putchar(i32 10)
+  %t1556 = load i32, ptr %s3
+  br label %Lend_1493
+Lelse_1493:
+  %t1557 = load i32, ptr %s2
+  %t1558 = add i32 0, 69
+  %t1559 = icmp eq i32 %t1557, %t1558
+  %t1560 = zext i1 %t1559 to i32
+  %t1561 = icmp ne i32 %t1560, 0
+  br i1 %t1561, label %Lthen_1561, label %Lelse_1561
+Lthen_1561:
+  %t1562 = load i32, ptr %s0
+  %t1563 = add i32 0, 0
+  %t1564 = call i32 @dit_f1(i32 %t1562, i32 %t1563)
+  store i32 %t1564, ptr %s5
+  %t1565 = load i32, ptr %s0
+  %t1566 = add i32 0, 0
+  %t1567 = call i32 @dit_f1(i32 %t1565, i32 %t1566)
+  store i32 %t1567, ptr %s6
+  %t1568 = load i32, ptr %s0
+  %t1569 = add i32 0, 0
+  %t1570 = call i32 @dit_f3(i32 %t1568, i32 %t1569)
+  store i32 %t1570, ptr %s3
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 32)
   %t1571 = load i32, ptr %s0
-  %t1572 = load i32, ptr %s5
-  %t1573 = call i32 @dit_f8(i32 %t1571, i32 %t1572)
+  %t1572 = load i32, ptr %s3
+  %t1573 = call i32 @dit_f5(i32 %t1571, i32 %t1572)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 61)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 108)
+  call i32 @putchar(i32 111)
+  call i32 @putchar(i32 97)
+  call i32 @putchar(i32 100)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 105)
+  call i32 @putchar(i32 51)
+  call i32 @putchar(i32 50)
+  call i32 @putchar(i32 44)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 112)
+  call i32 @putchar(i32 116)
+  call i32 @putchar(i32 114)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 64)
+  call i32 @putchar(i32 100)
+  call i32 @putchar(i32 105)
+  call i32 @putchar(i32 116)
+  call i32 @putchar(i32 95)
+  call i32 @putchar(i32 104)
+  call i32 @putchar(i32 112)
+  call i32 @putchar(i32 10)
   %t1574 = load i32, ptr %s0
-  %t1575 = add i32 0, 1
+  %t1575 = add i32 0, 2
   %t1576 = add i32 %t1574, 6
   %t1577 = call ptr @dit_ptr(i32 %t1576)
   store i32 %t1575, ptr %t1577
@@ -11993,100 +11934,6 @@ Lthen_1541:
   %t1579 = load i32, ptr %s3
   %t1580 = call i32 @dit_f9(i32 %t1578, i32 %t1579)
   store i32 %t1580, ptr %s4
-  %t1581 = load i32, ptr %s0
-  %t1582 = load i32, ptr %s4
-  %t1583 = add i32 %t1581, 6
-  %t1584 = call ptr @dit_ptr(i32 %t1583)
-  store i32 %t1582, ptr %t1584
-  %t1585 = load i32, ptr %s0
-  %t1586 = load i32, ptr %s6
-  %t1587 = call i32 @dit_f8(i32 %t1585, i32 %t1586)
-  %t1588 = load i32, ptr %s3
-  br label %Lend_1541
-Lelse_1541:
-  %t1589 = load i32, ptr %s2
-  %t1590 = add i32 0, 68
-  %t1591 = icmp eq i32 %t1589, %t1590
-  %t1592 = zext i1 %t1591 to i32
-  %t1593 = icmp ne i32 %t1592, 0
-  br i1 %t1593, label %Lthen_1593, label %Lelse_1593
-Lthen_1593:
-  %t1594 = load i32, ptr %s0
-  %t1595 = add i32 0, 0
-  %t1596 = call i32 @dit_f1(i32 %t1594, i32 %t1595)
-  store i32 %t1596, ptr %s5
-  %t1597 = load i32, ptr %s0
-  %t1598 = add i32 0, 0
-  %t1599 = call i32 @dit_f3(i32 %t1597, i32 %t1598)
-  store i32 %t1599, ptr %s3
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 32)
-  %t1600 = load i32, ptr %s0
-  %t1601 = load i32, ptr %s3
-  %t1602 = call i32 @dit_f5(i32 %t1600, i32 %t1601)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 61)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 108)
-  call i32 @putchar(i32 111)
-  call i32 @putchar(i32 97)
-  call i32 @putchar(i32 100)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 105)
-  call i32 @putchar(i32 51)
-  call i32 @putchar(i32 50)
-  call i32 @putchar(i32 44)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 112)
-  call i32 @putchar(i32 116)
-  call i32 @putchar(i32 114)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 64)
-  call i32 @putchar(i32 100)
-  call i32 @putchar(i32 105)
-  call i32 @putchar(i32 116)
-  call i32 @putchar(i32 95)
-  call i32 @putchar(i32 104)
-  call i32 @putchar(i32 112)
-  call i32 @putchar(i32 10)
-  %t1603 = load i32, ptr %s0
-  %t1604 = add i32 0, 0
-  %t1605 = call i32 @dit_f3(i32 %t1603, i32 %t1604)
-  store i32 %t1605, ptr %s4
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 32)
-  %t1606 = load i32, ptr %s0
-  %t1607 = load i32, ptr %s4
-  %t1608 = call i32 @dit_f5(i32 %t1606, i32 %t1607)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 61)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 97)
-  call i32 @putchar(i32 100)
-  call i32 @putchar(i32 100)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 105)
-  call i32 @putchar(i32 51)
-  call i32 @putchar(i32 50)
-  call i32 @putchar(i32 32)
-  %t1609 = load i32, ptr %s0
-  %t1610 = load i32, ptr %s3
-  %t1611 = call i32 @dit_f5(i32 %t1609, i32 %t1610)
-  call i32 @putchar(i32 44)
-  call i32 @putchar(i32 32)
-  %t1612 = load i32, ptr %s0
-  %t1613 = load i32, ptr %s5
-  %t1614 = call i32 @dit_f5(i32 %t1612, i32 %t1613)
-  call i32 @putchar(i32 10)
-  %t1615 = load i32, ptr %s0
-  %t1616 = add i32 0, 3
-  %t1617 = add i32 %t1615, 6
-  %t1618 = call ptr @dit_ptr(i32 %t1617)
-  store i32 %t1616, ptr %t1618
-  %t1619 = load i32, ptr %s0
-  %t1620 = load i32, ptr %s4
-  %t1621 = call i32 @dit_f9(i32 %t1619, i32 %t1620)
-  store i32 %t1621, ptr %s4
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 99)
@@ -12115,9 +11962,9 @@ Lthen_1593:
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
   call i32 @putchar(i32 32)
-  %t1622 = load i32, ptr %s0
-  %t1623 = load i32, ptr %s4
-  %t1624 = call i32 @dit_f5(i32 %t1622, i32 %t1623)
+  %t1581 = load i32, ptr %s0
+  %t1582 = load i32, ptr %s4
+  %t1583 = call i32 @dit_f5(i32 %t1581, i32 %t1582)
   call i32 @putchar(i32 41)
   call i32 @putchar(i32 10)
   call i32 @putchar(i32 32)
@@ -12132,9 +11979,9 @@ Lthen_1593:
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
   call i32 @putchar(i32 32)
-  %t1625 = load i32, ptr %s0
-  %t1626 = load i32, ptr %s4
-  %t1627 = call i32 @dit_f5(i32 %t1625, i32 %t1626)
+  %t1584 = load i32, ptr %s0
+  %t1585 = load i32, ptr %s4
+  %t1586 = call i32 @dit_f5(i32 %t1584, i32 %t1585)
   call i32 @putchar(i32 44)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 112)
@@ -12149,32 +11996,88 @@ Lthen_1593:
   call i32 @putchar(i32 104)
   call i32 @putchar(i32 112)
   call i32 @putchar(i32 10)
-  %t1628 = load i32, ptr %s0
-  %t1629 = load i32, ptr %s3
-  %t1630 = add i32 %t1628, 6
-  %t1631 = call ptr @dit_ptr(i32 %t1630)
-  store i32 %t1629, ptr %t1631
-  %t1632 = load i32, ptr %s0
-  %t1633 = load i32, ptr %s5
-  %t1634 = call i32 @dit_f8(i32 %t1632, i32 %t1633)
-  %t1635 = load i32, ptr %s0
-  %t1636 = add i32 0, 1
-  %t1637 = add i32 %t1635, 6
-  %t1638 = call ptr @dit_ptr(i32 %t1637)
-  store i32 %t1636, ptr %t1638
-  %t1639 = load i32, ptr %s0
-  %t1640 = load i32, ptr %s3
-  %t1641 = call i32 @dit_f9(i32 %t1639, i32 %t1640)
-  store i32 %t1641, ptr %s6
-  %t1642 = load i32, ptr %s0
-  %t1643 = add i32 0, 0
-  %t1644 = call i32 @dit_f3(i32 %t1642, i32 %t1643)
-  store i32 %t1644, ptr %s7
+  %t1587 = load i32, ptr %s0
+  %t1588 = load i32, ptr %s3
+  %t1589 = add i32 %t1587, 6
+  %t1590 = call ptr @dit_ptr(i32 %t1589)
+  store i32 %t1588, ptr %t1590
+  %t1591 = load i32, ptr %s0
+  %t1592 = load i32, ptr %s5
+  %t1593 = call i32 @dit_f8(i32 %t1591, i32 %t1592)
+  %t1594 = load i32, ptr %s0
+  %t1595 = add i32 0, 1
+  %t1596 = add i32 %t1594, 6
+  %t1597 = call ptr @dit_ptr(i32 %t1596)
+  store i32 %t1595, ptr %t1597
+  %t1598 = load i32, ptr %s0
+  %t1599 = load i32, ptr %s3
+  %t1600 = call i32 @dit_f9(i32 %t1598, i32 %t1599)
+  store i32 %t1600, ptr %s4
+  %t1601 = load i32, ptr %s0
+  %t1602 = load i32, ptr %s4
+  %t1603 = add i32 %t1601, 6
+  %t1604 = call ptr @dit_ptr(i32 %t1603)
+  store i32 %t1602, ptr %t1604
+  %t1605 = load i32, ptr %s0
+  %t1606 = load i32, ptr %s6
+  %t1607 = call i32 @dit_f8(i32 %t1605, i32 %t1606)
+  %t1608 = load i32, ptr %s3
+  br label %Lend_1561
+Lelse_1561:
+  %t1609 = load i32, ptr %s2
+  %t1610 = add i32 0, 68
+  %t1611 = icmp eq i32 %t1609, %t1610
+  %t1612 = zext i1 %t1611 to i32
+  %t1613 = icmp ne i32 %t1612, 0
+  br i1 %t1613, label %Lthen_1613, label %Lelse_1613
+Lthen_1613:
+  %t1614 = load i32, ptr %s0
+  %t1615 = add i32 0, 0
+  %t1616 = call i32 @dit_f1(i32 %t1614, i32 %t1615)
+  store i32 %t1616, ptr %s5
+  %t1617 = load i32, ptr %s0
+  %t1618 = add i32 0, 0
+  %t1619 = call i32 @dit_f3(i32 %t1617, i32 %t1618)
+  store i32 %t1619, ptr %s3
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
-  %t1645 = load i32, ptr %s0
-  %t1646 = load i32, ptr %s7
-  %t1647 = call i32 @dit_f5(i32 %t1645, i32 %t1646)
+  %t1620 = load i32, ptr %s0
+  %t1621 = load i32, ptr %s3
+  %t1622 = call i32 @dit_f5(i32 %t1620, i32 %t1621)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 61)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 108)
+  call i32 @putchar(i32 111)
+  call i32 @putchar(i32 97)
+  call i32 @putchar(i32 100)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 105)
+  call i32 @putchar(i32 51)
+  call i32 @putchar(i32 50)
+  call i32 @putchar(i32 44)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 112)
+  call i32 @putchar(i32 116)
+  call i32 @putchar(i32 114)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 64)
+  call i32 @putchar(i32 100)
+  call i32 @putchar(i32 105)
+  call i32 @putchar(i32 116)
+  call i32 @putchar(i32 95)
+  call i32 @putchar(i32 104)
+  call i32 @putchar(i32 112)
+  call i32 @putchar(i32 10)
+  %t1623 = load i32, ptr %s0
+  %t1624 = add i32 0, 0
+  %t1625 = call i32 @dit_f3(i32 %t1623, i32 %t1624)
+  store i32 %t1625, ptr %s4
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 32)
+  %t1626 = load i32, ptr %s0
+  %t1627 = load i32, ptr %s4
+  %t1628 = call i32 @dit_f5(i32 %t1626, i32 %t1627)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 61)
   call i32 @putchar(i32 32)
@@ -12186,21 +12089,96 @@ Lthen_1593:
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
   call i32 @putchar(i32 32)
-  call i32 @putchar(i32 48)
+  %t1629 = load i32, ptr %s0
+  %t1630 = load i32, ptr %s3
+  %t1631 = call i32 @dit_f5(i32 %t1629, i32 %t1630)
   call i32 @putchar(i32 44)
   call i32 @putchar(i32 32)
-  call i32 @putchar(i32 48)
+  %t1632 = load i32, ptr %s0
+  %t1633 = load i32, ptr %s5
+  %t1634 = call i32 @dit_f5(i32 %t1632, i32 %t1633)
+  call i32 @putchar(i32 10)
+  %t1635 = load i32, ptr %s0
+  %t1636 = add i32 0, 3
+  %t1637 = add i32 %t1635, 6
+  %t1638 = call ptr @dit_ptr(i32 %t1637)
+  store i32 %t1636, ptr %t1638
+  %t1639 = load i32, ptr %s0
+  %t1640 = load i32, ptr %s4
+  %t1641 = call i32 @dit_f9(i32 %t1639, i32 %t1640)
+  store i32 %t1641, ptr %s4
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 99)
+  call i32 @putchar(i32 97)
+  call i32 @putchar(i32 108)
+  call i32 @putchar(i32 108)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 118)
+  call i32 @putchar(i32 111)
+  call i32 @putchar(i32 105)
+  call i32 @putchar(i32 100)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 64)
+  call i32 @putchar(i32 100)
+  call i32 @putchar(i32 105)
+  call i32 @putchar(i32 116)
+  call i32 @putchar(i32 95)
+  call i32 @putchar(i32 101)
+  call i32 @putchar(i32 110)
+  call i32 @putchar(i32 115)
+  call i32 @putchar(i32 117)
+  call i32 @putchar(i32 114)
+  call i32 @putchar(i32 101)
+  call i32 @putchar(i32 40)
+  call i32 @putchar(i32 105)
+  call i32 @putchar(i32 51)
+  call i32 @putchar(i32 50)
+  call i32 @putchar(i32 32)
+  %t1642 = load i32, ptr %s0
+  %t1643 = load i32, ptr %s4
+  %t1644 = call i32 @dit_f5(i32 %t1642, i32 %t1643)
+  call i32 @putchar(i32 41)
+  call i32 @putchar(i32 10)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 115)
+  call i32 @putchar(i32 116)
+  call i32 @putchar(i32 111)
+  call i32 @putchar(i32 114)
+  call i32 @putchar(i32 101)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 105)
+  call i32 @putchar(i32 51)
+  call i32 @putchar(i32 50)
+  call i32 @putchar(i32 32)
+  %t1645 = load i32, ptr %s0
+  %t1646 = load i32, ptr %s4
+  %t1647 = call i32 @dit_f5(i32 %t1645, i32 %t1646)
+  call i32 @putchar(i32 44)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 112)
+  call i32 @putchar(i32 116)
+  call i32 @putchar(i32 114)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 64)
+  call i32 @putchar(i32 100)
+  call i32 @putchar(i32 105)
+  call i32 @putchar(i32 116)
+  call i32 @putchar(i32 95)
+  call i32 @putchar(i32 104)
+  call i32 @putchar(i32 112)
   call i32 @putchar(i32 10)
   %t1648 = load i32, ptr %s0
-  %t1649 = load i32, ptr %s6
+  %t1649 = load i32, ptr %s3
   %t1650 = add i32 %t1648, 6
   %t1651 = call ptr @dit_ptr(i32 %t1650)
   store i32 %t1649, ptr %t1651
   %t1652 = load i32, ptr %s0
-  %t1653 = load i32, ptr %s7
+  %t1653 = load i32, ptr %s5
   %t1654 = call i32 @dit_f8(i32 %t1652, i32 %t1653)
   %t1655 = load i32, ptr %s0
-  %t1656 = add i32 0, 2
+  %t1656 = add i32 0, 1
   %t1657 = add i32 %t1655, 6
   %t1658 = call ptr @dit_ptr(i32 %t1657)
   store i32 %t1656, ptr %t1658
@@ -12209,40 +12187,82 @@ Lthen_1593:
   %t1661 = call i32 @dit_f9(i32 %t1659, i32 %t1660)
   store i32 %t1661, ptr %s6
   %t1662 = load i32, ptr %s0
-  %t1663 = add i32 0, 3
-  %t1664 = add i32 %t1662, 6
-  %t1665 = call ptr @dit_ptr(i32 %t1664)
-  store i32 %t1663, ptr %t1665
-  %t1666 = load i32, ptr %s0
-  %t1667 = load i32, ptr %s3
-  %t1668 = call i32 @dit_f9(i32 %t1666, i32 %t1667)
-  store i32 %t1668, ptr %s7
-  %t1669 = load i32, ptr %s0
-  %t1670 = load i32, ptr %s6
-  %t1671 = add i32 %t1669, 6
-  %t1672 = call ptr @dit_ptr(i32 %t1671)
-  store i32 %t1670, ptr %t1672
-  %t1673 = load i32, ptr %s0
-  %t1674 = load i32, ptr %s7
-  %t1675 = call i32 @dit_f8(i32 %t1673, i32 %t1674)
-  %t1676 = load i32, ptr %s3
-  br label %Lend_1593
-Lelse_1593:
-  %t1677 = load i32, ptr %s2
-  %t1678 = add i32 0, 71
-  %t1679 = icmp eq i32 %t1677, %t1678
-  %t1680 = zext i1 %t1679 to i32
-  %t1681 = icmp ne i32 %t1680, 0
-  br i1 %t1681, label %Lthen_1681, label %Lelse_1681
-Lthen_1681:
+  %t1663 = add i32 0, 0
+  %t1664 = call i32 @dit_f3(i32 %t1662, i32 %t1663)
+  store i32 %t1664, ptr %s7
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 32)
+  %t1665 = load i32, ptr %s0
+  %t1666 = load i32, ptr %s7
+  %t1667 = call i32 @dit_f5(i32 %t1665, i32 %t1666)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 61)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 97)
+  call i32 @putchar(i32 100)
+  call i32 @putchar(i32 100)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 105)
+  call i32 @putchar(i32 51)
+  call i32 @putchar(i32 50)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 48)
+  call i32 @putchar(i32 44)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 48)
+  call i32 @putchar(i32 10)
+  %t1668 = load i32, ptr %s0
+  %t1669 = load i32, ptr %s6
+  %t1670 = add i32 %t1668, 6
+  %t1671 = call ptr @dit_ptr(i32 %t1670)
+  store i32 %t1669, ptr %t1671
+  %t1672 = load i32, ptr %s0
+  %t1673 = load i32, ptr %s7
+  %t1674 = call i32 @dit_f8(i32 %t1672, i32 %t1673)
+  %t1675 = load i32, ptr %s0
+  %t1676 = add i32 0, 2
+  %t1677 = add i32 %t1675, 6
+  %t1678 = call ptr @dit_ptr(i32 %t1677)
+  store i32 %t1676, ptr %t1678
+  %t1679 = load i32, ptr %s0
+  %t1680 = load i32, ptr %s3
+  %t1681 = call i32 @dit_f9(i32 %t1679, i32 %t1680)
+  store i32 %t1681, ptr %s6
   %t1682 = load i32, ptr %s0
-  %t1683 = add i32 0, 0
-  %t1684 = call i32 @dit_f1(i32 %t1682, i32 %t1683)
-  store i32 %t1684, ptr %s5
-  %t1685 = load i32, ptr %s0
-  %t1686 = add i32 0, 0
-  %t1687 = call i32 @dit_f1(i32 %t1685, i32 %t1686)
-  store i32 %t1687, ptr %s6
+  %t1683 = add i32 0, 3
+  %t1684 = add i32 %t1682, 6
+  %t1685 = call ptr @dit_ptr(i32 %t1684)
+  store i32 %t1683, ptr %t1685
+  %t1686 = load i32, ptr %s0
+  %t1687 = load i32, ptr %s3
+  %t1688 = call i32 @dit_f9(i32 %t1686, i32 %t1687)
+  store i32 %t1688, ptr %s7
+  %t1689 = load i32, ptr %s0
+  %t1690 = load i32, ptr %s6
+  %t1691 = add i32 %t1689, 6
+  %t1692 = call ptr @dit_ptr(i32 %t1691)
+  store i32 %t1690, ptr %t1692
+  %t1693 = load i32, ptr %s0
+  %t1694 = load i32, ptr %s7
+  %t1695 = call i32 @dit_f8(i32 %t1693, i32 %t1694)
+  %t1696 = load i32, ptr %s3
+  br label %Lend_1613
+Lelse_1613:
+  %t1697 = load i32, ptr %s2
+  %t1698 = add i32 0, 71
+  %t1699 = icmp eq i32 %t1697, %t1698
+  %t1700 = zext i1 %t1699 to i32
+  %t1701 = icmp ne i32 %t1700, 0
+  br i1 %t1701, label %Lthen_1701, label %Lelse_1701
+Lthen_1701:
+  %t1702 = load i32, ptr %s0
+  %t1703 = add i32 0, 0
+  %t1704 = call i32 @dit_f1(i32 %t1702, i32 %t1703)
+  store i32 %t1704, ptr %s5
+  %t1705 = load i32, ptr %s0
+  %t1706 = add i32 0, 0
+  %t1707 = call i32 @dit_f1(i32 %t1705, i32 %t1706)
+  store i32 %t1707, ptr %s6
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 99)
@@ -12270,29 +12290,29 @@ Lthen_1681:
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
   call i32 @putchar(i32 32)
-  %t1688 = load i32, ptr %s0
-  %t1689 = load i32, ptr %s5
-  %t1690 = call i32 @dit_f5(i32 %t1688, i32 %t1689)
+  %t1708 = load i32, ptr %s0
+  %t1709 = load i32, ptr %s5
+  %t1710 = call i32 @dit_f5(i32 %t1708, i32 %t1709)
   call i32 @putchar(i32 44)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 105)
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
   call i32 @putchar(i32 32)
-  %t1691 = load i32, ptr %s0
-  %t1692 = load i32, ptr %s6
-  %t1693 = call i32 @dit_f5(i32 %t1691, i32 %t1692)
+  %t1711 = load i32, ptr %s0
+  %t1712 = load i32, ptr %s6
+  %t1713 = call i32 @dit_f5(i32 %t1711, i32 %t1712)
   call i32 @putchar(i32 41)
   call i32 @putchar(i32 10)
-  %t1694 = load i32, ptr %s0
-  %t1695 = add i32 0, 0
-  %t1696 = call i32 @dit_f3(i32 %t1694, i32 %t1695)
-  store i32 %t1696, ptr %s3
+  %t1714 = load i32, ptr %s0
+  %t1715 = add i32 0, 0
+  %t1716 = call i32 @dit_f3(i32 %t1714, i32 %t1715)
+  store i32 %t1716, ptr %s3
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
-  %t1697 = load i32, ptr %s0
-  %t1698 = load i32, ptr %s3
-  %t1699 = call i32 @dit_f5(i32 %t1697, i32 %t1698)
+  %t1717 = load i32, ptr %s0
+  %t1718 = load i32, ptr %s3
+  %t1719 = call i32 @dit_f5(i32 %t1717, i32 %t1718)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 61)
   call i32 @putchar(i32 32)
@@ -12309,137 +12329,137 @@ Lthen_1681:
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 48)
   call i32 @putchar(i32 10)
-  %t1700 = load i32, ptr %s3
-  br label %Lend_1681
-Lelse_1681:
-  %t1701 = load i32, ptr %s2
-  %t1702 = add i32 0, 103
-  %t1703 = icmp eq i32 %t1701, %t1702
-  %t1704 = zext i1 %t1703 to i32
-  %t1705 = icmp ne i32 %t1704, 0
-  br i1 %t1705, label %Lthen_1705, label %Lelse_1705
-Lthen_1705:
-  %t1706 = load i32, ptr %s0
-  %t1707 = add i32 0, 0
-  %t1708 = call i32 @dit_f1(i32 %t1706, i32 %t1707)
-  store i32 %t1708, ptr %s5
-  %t1709 = load i32, ptr %s0
-  %t1710 = add i32 0, 0
-  %t1711 = call i32 @dit_f1(i32 %t1709, i32 %t1710)
-  store i32 %t1711, ptr %s6
-  %t1712 = load i32, ptr %s0
-  %t1713 = add i32 0, 2
-  %t1714 = add i32 %t1712, 6
-  %t1715 = call ptr @dit_ptr(i32 %t1714)
-  store i32 %t1713, ptr %t1715
-  %t1716 = load i32, ptr %s0
-  %t1717 = load i32, ptr %s5
-  %t1718 = call i32 @dit_f9(i32 %t1716, i32 %t1717)
-  store i32 %t1718, ptr %s4
-  %t1719 = load i32, ptr %s0
-  %t1720 = load i32, ptr %s4
-  %t1721 = call i32 @dit_f7(i32 %t1719, i32 %t1720)
-  store i32 %t1721, ptr %s4
-  %t1722 = load i32, ptr %s0
-  %t1723 = add i32 0, 0
-  %t1724 = call i32 @dit_f3(i32 %t1722, i32 %t1723)
-  store i32 %t1724, ptr %s5
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 32)
-  %t1725 = load i32, ptr %s0
-  %t1726 = load i32, ptr %s5
-  %t1727 = call i32 @dit_f5(i32 %t1725, i32 %t1726)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 61)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 97)
-  call i32 @putchar(i32 100)
-  call i32 @putchar(i32 100)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 105)
-  call i32 @putchar(i32 51)
-  call i32 @putchar(i32 50)
-  call i32 @putchar(i32 32)
-  %t1728 = load i32, ptr %s0
-  %t1729 = load i32, ptr %s4
-  %t1730 = call i32 @dit_f5(i32 %t1728, i32 %t1729)
-  call i32 @putchar(i32 44)
-  call i32 @putchar(i32 32)
-  %t1731 = load i32, ptr %s0
-  %t1732 = load i32, ptr %s6
-  %t1733 = call i32 @dit_f5(i32 %t1731, i32 %t1732)
-  call i32 @putchar(i32 10)
-  %t1734 = load i32, ptr %s0
-  %t1735 = load i32, ptr %s5
-  %t1736 = call i32 @dit_f7(i32 %t1734, i32 %t1735)
-  br label %Lend_1705
-Lelse_1705:
-  %t1737 = load i32, ptr %s2
-  %t1738 = add i32 0, 108
-  %t1739 = icmp eq i32 %t1737, %t1738
-  %t1740 = zext i1 %t1739 to i32
-  %t1741 = icmp ne i32 %t1740, 0
-  br i1 %t1741, label %Lthen_1741, label %Lelse_1741
-Lthen_1741:
+  %t1720 = load i32, ptr %s3
+  br label %Lend_1701
+Lelse_1701:
+  %t1721 = load i32, ptr %s2
+  %t1722 = add i32 0, 103
+  %t1723 = icmp eq i32 %t1721, %t1722
+  %t1724 = zext i1 %t1723 to i32
+  %t1725 = icmp ne i32 %t1724, 0
+  br i1 %t1725, label %Lthen_1725, label %Lelse_1725
+Lthen_1725:
+  %t1726 = load i32, ptr %s0
+  %t1727 = add i32 0, 0
+  %t1728 = call i32 @dit_f1(i32 %t1726, i32 %t1727)
+  store i32 %t1728, ptr %s5
+  %t1729 = load i32, ptr %s0
+  %t1730 = add i32 0, 0
+  %t1731 = call i32 @dit_f1(i32 %t1729, i32 %t1730)
+  store i32 %t1731, ptr %s6
+  %t1732 = load i32, ptr %s0
+  %t1733 = add i32 0, 2
+  %t1734 = add i32 %t1732, 6
+  %t1735 = call ptr @dit_ptr(i32 %t1734)
+  store i32 %t1733, ptr %t1735
+  %t1736 = load i32, ptr %s0
+  %t1737 = load i32, ptr %s5
+  %t1738 = call i32 @dit_f9(i32 %t1736, i32 %t1737)
+  store i32 %t1738, ptr %s4
+  %t1739 = load i32, ptr %s0
+  %t1740 = load i32, ptr %s4
+  %t1741 = call i32 @dit_f7(i32 %t1739, i32 %t1740)
+  store i32 %t1741, ptr %s4
   %t1742 = load i32, ptr %s0
   %t1743 = add i32 0, 0
-  %t1744 = call i32 @dit_f1(i32 %t1742, i32 %t1743)
+  %t1744 = call i32 @dit_f3(i32 %t1742, i32 %t1743)
   store i32 %t1744, ptr %s5
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 32)
   %t1745 = load i32, ptr %s0
-  %t1746 = add i32 0, 1
-  %t1747 = add i32 %t1745, 6
-  %t1748 = call ptr @dit_ptr(i32 %t1747)
-  store i32 %t1746, ptr %t1748
-  %t1749 = load i32, ptr %s0
-  %t1750 = load i32, ptr %s5
-  %t1751 = call i32 @dit_f9(i32 %t1749, i32 %t1750)
-  store i32 %t1751, ptr %s4
-  %t1752 = load i32, ptr %s0
-  %t1753 = load i32, ptr %s4
-  %t1754 = call i32 @dit_f7(i32 %t1752, i32 %t1753)
-  br label %Lend_1741
-Lelse_1741:
-  %t1755 = load i32, ptr %s2
-  %t1756 = add i32 0, 100
-  %t1757 = icmp eq i32 %t1755, %t1756
-  %t1758 = zext i1 %t1757 to i32
-  %t1759 = icmp ne i32 %t1758, 0
-  br i1 %t1759, label %Lthen_1759, label %Lelse_1759
-Lthen_1759:
-  %t1760 = load i32, ptr %s0
-  %t1761 = add i32 0, 0
-  %t1762 = call i32 @dit_f1(i32 %t1760, i32 %t1761)
-  store i32 %t1762, ptr %s5
-  %t1763 = load i32, ptr %s0
-  %t1764 = add i32 0, 1
-  %t1765 = add i32 %t1763, 6
-  %t1766 = call ptr @dit_ptr(i32 %t1765)
-  store i32 %t1764, ptr %t1766
-  %t1767 = load i32, ptr %s0
-  %t1768 = load i32, ptr %s5
-  %t1769 = call i32 @dit_f9(i32 %t1767, i32 %t1768)
-  store i32 %t1769, ptr %s4
-  %t1770 = load i32, ptr %s0
-  %t1771 = load i32, ptr %s4
-  %t1772 = call i32 @dit_f7(i32 %t1770, i32 %t1771)
-  br label %Lend_1759
-Lelse_1759:
-  %t1773 = load i32, ptr %s2
-  %t1774 = add i32 0, 107
-  %t1775 = icmp eq i32 %t1773, %t1774
-  %t1776 = zext i1 %t1775 to i32
-  %t1777 = icmp ne i32 %t1776, 0
-  br i1 %t1777, label %Lthen_1777, label %Lelse_1777
-Lthen_1777:
-  %t1778 = load i32, ptr %s0
-  %t1779 = add i32 0, 0
-  %t1780 = call i32 @dit_f3(i32 %t1778, i32 %t1779)
-  store i32 %t1780, ptr %s4
+  %t1746 = load i32, ptr %s5
+  %t1747 = call i32 @dit_f5(i32 %t1745, i32 %t1746)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 61)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 97)
+  call i32 @putchar(i32 100)
+  call i32 @putchar(i32 100)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 105)
+  call i32 @putchar(i32 51)
+  call i32 @putchar(i32 50)
+  call i32 @putchar(i32 32)
+  %t1748 = load i32, ptr %s0
+  %t1749 = load i32, ptr %s4
+  %t1750 = call i32 @dit_f5(i32 %t1748, i32 %t1749)
+  call i32 @putchar(i32 44)
+  call i32 @putchar(i32 32)
+  %t1751 = load i32, ptr %s0
+  %t1752 = load i32, ptr %s6
+  %t1753 = call i32 @dit_f5(i32 %t1751, i32 %t1752)
+  call i32 @putchar(i32 10)
+  %t1754 = load i32, ptr %s0
+  %t1755 = load i32, ptr %s5
+  %t1756 = call i32 @dit_f7(i32 %t1754, i32 %t1755)
+  br label %Lend_1725
+Lelse_1725:
+  %t1757 = load i32, ptr %s2
+  %t1758 = add i32 0, 108
+  %t1759 = icmp eq i32 %t1757, %t1758
+  %t1760 = zext i1 %t1759 to i32
+  %t1761 = icmp ne i32 %t1760, 0
+  br i1 %t1761, label %Lthen_1761, label %Lelse_1761
+Lthen_1761:
+  %t1762 = load i32, ptr %s0
+  %t1763 = add i32 0, 0
+  %t1764 = call i32 @dit_f1(i32 %t1762, i32 %t1763)
+  store i32 %t1764, ptr %s5
+  %t1765 = load i32, ptr %s0
+  %t1766 = add i32 0, 1
+  %t1767 = add i32 %t1765, 6
+  %t1768 = call ptr @dit_ptr(i32 %t1767)
+  store i32 %t1766, ptr %t1768
+  %t1769 = load i32, ptr %s0
+  %t1770 = load i32, ptr %s5
+  %t1771 = call i32 @dit_f9(i32 %t1769, i32 %t1770)
+  store i32 %t1771, ptr %s4
+  %t1772 = load i32, ptr %s0
+  %t1773 = load i32, ptr %s4
+  %t1774 = call i32 @dit_f7(i32 %t1772, i32 %t1773)
+  br label %Lend_1761
+Lelse_1761:
+  %t1775 = load i32, ptr %s2
+  %t1776 = add i32 0, 100
+  %t1777 = icmp eq i32 %t1775, %t1776
+  %t1778 = zext i1 %t1777 to i32
+  %t1779 = icmp ne i32 %t1778, 0
+  br i1 %t1779, label %Lthen_1779, label %Lelse_1779
+Lthen_1779:
+  %t1780 = load i32, ptr %s0
+  %t1781 = add i32 0, 0
+  %t1782 = call i32 @dit_f1(i32 %t1780, i32 %t1781)
+  store i32 %t1782, ptr %s5
+  %t1783 = load i32, ptr %s0
+  %t1784 = add i32 0, 1
+  %t1785 = add i32 %t1783, 6
+  %t1786 = call ptr @dit_ptr(i32 %t1785)
+  store i32 %t1784, ptr %t1786
+  %t1787 = load i32, ptr %s0
+  %t1788 = load i32, ptr %s5
+  %t1789 = call i32 @dit_f9(i32 %t1787, i32 %t1788)
+  store i32 %t1789, ptr %s4
+  %t1790 = load i32, ptr %s0
+  %t1791 = load i32, ptr %s4
+  %t1792 = call i32 @dit_f7(i32 %t1790, i32 %t1791)
+  br label %Lend_1779
+Lelse_1779:
+  %t1793 = load i32, ptr %s2
+  %t1794 = add i32 0, 107
+  %t1795 = icmp eq i32 %t1793, %t1794
+  %t1796 = zext i1 %t1795 to i32
+  %t1797 = icmp ne i32 %t1796, 0
+  br i1 %t1797, label %Lthen_1797, label %Lelse_1797
+Lthen_1797:
+  %t1798 = load i32, ptr %s0
+  %t1799 = add i32 0, 0
+  %t1800 = call i32 @dit_f3(i32 %t1798, i32 %t1799)
+  store i32 %t1800, ptr %s4
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
-  %t1781 = load i32, ptr %s0
-  %t1782 = load i32, ptr %s4
-  %t1783 = call i32 @dit_f5(i32 %t1781, i32 %t1782)
+  %t1801 = load i32, ptr %s0
+  %t1802 = load i32, ptr %s4
+  %t1803 = call i32 @dit_f5(i32 %t1801, i32 %t1802)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 61)
   call i32 @putchar(i32 32)
@@ -12465,10 +12485,10 @@ Lthen_1777:
   call i32 @putchar(i32 104)
   call i32 @putchar(i32 112)
   call i32 @putchar(i32 10)
-  %t1784 = load i32, ptr %s0
-  %t1785 = add i32 0, 0
-  %t1786 = call i32 @dit_f1(i32 %t1784, i32 %t1785)
-  store i32 %t1786, ptr %s3
+  %t1804 = load i32, ptr %s0
+  %t1805 = add i32 0, 0
+  %t1806 = call i32 @dit_f1(i32 %t1804, i32 %t1805)
+  store i32 %t1806, ptr %s3
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 115)
@@ -12481,9 +12501,9 @@ Lthen_1777:
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
   call i32 @putchar(i32 32)
-  %t1787 = load i32, ptr %s0
-  %t1788 = load i32, ptr %s4
-  %t1789 = call i32 @dit_f5(i32 %t1787, i32 %t1788)
+  %t1807 = load i32, ptr %s0
+  %t1808 = load i32, ptr %s4
+  %t1809 = call i32 @dit_f5(i32 %t1807, i32 %t1808)
   call i32 @putchar(i32 44)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 112)
@@ -12498,37 +12518,37 @@ Lthen_1777:
   call i32 @putchar(i32 104)
   call i32 @putchar(i32 112)
   call i32 @putchar(i32 10)
-  %t1790 = load i32, ptr %s3
-  br label %Lend_1777
-Lelse_1777:
-  %t1791 = load i32, ptr %s2
-  %t1792 = add i32 0, 75
-  %t1793 = icmp eq i32 %t1791, %t1792
-  %t1794 = zext i1 %t1793 to i32
-  %t1795 = icmp ne i32 %t1794, 0
-  br i1 %t1795, label %Lthen_1795, label %Lelse_1795
-Lthen_1795:
-  %t1796 = load i32, ptr %s0
-  %t1797 = add i32 0, 0
-  %t1798 = call i32 @dit_f1(i32 %t1796, i32 %t1797)
-  store i32 %t1798, ptr %s4
-  %t1799 = load i32, ptr %s0
-  %t1800 = add i32 0, 0
-  %t1801 = call i32 @dit_f1(i32 %t1799, i32 %t1800)
-  store i32 %t1801, ptr %s5
-  %t1802 = load i32, ptr %s0
-  %t1803 = add i32 0, 0
-  %t1804 = call i32 @dit_f1(i32 %t1802, i32 %t1803)
-  store i32 %t1804, ptr %s6
-  %t1805 = load i32, ptr %s0
-  %t1806 = add i32 0, 0
-  %t1807 = call i32 @dit_f3(i32 %t1805, i32 %t1806)
-  store i32 %t1807, ptr %s3
+  %t1810 = load i32, ptr %s3
+  br label %Lend_1797
+Lelse_1797:
+  %t1811 = load i32, ptr %s2
+  %t1812 = add i32 0, 75
+  %t1813 = icmp eq i32 %t1811, %t1812
+  %t1814 = zext i1 %t1813 to i32
+  %t1815 = icmp ne i32 %t1814, 0
+  br i1 %t1815, label %Lthen_1815, label %Lelse_1815
+Lthen_1815:
+  %t1816 = load i32, ptr %s0
+  %t1817 = add i32 0, 0
+  %t1818 = call i32 @dit_f1(i32 %t1816, i32 %t1817)
+  store i32 %t1818, ptr %s4
+  %t1819 = load i32, ptr %s0
+  %t1820 = add i32 0, 0
+  %t1821 = call i32 @dit_f1(i32 %t1819, i32 %t1820)
+  store i32 %t1821, ptr %s5
+  %t1822 = load i32, ptr %s0
+  %t1823 = add i32 0, 0
+  %t1824 = call i32 @dit_f1(i32 %t1822, i32 %t1823)
+  store i32 %t1824, ptr %s6
+  %t1825 = load i32, ptr %s0
+  %t1826 = add i32 0, 0
+  %t1827 = call i32 @dit_f3(i32 %t1825, i32 %t1826)
+  store i32 %t1827, ptr %s3
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
-  %t1808 = load i32, ptr %s0
-  %t1809 = load i32, ptr %s3
-  %t1810 = call i32 @dit_f5(i32 %t1808, i32 %t1809)
+  %t1828 = load i32, ptr %s0
+  %t1829 = load i32, ptr %s3
+  %t1830 = call i32 @dit_f5(i32 %t1828, i32 %t1829)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 61)
   call i32 @putchar(i32 32)
@@ -12559,161 +12579,161 @@ Lthen_1795:
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
   call i32 @putchar(i32 32)
-  %t1811 = load i32, ptr %s0
-  %t1812 = load i32, ptr %s4
-  %t1813 = call i32 @dit_f5(i32 %t1811, i32 %t1812)
+  %t1831 = load i32, ptr %s0
+  %t1832 = load i32, ptr %s4
+  %t1833 = call i32 @dit_f5(i32 %t1831, i32 %t1832)
   call i32 @putchar(i32 44)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 105)
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
   call i32 @putchar(i32 32)
-  %t1814 = load i32, ptr %s0
-  %t1815 = load i32, ptr %s5
-  %t1816 = call i32 @dit_f5(i32 %t1814, i32 %t1815)
+  %t1834 = load i32, ptr %s0
+  %t1835 = load i32, ptr %s5
+  %t1836 = call i32 @dit_f5(i32 %t1834, i32 %t1835)
   call i32 @putchar(i32 44)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 105)
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
   call i32 @putchar(i32 32)
-  %t1817 = load i32, ptr %s0
-  %t1818 = load i32, ptr %s6
-  %t1819 = call i32 @dit_f5(i32 %t1817, i32 %t1818)
+  %t1837 = load i32, ptr %s0
+  %t1838 = load i32, ptr %s6
+  %t1839 = call i32 @dit_f5(i32 %t1837, i32 %t1838)
   call i32 @putchar(i32 41)
   call i32 @putchar(i32 10)
-  %t1820 = load i32, ptr %s3
-  br label %Lend_1795
-Lelse_1795:
-  %t1821 = load i32, ptr %s2
-  %t1822 = add i32 0, 99
-  %t1823 = icmp eq i32 %t1821, %t1822
-  %t1824 = zext i1 %t1823 to i32
-  %t1825 = icmp ne i32 %t1824, 0
-  br i1 %t1825, label %Lthen_1825, label %Lelse_1825
-Lthen_1825:
-  %t1826 = add i32 0, 0
-  store i32 %t1826, ptr %s4
-  br label %Lwc_1827
-Lwc_1827:
-  %t1828 = load i32, ptr %s0
-  %t1829 = add i32 %t1828, 1
-  %t1830 = call ptr @dit_ptr(i32 %t1829)
-  %t1831 = load i32, ptr %t1830
-  %t1832 = load i32, ptr %s0
-  %t1833 = add i32 %t1832, 2
-  %t1834 = call ptr @dit_ptr(i32 %t1833)
-  %t1835 = load i32, ptr %t1834
-  %t1836 = icmp slt i32 %t1831, %t1835
-  %t1837 = zext i1 %t1836 to i32
-  %t1838 = icmp ne i32 %t1837, 0
-  br i1 %t1838, label %Lthen_1838, label %Lelse_1838
-Lthen_1838:
-  %t1839 = load i32, ptr %s0
-  %t1840 = call ptr @dit_ptr(i32 %t1839)
-  %t1841 = load i32, ptr %t1840
-  %t1842 = load i32, ptr %s0
-  %t1843 = add i32 %t1842, 1
-  %t1844 = call ptr @dit_ptr(i32 %t1843)
-  %t1845 = load i32, ptr %t1844
-  %t1846 = add i32 %t1841, 2
-  %t1847 = call ptr @dit_ptr(i32 %t1846)
-  %t1848 = load i32, ptr %t1847
-  %t1849 = add i32 %t1848, %t1845
+  %t1840 = load i32, ptr %s3
+  br label %Lend_1815
+Lelse_1815:
+  %t1841 = load i32, ptr %s2
+  %t1842 = add i32 0, 99
+  %t1843 = icmp eq i32 %t1841, %t1842
+  %t1844 = zext i1 %t1843 to i32
+  %t1845 = icmp ne i32 %t1844, 0
+  br i1 %t1845, label %Lthen_1845, label %Lelse_1845
+Lthen_1845:
+  %t1846 = add i32 0, 0
+  store i32 %t1846, ptr %s4
+  br label %Lwc_1847
+Lwc_1847:
+  %t1848 = load i32, ptr %s0
+  %t1849 = add i32 %t1848, 1
   %t1850 = call ptr @dit_ptr(i32 %t1849)
   %t1851 = load i32, ptr %t1850
-  %t1852 = add i32 0, 47
-  %t1853 = icmp sgt i32 %t1851, %t1852
-  %t1854 = zext i1 %t1853 to i32
-  %t1855 = icmp ne i32 %t1854, 0
-  br i1 %t1855, label %Lthen_1855, label %Lelse_1855
-Lthen_1855:
-  %t1856 = load i32, ptr %s0
-  %t1857 = call ptr @dit_ptr(i32 %t1856)
-  %t1858 = load i32, ptr %t1857
+  %t1852 = load i32, ptr %s0
+  %t1853 = add i32 %t1852, 2
+  %t1854 = call ptr @dit_ptr(i32 %t1853)
+  %t1855 = load i32, ptr %t1854
+  %t1856 = icmp slt i32 %t1851, %t1855
+  %t1857 = zext i1 %t1856 to i32
+  %t1858 = icmp ne i32 %t1857, 0
+  br i1 %t1858, label %Lthen_1858, label %Lelse_1858
+Lthen_1858:
   %t1859 = load i32, ptr %s0
-  %t1860 = add i32 %t1859, 1
-  %t1861 = call ptr @dit_ptr(i32 %t1860)
-  %t1862 = load i32, ptr %t1861
-  %t1863 = add i32 %t1858, 2
+  %t1860 = call ptr @dit_ptr(i32 %t1859)
+  %t1861 = load i32, ptr %t1860
+  %t1862 = load i32, ptr %s0
+  %t1863 = add i32 %t1862, 1
   %t1864 = call ptr @dit_ptr(i32 %t1863)
   %t1865 = load i32, ptr %t1864
-  %t1866 = add i32 %t1865, %t1862
+  %t1866 = add i32 %t1861, 2
   %t1867 = call ptr @dit_ptr(i32 %t1866)
   %t1868 = load i32, ptr %t1867
-  %t1869 = add i32 0, 58
-  %t1870 = icmp slt i32 %t1868, %t1869
-  %t1871 = zext i1 %t1870 to i32
-  br label %Lend_1855
-Lelse_1855:
-  %t1872 = add i32 0, 0
-  %t1873 = add i32 0, 1
-  %t1874 = icmp eq i32 %t1872, %t1873
-  %t1875 = zext i1 %t1874 to i32
-  br label %Lend_1855
-Lend_1855:
-  %t1876 = phi i32 [ %t1871, %Lthen_1855 ], [ %t1875, %Lelse_1855 ]
-  br label %Lend_1838
-Lelse_1838:
-  %t1877 = add i32 0, 0
-  %t1878 = add i32 0, 1
-  %t1879 = icmp eq i32 %t1877, %t1878
-  %t1880 = zext i1 %t1879 to i32
-  br label %Lend_1838
-Lend_1838:
-  %t1881 = phi i32 [ %t1876, %Lend_1855 ], [ %t1880, %Lelse_1838 ]
-  %t1882 = icmp ne i32 %t1881, 0
-  br i1 %t1882, label %Lwb_1827, label %Lwe_1827
-Lwb_1827:
-  %t1883 = load i32, ptr %s4
-  %t1884 = add i32 0, 10
-  %t1885 = mul i32 %t1883, %t1884
-  %t1886 = load i32, ptr %s0
+  %t1869 = add i32 %t1868, %t1865
+  %t1870 = call ptr @dit_ptr(i32 %t1869)
+  %t1871 = load i32, ptr %t1870
+  %t1872 = add i32 0, 47
+  %t1873 = icmp sgt i32 %t1871, %t1872
+  %t1874 = zext i1 %t1873 to i32
+  %t1875 = icmp ne i32 %t1874, 0
+  br i1 %t1875, label %Lthen_1875, label %Lelse_1875
+Lthen_1875:
+  %t1876 = load i32, ptr %s0
+  %t1877 = call ptr @dit_ptr(i32 %t1876)
+  %t1878 = load i32, ptr %t1877
+  %t1879 = load i32, ptr %s0
+  %t1880 = add i32 %t1879, 1
+  %t1881 = call ptr @dit_ptr(i32 %t1880)
+  %t1882 = load i32, ptr %t1881
+  %t1883 = add i32 %t1878, 2
+  %t1884 = call ptr @dit_ptr(i32 %t1883)
+  %t1885 = load i32, ptr %t1884
+  %t1886 = add i32 %t1885, %t1882
   %t1887 = call ptr @dit_ptr(i32 %t1886)
   %t1888 = load i32, ptr %t1887
-  %t1889 = load i32, ptr %s0
-  %t1890 = add i32 %t1889, 1
-  %t1891 = call ptr @dit_ptr(i32 %t1890)
-  %t1892 = load i32, ptr %t1891
-  %t1893 = add i32 %t1888, 2
-  %t1894 = call ptr @dit_ptr(i32 %t1893)
-  %t1895 = load i32, ptr %t1894
-  %t1896 = add i32 %t1895, %t1892
-  %t1897 = call ptr @dit_ptr(i32 %t1896)
-  %t1898 = load i32, ptr %t1897
-  %t1899 = add i32 0, 48
-  %t1900 = sub i32 %t1898, %t1899
-  %t1901 = add i32 %t1885, %t1900
-  store i32 %t1901, ptr %s4
-  %t1902 = load i32, ptr %s0
-  %t1903 = load i32, ptr %s0
-  %t1904 = add i32 %t1903, 1
-  %t1905 = call ptr @dit_ptr(i32 %t1904)
-  %t1906 = load i32, ptr %t1905
-  %t1907 = add i32 0, 1
-  %t1908 = add i32 %t1906, %t1907
-  %t1909 = add i32 %t1902, 1
-  %t1910 = call ptr @dit_ptr(i32 %t1909)
-  store i32 %t1908, ptr %t1910
-  br label %Lwc_1827
-Lwe_1827:
-  %t1911 = load i32, ptr %s0
-  %t1912 = add i32 0, 0
-  %t1913 = call i32 @dit_f1(i32 %t1911, i32 %t1912)
-  store i32 %t1913, ptr %s5
-  %t1914 = load i32, ptr %s0
-  %t1915 = add i32 0, 0
-  %t1916 = call i32 @dit_f1(i32 %t1914, i32 %t1915)
-  store i32 %t1916, ptr %s6
-  %t1917 = load i32, ptr %s0
-  %t1918 = add i32 0, 0
-  %t1919 = call i32 @dit_f3(i32 %t1917, i32 %t1918)
-  store i32 %t1919, ptr %s3
+  %t1889 = add i32 0, 58
+  %t1890 = icmp slt i32 %t1888, %t1889
+  %t1891 = zext i1 %t1890 to i32
+  br label %Lend_1875
+Lelse_1875:
+  %t1892 = add i32 0, 0
+  %t1893 = add i32 0, 1
+  %t1894 = icmp eq i32 %t1892, %t1893
+  %t1895 = zext i1 %t1894 to i32
+  br label %Lend_1875
+Lend_1875:
+  %t1896 = phi i32 [ %t1891, %Lthen_1875 ], [ %t1895, %Lelse_1875 ]
+  br label %Lend_1858
+Lelse_1858:
+  %t1897 = add i32 0, 0
+  %t1898 = add i32 0, 1
+  %t1899 = icmp eq i32 %t1897, %t1898
+  %t1900 = zext i1 %t1899 to i32
+  br label %Lend_1858
+Lend_1858:
+  %t1901 = phi i32 [ %t1896, %Lend_1875 ], [ %t1900, %Lelse_1858 ]
+  %t1902 = icmp ne i32 %t1901, 0
+  br i1 %t1902, label %Lwb_1847, label %Lwe_1847
+Lwb_1847:
+  %t1903 = load i32, ptr %s4
+  %t1904 = add i32 0, 10
+  %t1905 = mul i32 %t1903, %t1904
+  %t1906 = load i32, ptr %s0
+  %t1907 = call ptr @dit_ptr(i32 %t1906)
+  %t1908 = load i32, ptr %t1907
+  %t1909 = load i32, ptr %s0
+  %t1910 = add i32 %t1909, 1
+  %t1911 = call ptr @dit_ptr(i32 %t1910)
+  %t1912 = load i32, ptr %t1911
+  %t1913 = add i32 %t1908, 2
+  %t1914 = call ptr @dit_ptr(i32 %t1913)
+  %t1915 = load i32, ptr %t1914
+  %t1916 = add i32 %t1915, %t1912
+  %t1917 = call ptr @dit_ptr(i32 %t1916)
+  %t1918 = load i32, ptr %t1917
+  %t1919 = add i32 0, 48
+  %t1920 = sub i32 %t1918, %t1919
+  %t1921 = add i32 %t1905, %t1920
+  store i32 %t1921, ptr %s4
+  %t1922 = load i32, ptr %s0
+  %t1923 = load i32, ptr %s0
+  %t1924 = add i32 %t1923, 1
+  %t1925 = call ptr @dit_ptr(i32 %t1924)
+  %t1926 = load i32, ptr %t1925
+  %t1927 = add i32 0, 1
+  %t1928 = add i32 %t1926, %t1927
+  %t1929 = add i32 %t1922, 1
+  %t1930 = call ptr @dit_ptr(i32 %t1929)
+  store i32 %t1928, ptr %t1930
+  br label %Lwc_1847
+Lwe_1847:
+  %t1931 = load i32, ptr %s0
+  %t1932 = add i32 0, 0
+  %t1933 = call i32 @dit_f1(i32 %t1931, i32 %t1932)
+  store i32 %t1933, ptr %s5
+  %t1934 = load i32, ptr %s0
+  %t1935 = add i32 0, 0
+  %t1936 = call i32 @dit_f1(i32 %t1934, i32 %t1935)
+  store i32 %t1936, ptr %s6
+  %t1937 = load i32, ptr %s0
+  %t1938 = add i32 0, 0
+  %t1939 = call i32 @dit_f3(i32 %t1937, i32 %t1938)
+  store i32 %t1939, ptr %s3
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
-  %t1920 = load i32, ptr %s0
-  %t1921 = load i32, ptr %s3
-  %t1922 = call i32 @dit_f5(i32 %t1920, i32 %t1921)
+  %t1940 = load i32, ptr %s0
+  %t1941 = load i32, ptr %s3
+  %t1942 = call i32 @dit_f5(i32 %t1940, i32 %t1941)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 61)
   call i32 @putchar(i32 32)
@@ -12732,125 +12752,125 @@ Lwe_1827:
   call i32 @putchar(i32 116)
   call i32 @putchar(i32 95)
   call i32 @putchar(i32 102)
-  %t1923 = load i32, ptr %s0
-  %t1924 = load i32, ptr %s4
-  %t1925 = call i32 @dit_f2(i32 %t1923, i32 %t1924)
+  %t1943 = load i32, ptr %s0
+  %t1944 = load i32, ptr %s4
+  %t1945 = call i32 @dit_f2(i32 %t1943, i32 %t1944)
   call i32 @putchar(i32 40)
   call i32 @putchar(i32 105)
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
   call i32 @putchar(i32 32)
-  %t1926 = load i32, ptr %s0
-  %t1927 = load i32, ptr %s5
-  %t1928 = call i32 @dit_f5(i32 %t1926, i32 %t1927)
+  %t1946 = load i32, ptr %s0
+  %t1947 = load i32, ptr %s5
+  %t1948 = call i32 @dit_f5(i32 %t1946, i32 %t1947)
   call i32 @putchar(i32 44)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 105)
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
   call i32 @putchar(i32 32)
-  %t1929 = load i32, ptr %s0
-  %t1930 = load i32, ptr %s6
-  %t1931 = call i32 @dit_f5(i32 %t1929, i32 %t1930)
+  %t1949 = load i32, ptr %s0
+  %t1950 = load i32, ptr %s6
+  %t1951 = call i32 @dit_f5(i32 %t1949, i32 %t1950)
   call i32 @putchar(i32 41)
   call i32 @putchar(i32 10)
-  %t1932 = load i32, ptr %s3
-  br label %Lend_1825
-Lelse_1825:
-  %t1933 = add i32 0, 0
-  store i32 %t1933, ptr %s4
-  %t1934 = load i32, ptr %s0
-  %t1935 = add i32 %t1934, 1
-  %t1936 = call ptr @dit_ptr(i32 %t1935)
-  %t1937 = load i32, ptr %t1936
-  %t1938 = load i32, ptr %s0
-  %t1939 = add i32 %t1938, 2
-  %t1940 = call ptr @dit_ptr(i32 %t1939)
-  %t1941 = load i32, ptr %t1940
-  %t1942 = icmp slt i32 %t1937, %t1941
-  %t1943 = zext i1 %t1942 to i32
-  %t1944 = icmp ne i32 %t1943, 0
-  br i1 %t1944, label %Lthen_1944, label %Lelse_1944
-Lthen_1944:
-  %t1945 = load i32, ptr %s0
-  %t1946 = call ptr @dit_ptr(i32 %t1945)
-  %t1947 = load i32, ptr %t1946
-  %t1948 = load i32, ptr %s0
-  %t1949 = add i32 %t1948, 1
-  %t1950 = call ptr @dit_ptr(i32 %t1949)
-  %t1951 = load i32, ptr %t1950
-  %t1952 = add i32 %t1947, 2
-  %t1953 = call ptr @dit_ptr(i32 %t1952)
-  %t1954 = load i32, ptr %t1953
-  %t1955 = add i32 %t1954, %t1951
+  %t1952 = load i32, ptr %s3
+  br label %Lend_1845
+Lelse_1845:
+  %t1953 = add i32 0, 0
+  store i32 %t1953, ptr %s4
+  %t1954 = load i32, ptr %s0
+  %t1955 = add i32 %t1954, 1
   %t1956 = call ptr @dit_ptr(i32 %t1955)
   %t1957 = load i32, ptr %t1956
-  %t1958 = add i32 0, 63
-  %t1959 = icmp eq i32 %t1957, %t1958
-  %t1960 = zext i1 %t1959 to i32
-  %t1961 = icmp ne i32 %t1960, 0
-  br i1 %t1961, label %Lthen_1961, label %Lelse_1961
-Lthen_1961:
-  %t1962 = add i32 0, 1
-  store i32 %t1962, ptr %s4
-  %t1963 = load i32, ptr %s0
-  %t1964 = load i32, ptr %s0
-  %t1965 = add i32 %t1964, 1
+  %t1958 = load i32, ptr %s0
+  %t1959 = add i32 %t1958, 2
+  %t1960 = call ptr @dit_ptr(i32 %t1959)
+  %t1961 = load i32, ptr %t1960
+  %t1962 = icmp slt i32 %t1957, %t1961
+  %t1963 = zext i1 %t1962 to i32
+  %t1964 = icmp ne i32 %t1963, 0
+  br i1 %t1964, label %Lthen_1964, label %Lelse_1964
+Lthen_1964:
+  %t1965 = load i32, ptr %s0
   %t1966 = call ptr @dit_ptr(i32 %t1965)
   %t1967 = load i32, ptr %t1966
-  %t1968 = add i32 0, 1
-  %t1969 = add i32 %t1967, %t1968
-  %t1970 = add i32 %t1963, 1
-  %t1971 = call ptr @dit_ptr(i32 %t1970)
-  store i32 %t1969, ptr %t1971
-  br label %Lend_1961
-Lelse_1961:
-  %t1972 = add i32 0, 0
-  store i32 %t1972, ptr %s4
-  br label %Lend_1961
-Lend_1961:
-  %t1973 = phi i32 [ 0, %Lthen_1961 ], [ 0, %Lelse_1961 ]
-  br label %Lend_1944
-Lelse_1944:
-  %t1974 = add i32 0, 0
-  store i32 %t1974, ptr %s4
-  br label %Lend_1944
-Lend_1944:
-  %t1975 = phi i32 [ %t1973, %Lend_1961 ], [ 0, %Lelse_1944 ]
-  %t1976 = load i32, ptr %s0
-  %t1977 = add i32 0, 0
-  %t1978 = call i32 @dit_f1(i32 %t1976, i32 %t1977)
-  store i32 %t1978, ptr %s5
-  %t1979 = load i32, ptr %s0
-  %t1980 = add i32 0, 0
-  %t1981 = call i32 @dit_f1(i32 %t1979, i32 %t1980)
-  store i32 %t1981, ptr %s6
-  %t1982 = load i32, ptr %s0
-  %t1983 = add i32 0, 0
-  %t1984 = call i32 @dit_f3(i32 %t1982, i32 %t1983)
-  store i32 %t1984, ptr %s3
-  %t1985 = load i32, ptr %s4
-  %t1986 = add i32 0, 1
-  %t1987 = icmp eq i32 %t1985, %t1986
-  %t1988 = zext i1 %t1987 to i32
-  %t1989 = icmp ne i32 %t1988, 0
-  br i1 %t1989, label %Lthen_1989, label %Lelse_1989
-Lthen_1989:
+  %t1968 = load i32, ptr %s0
+  %t1969 = add i32 %t1968, 1
+  %t1970 = call ptr @dit_ptr(i32 %t1969)
+  %t1971 = load i32, ptr %t1970
+  %t1972 = add i32 %t1967, 2
+  %t1973 = call ptr @dit_ptr(i32 %t1972)
+  %t1974 = load i32, ptr %t1973
+  %t1975 = add i32 %t1974, %t1971
+  %t1976 = call ptr @dit_ptr(i32 %t1975)
+  %t1977 = load i32, ptr %t1976
+  %t1978 = add i32 0, 63
+  %t1979 = icmp eq i32 %t1977, %t1978
+  %t1980 = zext i1 %t1979 to i32
+  %t1981 = icmp ne i32 %t1980, 0
+  br i1 %t1981, label %Lthen_1981, label %Lelse_1981
+Lthen_1981:
+  %t1982 = add i32 0, 1
+  store i32 %t1982, ptr %s4
+  %t1983 = load i32, ptr %s0
+  %t1984 = load i32, ptr %s0
+  %t1985 = add i32 %t1984, 1
+  %t1986 = call ptr @dit_ptr(i32 %t1985)
+  %t1987 = load i32, ptr %t1986
+  %t1988 = add i32 0, 1
+  %t1989 = add i32 %t1987, %t1988
+  %t1990 = add i32 %t1983, 1
+  %t1991 = call ptr @dit_ptr(i32 %t1990)
+  store i32 %t1989, ptr %t1991
+  br label %Lend_1981
+Lelse_1981:
+  %t1992 = add i32 0, 0
+  store i32 %t1992, ptr %s4
+  br label %Lend_1981
+Lend_1981:
+  %t1993 = phi i32 [ 0, %Lthen_1981 ], [ 0, %Lelse_1981 ]
+  br label %Lend_1964
+Lelse_1964:
+  %t1994 = add i32 0, 0
+  store i32 %t1994, ptr %s4
+  br label %Lend_1964
+Lend_1964:
+  %t1995 = phi i32 [ %t1993, %Lend_1981 ], [ 0, %Lelse_1964 ]
+  %t1996 = load i32, ptr %s0
+  %t1997 = add i32 0, 0
+  %t1998 = call i32 @dit_f1(i32 %t1996, i32 %t1997)
+  store i32 %t1998, ptr %s5
+  %t1999 = load i32, ptr %s0
+  %t2000 = add i32 0, 0
+  %t2001 = call i32 @dit_f1(i32 %t1999, i32 %t2000)
+  store i32 %t2001, ptr %s6
+  %t2002 = load i32, ptr %s0
+  %t2003 = add i32 0, 0
+  %t2004 = call i32 @dit_f3(i32 %t2002, i32 %t2003)
+  store i32 %t2004, ptr %s3
+  %t2005 = load i32, ptr %s4
+  %t2006 = add i32 0, 1
+  %t2007 = icmp eq i32 %t2005, %t2006
+  %t2008 = zext i1 %t2007 to i32
+  %t2009 = icmp ne i32 %t2008, 0
+  br i1 %t2009, label %Lthen_2009, label %Lelse_2009
+Lthen_2009:
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
-  %t1990 = load i32, ptr %s0
-  %t1991 = load i32, ptr %s3
-  %t1992 = call i32 @dit_f5(i32 %t1990, i32 %t1991)
+  %t2010 = load i32, ptr %s0
+  %t2011 = load i32, ptr %s3
+  %t2012 = call i32 @dit_f5(i32 %t2010, i32 %t2011)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 61)
   call i32 @putchar(i32 32)
-  %t1993 = load i32, ptr %s2
-  %t1994 = add i32 0, 43
-  %t1995 = icmp eq i32 %t1993, %t1994
-  %t1996 = zext i1 %t1995 to i32
-  %t1997 = icmp ne i32 %t1996, 0
-  br i1 %t1997, label %Lthen_1997, label %Lelse_1997
-Lthen_1997:
+  %t2013 = load i32, ptr %s2
+  %t2014 = add i32 0, 43
+  %t2015 = icmp eq i32 %t2013, %t2014
+  %t2016 = zext i1 %t2015 to i32
+  %t2017 = icmp ne i32 %t2016, 0
+  br i1 %t2017, label %Lthen_2017, label %Lelse_2017
+Lthen_2017:
   call i32 @putchar(i32 99)
   call i32 @putchar(i32 97)
   call i32 @putchar(i32 108)
@@ -12874,15 +12894,15 @@ Lthen_1997:
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
   call i32 @putchar(i32 32)
-  br label %Lend_1997
-Lelse_1997:
-  %t1998 = load i32, ptr %s2
-  %t1999 = add i32 0, 45
-  %t2000 = icmp eq i32 %t1998, %t1999
-  %t2001 = zext i1 %t2000 to i32
-  %t2002 = icmp ne i32 %t2001, 0
-  br i1 %t2002, label %Lthen_2002, label %Lelse_2002
-Lthen_2002:
+  br label %Lend_2017
+Lelse_2017:
+  %t2018 = load i32, ptr %s2
+  %t2019 = add i32 0, 45
+  %t2020 = icmp eq i32 %t2018, %t2019
+  %t2021 = zext i1 %t2020 to i32
+  %t2022 = icmp ne i32 %t2021, 0
+  br i1 %t2022, label %Lthen_2022, label %Lelse_2022
+Lthen_2022:
   call i32 @putchar(i32 99)
   call i32 @putchar(i32 97)
   call i32 @putchar(i32 108)
@@ -12906,15 +12926,15 @@ Lthen_2002:
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
   call i32 @putchar(i32 32)
-  br label %Lend_2002
-Lelse_2002:
-  %t2003 = load i32, ptr %s2
-  %t2004 = add i32 0, 42
-  %t2005 = icmp eq i32 %t2003, %t2004
-  %t2006 = zext i1 %t2005 to i32
-  %t2007 = icmp ne i32 %t2006, 0
-  br i1 %t2007, label %Lthen_2007, label %Lelse_2007
-Lthen_2007:
+  br label %Lend_2022
+Lelse_2022:
+  %t2023 = load i32, ptr %s2
+  %t2024 = add i32 0, 42
+  %t2025 = icmp eq i32 %t2023, %t2024
+  %t2026 = zext i1 %t2025 to i32
+  %t2027 = icmp ne i32 %t2026, 0
+  br i1 %t2027, label %Lthen_2027, label %Lelse_2027
+Lthen_2027:
   call i32 @putchar(i32 99)
   call i32 @putchar(i32 97)
   call i32 @putchar(i32 108)
@@ -12938,8 +12958,8 @@ Lthen_2007:
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
   call i32 @putchar(i32 32)
-  br label %Lend_2007
-Lelse_2007:
+  br label %Lend_2027
+Lelse_2027:
   call i32 @putchar(i32 99)
   call i32 @putchar(i32 97)
   call i32 @putchar(i32 108)
@@ -12963,116 +12983,116 @@ Lelse_2007:
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
   call i32 @putchar(i32 32)
-  br label %Lend_2007
-Lend_2007:
-  %t2008 = phi i32 [ 0, %Lthen_2007 ], [ 0, %Lelse_2007 ]
-  br label %Lend_2002
-Lend_2002:
-  %t2009 = phi i32 [ 0, %Lthen_2002 ], [ %t2008, %Lend_2007 ]
-  br label %Lend_1997
-Lend_1997:
-  %t2010 = phi i32 [ 0, %Lthen_1997 ], [ %t2009, %Lend_2002 ]
-  %t2011 = load i32, ptr %s0
-  %t2012 = load i32, ptr %s5
-  %t2013 = call i32 @dit_f5(i32 %t2011, i32 %t2012)
+  br label %Lend_2027
+Lend_2027:
+  %t2028 = phi i32 [ 0, %Lthen_2027 ], [ 0, %Lelse_2027 ]
+  br label %Lend_2022
+Lend_2022:
+  %t2029 = phi i32 [ 0, %Lthen_2022 ], [ %t2028, %Lend_2027 ]
+  br label %Lend_2017
+Lend_2017:
+  %t2030 = phi i32 [ 0, %Lthen_2017 ], [ %t2029, %Lend_2022 ]
+  %t2031 = load i32, ptr %s0
+  %t2032 = load i32, ptr %s5
+  %t2033 = call i32 @dit_f5(i32 %t2031, i32 %t2032)
   call i32 @putchar(i32 44)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 105)
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
   call i32 @putchar(i32 32)
-  %t2014 = load i32, ptr %s0
-  %t2015 = load i32, ptr %s6
-  %t2016 = call i32 @dit_f5(i32 %t2014, i32 %t2015)
+  %t2034 = load i32, ptr %s0
+  %t2035 = load i32, ptr %s6
+  %t2036 = call i32 @dit_f5(i32 %t2034, i32 %t2035)
   call i32 @putchar(i32 41)
   call i32 @putchar(i32 10)
-  %t2017 = load i32, ptr %s3
-  br label %Lend_1989
-Lelse_1989:
+  %t2037 = load i32, ptr %s3
+  br label %Lend_2009
+Lelse_2009:
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
-  %t2018 = load i32, ptr %s0
-  %t2019 = load i32, ptr %s3
-  %t2020 = call i32 @dit_f5(i32 %t2018, i32 %t2019)
+  %t2038 = load i32, ptr %s0
+  %t2039 = load i32, ptr %s3
+  %t2040 = call i32 @dit_f5(i32 %t2038, i32 %t2039)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 61)
   call i32 @putchar(i32 32)
-  %t2021 = load i32, ptr %s2
-  %t2022 = add i32 0, 43
-  %t2023 = icmp eq i32 %t2021, %t2022
-  %t2024 = zext i1 %t2023 to i32
-  %t2025 = icmp ne i32 %t2024, 0
-  br i1 %t2025, label %Lthen_2025, label %Lelse_2025
-Lthen_2025:
-  call i32 @putchar(i32 97)
-  call i32 @putchar(i32 100)
-  call i32 @putchar(i32 100)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 105)
-  call i32 @putchar(i32 51)
-  call i32 @putchar(i32 50)
-  call i32 @putchar(i32 32)
-  br label %Lend_2025
-Lelse_2025:
-  %t2026 = load i32, ptr %s2
-  %t2027 = add i32 0, 45
-  %t2028 = icmp eq i32 %t2026, %t2027
-  %t2029 = zext i1 %t2028 to i32
-  %t2030 = icmp ne i32 %t2029, 0
-  br i1 %t2030, label %Lthen_2030, label %Lelse_2030
-Lthen_2030:
-  call i32 @putchar(i32 115)
-  call i32 @putchar(i32 117)
-  call i32 @putchar(i32 98)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 105)
-  call i32 @putchar(i32 51)
-  call i32 @putchar(i32 50)
-  call i32 @putchar(i32 32)
-  br label %Lend_2030
-Lelse_2030:
-  %t2031 = load i32, ptr %s2
-  %t2032 = add i32 0, 42
-  %t2033 = icmp eq i32 %t2031, %t2032
-  %t2034 = zext i1 %t2033 to i32
-  %t2035 = icmp ne i32 %t2034, 0
-  br i1 %t2035, label %Lthen_2035, label %Lelse_2035
-Lthen_2035:
-  call i32 @putchar(i32 109)
-  call i32 @putchar(i32 117)
-  call i32 @putchar(i32 108)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 105)
-  call i32 @putchar(i32 51)
-  call i32 @putchar(i32 50)
-  call i32 @putchar(i32 32)
-  br label %Lend_2035
-Lelse_2035:
-  %t2036 = load i32, ptr %s2
-  %t2037 = add i32 0, 47
-  %t2038 = icmp eq i32 %t2036, %t2037
-  %t2039 = zext i1 %t2038 to i32
-  %t2040 = icmp ne i32 %t2039, 0
-  br i1 %t2040, label %Lthen_2040, label %Lelse_2040
-Lthen_2040:
-  call i32 @putchar(i32 115)
-  call i32 @putchar(i32 100)
-  call i32 @putchar(i32 105)
-  call i32 @putchar(i32 118)
-  call i32 @putchar(i32 32)
-  call i32 @putchar(i32 105)
-  call i32 @putchar(i32 51)
-  call i32 @putchar(i32 50)
-  call i32 @putchar(i32 32)
-  br label %Lend_2040
-Lelse_2040:
   %t2041 = load i32, ptr %s2
-  %t2042 = add i32 0, 61
+  %t2042 = add i32 0, 43
   %t2043 = icmp eq i32 %t2041, %t2042
   %t2044 = zext i1 %t2043 to i32
   %t2045 = icmp ne i32 %t2044, 0
   br i1 %t2045, label %Lthen_2045, label %Lelse_2045
 Lthen_2045:
+  call i32 @putchar(i32 97)
+  call i32 @putchar(i32 100)
+  call i32 @putchar(i32 100)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 105)
+  call i32 @putchar(i32 51)
+  call i32 @putchar(i32 50)
+  call i32 @putchar(i32 32)
+  br label %Lend_2045
+Lelse_2045:
+  %t2046 = load i32, ptr %s2
+  %t2047 = add i32 0, 45
+  %t2048 = icmp eq i32 %t2046, %t2047
+  %t2049 = zext i1 %t2048 to i32
+  %t2050 = icmp ne i32 %t2049, 0
+  br i1 %t2050, label %Lthen_2050, label %Lelse_2050
+Lthen_2050:
+  call i32 @putchar(i32 115)
+  call i32 @putchar(i32 117)
+  call i32 @putchar(i32 98)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 105)
+  call i32 @putchar(i32 51)
+  call i32 @putchar(i32 50)
+  call i32 @putchar(i32 32)
+  br label %Lend_2050
+Lelse_2050:
+  %t2051 = load i32, ptr %s2
+  %t2052 = add i32 0, 42
+  %t2053 = icmp eq i32 %t2051, %t2052
+  %t2054 = zext i1 %t2053 to i32
+  %t2055 = icmp ne i32 %t2054, 0
+  br i1 %t2055, label %Lthen_2055, label %Lelse_2055
+Lthen_2055:
+  call i32 @putchar(i32 109)
+  call i32 @putchar(i32 117)
+  call i32 @putchar(i32 108)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 105)
+  call i32 @putchar(i32 51)
+  call i32 @putchar(i32 50)
+  call i32 @putchar(i32 32)
+  br label %Lend_2055
+Lelse_2055:
+  %t2056 = load i32, ptr %s2
+  %t2057 = add i32 0, 47
+  %t2058 = icmp eq i32 %t2056, %t2057
+  %t2059 = zext i1 %t2058 to i32
+  %t2060 = icmp ne i32 %t2059, 0
+  br i1 %t2060, label %Lthen_2060, label %Lelse_2060
+Lthen_2060:
+  call i32 @putchar(i32 115)
+  call i32 @putchar(i32 100)
+  call i32 @putchar(i32 105)
+  call i32 @putchar(i32 118)
+  call i32 @putchar(i32 32)
+  call i32 @putchar(i32 105)
+  call i32 @putchar(i32 51)
+  call i32 @putchar(i32 50)
+  call i32 @putchar(i32 32)
+  br label %Lend_2060
+Lelse_2060:
+  %t2061 = load i32, ptr %s2
+  %t2062 = add i32 0, 61
+  %t2063 = icmp eq i32 %t2061, %t2062
+  %t2064 = zext i1 %t2063 to i32
+  %t2065 = icmp ne i32 %t2064, 0
+  br i1 %t2065, label %Lthen_2065, label %Lelse_2065
+Lthen_2065:
   call i32 @putchar(i32 105)
   call i32 @putchar(i32 99)
   call i32 @putchar(i32 109)
@@ -13085,15 +13105,15 @@ Lthen_2045:
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
   call i32 @putchar(i32 32)
-  br label %Lend_2045
-Lelse_2045:
-  %t2046 = load i32, ptr %s2
-  %t2047 = add i32 0, 33
-  %t2048 = icmp eq i32 %t2046, %t2047
-  %t2049 = zext i1 %t2048 to i32
-  %t2050 = icmp ne i32 %t2049, 0
-  br i1 %t2050, label %Lthen_2050, label %Lelse_2050
-Lthen_2050:
+  br label %Lend_2065
+Lelse_2065:
+  %t2066 = load i32, ptr %s2
+  %t2067 = add i32 0, 33
+  %t2068 = icmp eq i32 %t2066, %t2067
+  %t2069 = zext i1 %t2068 to i32
+  %t2070 = icmp ne i32 %t2069, 0
+  br i1 %t2070, label %Lthen_2070, label %Lelse_2070
+Lthen_2070:
   call i32 @putchar(i32 105)
   call i32 @putchar(i32 99)
   call i32 @putchar(i32 109)
@@ -13106,15 +13126,15 @@ Lthen_2050:
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
   call i32 @putchar(i32 32)
-  br label %Lend_2050
-Lelse_2050:
-  %t2051 = load i32, ptr %s2
-  %t2052 = add i32 0, 60
-  %t2053 = icmp eq i32 %t2051, %t2052
-  %t2054 = zext i1 %t2053 to i32
-  %t2055 = icmp ne i32 %t2054, 0
-  br i1 %t2055, label %Lthen_2055, label %Lelse_2055
-Lthen_2055:
+  br label %Lend_2070
+Lelse_2070:
+  %t2071 = load i32, ptr %s2
+  %t2072 = add i32 0, 60
+  %t2073 = icmp eq i32 %t2071, %t2072
+  %t2074 = zext i1 %t2073 to i32
+  %t2075 = icmp ne i32 %t2074, 0
+  br i1 %t2075, label %Lthen_2075, label %Lelse_2075
+Lthen_2075:
   call i32 @putchar(i32 105)
   call i32 @putchar(i32 99)
   call i32 @putchar(i32 109)
@@ -13128,8 +13148,8 @@ Lthen_2055:
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
   call i32 @putchar(i32 32)
-  br label %Lend_2055
-Lelse_2055:
+  br label %Lend_2075
+Lelse_2075:
   call i32 @putchar(i32 105)
   call i32 @putchar(i32 99)
   call i32 @putchar(i32 109)
@@ -13143,100 +13163,100 @@ Lelse_2055:
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
   call i32 @putchar(i32 32)
+  br label %Lend_2075
+Lend_2075:
+  %t2076 = phi i32 [ 0, %Lthen_2075 ], [ 0, %Lelse_2075 ]
+  br label %Lend_2070
+Lend_2070:
+  %t2077 = phi i32 [ 0, %Lthen_2070 ], [ %t2076, %Lend_2075 ]
+  br label %Lend_2065
+Lend_2065:
+  %t2078 = phi i32 [ 0, %Lthen_2065 ], [ %t2077, %Lend_2070 ]
+  br label %Lend_2060
+Lend_2060:
+  %t2079 = phi i32 [ 0, %Lthen_2060 ], [ %t2078, %Lend_2065 ]
   br label %Lend_2055
 Lend_2055:
-  %t2056 = phi i32 [ 0, %Lthen_2055 ], [ 0, %Lelse_2055 ]
+  %t2080 = phi i32 [ 0, %Lthen_2055 ], [ %t2079, %Lend_2060 ]
   br label %Lend_2050
 Lend_2050:
-  %t2057 = phi i32 [ 0, %Lthen_2050 ], [ %t2056, %Lend_2055 ]
+  %t2081 = phi i32 [ 0, %Lthen_2050 ], [ %t2080, %Lend_2055 ]
   br label %Lend_2045
 Lend_2045:
-  %t2058 = phi i32 [ 0, %Lthen_2045 ], [ %t2057, %Lend_2050 ]
-  br label %Lend_2040
-Lend_2040:
-  %t2059 = phi i32 [ 0, %Lthen_2040 ], [ %t2058, %Lend_2045 ]
-  br label %Lend_2035
-Lend_2035:
-  %t2060 = phi i32 [ 0, %Lthen_2035 ], [ %t2059, %Lend_2040 ]
-  br label %Lend_2030
-Lend_2030:
-  %t2061 = phi i32 [ 0, %Lthen_2030 ], [ %t2060, %Lend_2035 ]
-  br label %Lend_2025
-Lend_2025:
-  %t2062 = phi i32 [ 0, %Lthen_2025 ], [ %t2061, %Lend_2030 ]
-  %t2063 = load i32, ptr %s0
-  %t2064 = load i32, ptr %s5
-  %t2065 = call i32 @dit_f5(i32 %t2063, i32 %t2064)
+  %t2082 = phi i32 [ 0, %Lthen_2045 ], [ %t2081, %Lend_2050 ]
+  %t2083 = load i32, ptr %s0
+  %t2084 = load i32, ptr %s5
+  %t2085 = call i32 @dit_f5(i32 %t2083, i32 %t2084)
   call i32 @putchar(i32 44)
   call i32 @putchar(i32 32)
-  %t2066 = load i32, ptr %s0
-  %t2067 = load i32, ptr %s6
-  %t2068 = call i32 @dit_f5(i32 %t2066, i32 %t2067)
+  %t2086 = load i32, ptr %s0
+  %t2087 = load i32, ptr %s6
+  %t2088 = call i32 @dit_f5(i32 %t2086, i32 %t2087)
   call i32 @putchar(i32 10)
-  %t2069 = load i32, ptr %s2
-  %t2070 = add i32 0, 61
-  %t2071 = icmp eq i32 %t2069, %t2070
-  %t2072 = zext i1 %t2071 to i32
-  %t2073 = icmp ne i32 %t2072, 0
-  br i1 %t2073, label %Lthen_2073, label %Lelse_2073
-Lthen_2073:
-  %t2074 = add i32 0, 1
-  %t2075 = add i32 0, 1
-  %t2076 = icmp eq i32 %t2074, %t2075
-  %t2077 = zext i1 %t2076 to i32
-  br label %Lend_2073
-Lelse_2073:
-  %t2078 = load i32, ptr %s2
-  %t2079 = add i32 0, 33
-  %t2080 = icmp eq i32 %t2078, %t2079
-  %t2081 = zext i1 %t2080 to i32
-  %t2082 = icmp ne i32 %t2081, 0
-  br i1 %t2082, label %Lthen_2082, label %Lelse_2082
-Lthen_2082:
-  %t2083 = add i32 0, 1
-  %t2084 = add i32 0, 1
-  %t2085 = icmp eq i32 %t2083, %t2084
-  %t2086 = zext i1 %t2085 to i32
-  br label %Lend_2082
-Lelse_2082:
-  %t2087 = load i32, ptr %s2
-  %t2088 = add i32 0, 60
-  %t2089 = icmp eq i32 %t2087, %t2088
-  %t2090 = zext i1 %t2089 to i32
-  %t2091 = icmp ne i32 %t2090, 0
-  br i1 %t2091, label %Lthen_2091, label %Lelse_2091
-Lthen_2091:
-  %t2092 = add i32 0, 1
-  %t2093 = add i32 0, 1
-  %t2094 = icmp eq i32 %t2092, %t2093
-  %t2095 = zext i1 %t2094 to i32
-  br label %Lend_2091
-Lelse_2091:
-  %t2096 = load i32, ptr %s2
-  %t2097 = add i32 0, 62
-  %t2098 = icmp eq i32 %t2096, %t2097
-  %t2099 = zext i1 %t2098 to i32
-  br label %Lend_2091
-Lend_2091:
-  %t2100 = phi i32 [ %t2095, %Lthen_2091 ], [ %t2099, %Lelse_2091 ]
-  br label %Lend_2082
-Lend_2082:
-  %t2101 = phi i32 [ %t2086, %Lthen_2082 ], [ %t2100, %Lend_2091 ]
-  br label %Lend_2073
-Lend_2073:
-  %t2102 = phi i32 [ %t2077, %Lthen_2073 ], [ %t2101, %Lend_2082 ]
-  %t2103 = icmp ne i32 %t2102, 0
-  br i1 %t2103, label %Lthen_2103, label %Lelse_2103
-Lthen_2103:
-  %t2104 = load i32, ptr %s0
-  %t2105 = add i32 0, 0
-  %t2106 = call i32 @dit_f3(i32 %t2104, i32 %t2105)
-  store i32 %t2106, ptr %s7
+  %t2089 = load i32, ptr %s2
+  %t2090 = add i32 0, 61
+  %t2091 = icmp eq i32 %t2089, %t2090
+  %t2092 = zext i1 %t2091 to i32
+  %t2093 = icmp ne i32 %t2092, 0
+  br i1 %t2093, label %Lthen_2093, label %Lelse_2093
+Lthen_2093:
+  %t2094 = add i32 0, 1
+  %t2095 = add i32 0, 1
+  %t2096 = icmp eq i32 %t2094, %t2095
+  %t2097 = zext i1 %t2096 to i32
+  br label %Lend_2093
+Lelse_2093:
+  %t2098 = load i32, ptr %s2
+  %t2099 = add i32 0, 33
+  %t2100 = icmp eq i32 %t2098, %t2099
+  %t2101 = zext i1 %t2100 to i32
+  %t2102 = icmp ne i32 %t2101, 0
+  br i1 %t2102, label %Lthen_2102, label %Lelse_2102
+Lthen_2102:
+  %t2103 = add i32 0, 1
+  %t2104 = add i32 0, 1
+  %t2105 = icmp eq i32 %t2103, %t2104
+  %t2106 = zext i1 %t2105 to i32
+  br label %Lend_2102
+Lelse_2102:
+  %t2107 = load i32, ptr %s2
+  %t2108 = add i32 0, 60
+  %t2109 = icmp eq i32 %t2107, %t2108
+  %t2110 = zext i1 %t2109 to i32
+  %t2111 = icmp ne i32 %t2110, 0
+  br i1 %t2111, label %Lthen_2111, label %Lelse_2111
+Lthen_2111:
+  %t2112 = add i32 0, 1
+  %t2113 = add i32 0, 1
+  %t2114 = icmp eq i32 %t2112, %t2113
+  %t2115 = zext i1 %t2114 to i32
+  br label %Lend_2111
+Lelse_2111:
+  %t2116 = load i32, ptr %s2
+  %t2117 = add i32 0, 62
+  %t2118 = icmp eq i32 %t2116, %t2117
+  %t2119 = zext i1 %t2118 to i32
+  br label %Lend_2111
+Lend_2111:
+  %t2120 = phi i32 [ %t2115, %Lthen_2111 ], [ %t2119, %Lelse_2111 ]
+  br label %Lend_2102
+Lend_2102:
+  %t2121 = phi i32 [ %t2106, %Lthen_2102 ], [ %t2120, %Lend_2111 ]
+  br label %Lend_2093
+Lend_2093:
+  %t2122 = phi i32 [ %t2097, %Lthen_2093 ], [ %t2121, %Lend_2102 ]
+  %t2123 = icmp ne i32 %t2122, 0
+  br i1 %t2123, label %Lthen_2123, label %Lelse_2123
+Lthen_2123:
+  %t2124 = load i32, ptr %s0
+  %t2125 = add i32 0, 0
+  %t2126 = call i32 @dit_f3(i32 %t2124, i32 %t2125)
+  store i32 %t2126, ptr %s7
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 32)
-  %t2107 = load i32, ptr %s0
-  %t2108 = load i32, ptr %s7
-  %t2109 = call i32 @dit_f5(i32 %t2107, i32 %t2108)
+  %t2127 = load i32, ptr %s0
+  %t2128 = load i32, ptr %s7
+  %t2129 = call i32 @dit_f5(i32 %t2127, i32 %t2128)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 61)
   call i32 @putchar(i32 32)
@@ -13248,9 +13268,9 @@ Lthen_2103:
   call i32 @putchar(i32 105)
   call i32 @putchar(i32 49)
   call i32 @putchar(i32 32)
-  %t2110 = load i32, ptr %s0
-  %t2111 = load i32, ptr %s3
-  %t2112 = call i32 @dit_f5(i32 %t2110, i32 %t2111)
+  %t2130 = load i32, ptr %s0
+  %t2131 = load i32, ptr %s3
+  %t2132 = call i32 @dit_f5(i32 %t2130, i32 %t2131)
   call i32 @putchar(i32 32)
   call i32 @putchar(i32 116)
   call i32 @putchar(i32 111)
@@ -13259,119 +13279,119 @@ Lthen_2103:
   call i32 @putchar(i32 51)
   call i32 @putchar(i32 50)
   call i32 @putchar(i32 10)
-  %t2113 = load i32, ptr %s7
-  br label %Lend_2103
-Lelse_2103:
-  %t2114 = load i32, ptr %s3
-  br label %Lend_2103
-Lend_2103:
-  %t2115 = phi i32 [ %t2113, %Lthen_2103 ], [ %t2114, %Lelse_2103 ]
-  br label %Lend_1989
-Lend_1989:
-  %t2116 = phi i32 [ %t2017, %Lend_1997 ], [ %t2115, %Lend_2103 ]
-  br label %Lend_1825
-Lend_1825:
-  %t2117 = phi i32 [ %t1932, %Lwe_1827 ], [ %t2116, %Lend_1989 ]
-  br label %Lend_1795
-Lend_1795:
-  %t2118 = phi i32 [ %t1820, %Lthen_1795 ], [ %t2117, %Lend_1825 ]
-  br label %Lend_1777
-Lend_1777:
-  %t2119 = phi i32 [ %t1790, %Lthen_1777 ], [ %t2118, %Lend_1795 ]
-  br label %Lend_1759
-Lend_1759:
-  %t2120 = phi i32 [ %t1772, %Lthen_1759 ], [ %t2119, %Lend_1777 ]
-  br label %Lend_1741
-Lend_1741:
-  %t2121 = phi i32 [ %t1754, %Lthen_1741 ], [ %t2120, %Lend_1759 ]
-  br label %Lend_1705
-Lend_1705:
-  %t2122 = phi i32 [ %t1736, %Lthen_1705 ], [ %t2121, %Lend_1741 ]
-  br label %Lend_1681
-Lend_1681:
-  %t2123 = phi i32 [ %t1700, %Lthen_1681 ], [ %t2122, %Lend_1705 ]
-  br label %Lend_1593
-Lend_1593:
-  %t2124 = phi i32 [ %t1676, %Lthen_1593 ], [ %t2123, %Lend_1681 ]
-  br label %Lend_1541
-Lend_1541:
-  %t2125 = phi i32 [ %t1588, %Lthen_1541 ], [ %t2124, %Lend_1593 ]
-  br label %Lend_1473
-Lend_1473:
-  %t2126 = phi i32 [ %t1536, %Lthen_1473 ], [ %t2125, %Lend_1541 ]
-  br label %Lend_1406
-Lend_1406:
-  %t2127 = phi i32 [ %t1468, %Lthen_1406 ], [ %t2126, %Lend_1473 ]
-  br label %Lend_1383
-Lend_1383:
-  %t2128 = phi i32 [ %t1401, %Lthen_1383 ], [ %t2127, %Lend_1406 ]
-  br label %Lend_1346
-Lend_1346:
-  %t2129 = phi i32 [ %t1378, %Lthen_1346 ], [ %t2128, %Lend_1383 ]
-  br label %Lend_1335
-Lend_1335:
-  %t2130 = phi i32 [ %t1341, %Lthen_1335 ], [ %t2129, %Lend_1346 ]
-  br label %Lend_1324
-Lend_1324:
-  %t2131 = phi i32 [ %t1330, %Lthen_1324 ], [ %t2130, %Lend_1335 ]
-  br label %Lend_1299
-Lend_1299:
-  %t2132 = phi i32 [ %t1319, %Lthen_1299 ], [ %t2131, %Lend_1324 ]
-  br label %Lend_1281
-Lend_1281:
-  %t2133 = phi i32 [ %t1294, %Lthen_1281 ], [ %t2132, %Lend_1299 ]
-  br label %Lend_1208
-Lend_1208:
-  %t2134 = phi i32 [ %t1276, %Lwe_1233 ], [ %t2133, %Lend_1281 ]
-  br label %Lend_938
-Lend_938:
-  %t2135 = phi i32 [ %t1203, %Lwe_1140 ], [ %t2134, %Lend_1208 ]
-  br label %Lend_727
-Lend_727:
-  %t2136 = phi i32 [ %t933, %Lwe_763 ], [ %t2135, %Lend_938 ]
-  br label %Lend_644
-Lend_644:
-  %t2137 = phi i32 [ %t722, %Lend_661 ], [ %t2136, %Lend_727 ]
-  br label %Lend_604
-Lend_604:
-  %t2138 = phi i32 [ %t639, %Lend_625 ], [ %t2137, %Lend_644 ]
-  br label %Lend_570
-Lend_570:
-  %t2139 = phi i32 [ %t599, %Lend_591 ], [ %t2138, %Lend_604 ]
-  br label %Lend_527
-Lend_527:
-  %t2140 = phi i32 [ %t565, %Lend_548 ], [ %t2139, %Lend_570 ]
-  br label %Lend_491
-Lend_491:
-  %t2141 = phi i32 [ %t522, %Lend_508 ], [ %t2140, %Lend_527 ]
-  br label %Lend_455
-Lend_455:
-  %t2142 = phi i32 [ %t486, %Lend_472 ], [ %t2141, %Lend_491 ]
+  %t2133 = load i32, ptr %s7
+  br label %Lend_2123
+Lelse_2123:
+  %t2134 = load i32, ptr %s3
+  br label %Lend_2123
+Lend_2123:
+  %t2135 = phi i32 [ %t2133, %Lthen_2123 ], [ %t2134, %Lelse_2123 ]
+  br label %Lend_2009
+Lend_2009:
+  %t2136 = phi i32 [ %t2037, %Lend_2017 ], [ %t2135, %Lend_2123 ]
+  br label %Lend_1845
+Lend_1845:
+  %t2137 = phi i32 [ %t1952, %Lwe_1847 ], [ %t2136, %Lend_2009 ]
+  br label %Lend_1815
+Lend_1815:
+  %t2138 = phi i32 [ %t1840, %Lthen_1815 ], [ %t2137, %Lend_1845 ]
+  br label %Lend_1797
+Lend_1797:
+  %t2139 = phi i32 [ %t1810, %Lthen_1797 ], [ %t2138, %Lend_1815 ]
+  br label %Lend_1779
+Lend_1779:
+  %t2140 = phi i32 [ %t1792, %Lthen_1779 ], [ %t2139, %Lend_1797 ]
+  br label %Lend_1761
+Lend_1761:
+  %t2141 = phi i32 [ %t1774, %Lthen_1761 ], [ %t2140, %Lend_1779 ]
+  br label %Lend_1725
+Lend_1725:
+  %t2142 = phi i32 [ %t1756, %Lthen_1725 ], [ %t2141, %Lend_1761 ]
+  br label %Lend_1701
+Lend_1701:
+  %t2143 = phi i32 [ %t1720, %Lthen_1701 ], [ %t2142, %Lend_1725 ]
+  br label %Lend_1613
+Lend_1613:
+  %t2144 = phi i32 [ %t1696, %Lthen_1613 ], [ %t2143, %Lend_1701 ]
+  br label %Lend_1561
+Lend_1561:
+  %t2145 = phi i32 [ %t1608, %Lthen_1561 ], [ %t2144, %Lend_1613 ]
+  br label %Lend_1493
+Lend_1493:
+  %t2146 = phi i32 [ %t1556, %Lthen_1493 ], [ %t2145, %Lend_1561 ]
+  br label %Lend_1426
+Lend_1426:
+  %t2147 = phi i32 [ %t1488, %Lthen_1426 ], [ %t2146, %Lend_1493 ]
+  br label %Lend_1403
+Lend_1403:
+  %t2148 = phi i32 [ %t1421, %Lthen_1403 ], [ %t2147, %Lend_1426 ]
+  br label %Lend_1366
+Lend_1366:
+  %t2149 = phi i32 [ %t1398, %Lthen_1366 ], [ %t2148, %Lend_1403 ]
+  br label %Lend_1355
+Lend_1355:
+  %t2150 = phi i32 [ %t1361, %Lthen_1355 ], [ %t2149, %Lend_1366 ]
+  br label %Lend_1344
+Lend_1344:
+  %t2151 = phi i32 [ %t1350, %Lthen_1344 ], [ %t2150, %Lend_1355 ]
+  br label %Lend_1319
+Lend_1319:
+  %t2152 = phi i32 [ %t1339, %Lthen_1319 ], [ %t2151, %Lend_1344 ]
+  br label %Lend_1301
+Lend_1301:
+  %t2153 = phi i32 [ %t1314, %Lthen_1301 ], [ %t2152, %Lend_1319 ]
+  br label %Lend_1226
+Lend_1226:
+  %t2154 = phi i32 [ %t1296, %Lwe_1253 ], [ %t2153, %Lend_1301 ]
+  br label %Lend_954
+Lend_954:
+  %t2155 = phi i32 [ %t1221, %Lwe_1158 ], [ %t2154, %Lend_1226 ]
+  br label %Lend_741
+Lend_741:
+  %t2156 = phi i32 [ %t949, %Lwe_779 ], [ %t2155, %Lend_954 ]
+  br label %Lend_656
+Lend_656:
+  %t2157 = phi i32 [ %t736, %Lend_673 ], [ %t2156, %Lend_741 ]
+  br label %Lend_614
+Lend_614:
+  %t2158 = phi i32 [ %t651, %Lend_635 ], [ %t2157, %Lend_656 ]
+  br label %Lend_578
+Lend_578:
+  %t2159 = phi i32 [ %t609, %Lend_599 ], [ %t2158, %Lend_614 ]
+  br label %Lend_533
+Lend_533:
+  %t2160 = phi i32 [ %t573, %Lend_554 ], [ %t2159, %Lend_578 ]
+  br label %Lend_495
+Lend_495:
+  %t2161 = phi i32 [ %t528, %Lend_512 ], [ %t2160, %Lend_533 ]
+  br label %Lend_457
+Lend_457:
+  %t2162 = phi i32 [ %t490, %Lend_474 ], [ %t2161, %Lend_495 ]
   br label %Lend_425
 Lend_425:
-  %t2143 = phi i32 [ %t450, %Lend_442 ], [ %t2142, %Lend_455 ]
+  %t2163 = phi i32 [ %t452, %Lend_442 ], [ %t2162, %Lend_457 ]
   br label %Lend_363
 Lend_363:
-  %t2144 = phi i32 [ %t420, %Lthen_363 ], [ %t2143, %Lend_425 ]
+  %t2164 = phi i32 [ %t420, %Lthen_363 ], [ %t2163, %Lend_425 ]
   br label %Lend_239
 Lend_239:
-  %t2145 = phi i32 [ %t358, %Lthen_239 ], [ %t2144, %Lend_363 ]
+  %t2165 = phi i32 [ %t358, %Lthen_239 ], [ %t2164, %Lend_363 ]
   br label %Lend_217
 Lend_217:
-  %t2146 = phi i32 [ %t234, %Lthen_217 ], [ %t2145, %Lend_239 ]
+  %t2166 = phi i32 [ %t234, %Lthen_217 ], [ %t2165, %Lend_239 ]
   br label %Lend_206
 Lend_206:
-  %t2147 = phi i32 [ %t212, %Lthen_206 ], [ %t2146, %Lend_217 ]
+  %t2167 = phi i32 [ %t212, %Lthen_206 ], [ %t2166, %Lend_217 ]
   br label %Lend_190
 Lend_190:
-  %t2148 = phi i32 [ %t201, %Lthen_190 ], [ %t2147, %Lend_206 ]
+  %t2168 = phi i32 [ %t201, %Lthen_190 ], [ %t2167, %Lend_206 ]
   br label %Lend_177
 Lend_177:
-  %t2149 = phi i32 [ %t185, %Lthen_177 ], [ %t2148, %Lend_190 ]
+  %t2169 = phi i32 [ %t185, %Lthen_177 ], [ %t2168, %Lend_190 ]
   br label %Lend_50
 Lend_50:
-  %t2150 = phi i32 [ %t162, %Lwe_84 ], [ %t2149, %Lend_177 ]
-  ret i32 %t2150
+  %t2170 = phi i32 [ %t162, %Lwe_84 ], [ %t2169, %Lend_177 ]
+  ret i32 %t2170
 }
 
 define i32 @dit_f2(i32 %p0, i32 %p1) {
