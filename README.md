@@ -174,13 +174,13 @@ Measured on **Apple Silicon (macOS ARM64)**, best of 7 runs (all print `50005000
 
 ### Workload E — HTTP/1.1 JSON API (`fast_api.dt`, zero-copy `Q`, 4 pre-fork workers + Keep-Alive)
 
-Raw TCP loopback, `TCP_NODELAY`, `-dead_strip` + `strip -x`, 2,000 requests (1-conn) & 8,000 requests (4-conn parallel):
+Raw TCP loopback, `TCP_NODELAY`, `-dead_strip` + `strip -x`, median of 5 runs (idle CPU), 2,000 reqs (1-conn) & 8,000 reqs (4-conn parallel):
 
 | Server | Binary | 1-Conn Keep-Alive | p50 / p99 | 4-Conn Parallel | Total RSS | Rating |
 |---|---:|---:|---:|---:|---:|---:|
-| Rust `std::net` (thr KA) | 501.6 KB | 23,866 req/s | 0.034 / 0.120 ms | 41,482 req/s | 1,552 KB (1p) | ★★★★★ |
-| Dit `fast_api` (`Q` zero-copy) | 16.5 KB | 21,090 req/s | 0.041 / 0.115 ms | 32,385 req/s | 1,568 KB (4p) | ★★★★☆ |
-| Go `net/http` (grtn KA) | 7,748.0 KB | 18,393 req/s | 0.046 / 0.129 ms | 36,864 req/s | 18,736 KB (1p) | ★★★☆☆ |
+| Rust `std::net` (thr KA) | 501.6 KB | 33,298 req/s | 0.029 / 0.048 ms | 52,140 req/s | 1,552 KB (1p) | ★★★★★ |
+| Dit `fast_api` (`Q` zero-copy) | 16.5 KB | 32,977 req/s | 0.029 / 0.056 ms | 52,025 req/s | 1,568 KB (4p) | ★★★★★ |
+| Go `net/http` (grtn KA) | 7,748.0 KB | 18,957 req/s | 0.048 / 0.114 ms | 31,514 req/s | 18,352 KB (1p) | ★★★☆☆ |
 
 > *Note:* On `sum_to`, Dit native triggers its `O(1)` closed-form reduction (matching LLVM's Gauss-series optimization on Rust). On the raw `while` loop, `Dit native` runs all 5M iterations directly using fused register peepholes (`try_emit_fused_while_cond` + `try_emit_fused_let`, zero LLVM), beating Go in a 16.8 KB binary, while `ditc` + `clang -O3` gets full LLVM `-O3` optimization. On dynamic `Vec` workloads, `dit_mem` uses OS virtual address reservation (512 MB `PROT_NONE`, zero physical RAM overhead) with in-place `mprotect` commits and tail-extend (`ptr + cap == dit_hp`). On HTTP/1.1, `fast_api.dt` (753 B source) uses zero-copy `Q` sends directly from `__TEXT,__const` and pre-forks 4 OS workers sharing the listening socket with zero C/libc (note: Go `net/http` includes a full HTTP/1.1+HTTP/2+TLS stack).
 
