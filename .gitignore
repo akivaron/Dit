@@ -3,3 +3,4 @@ build/
 *.o
 *.s
 !src/dit.s
+!tools/dit-watch.s

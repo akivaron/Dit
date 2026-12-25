@@ -349,7 +349,7 @@ out=$(sh tools/dit-run.sh examples/array.dt | tail -n 1)
 [ "$out" = "100" ]
 ok "standalone ARM64 array.dt stores/loads mem[0]=42, mem[1]=58 -> 100"
 
-printf '%s\n' 'f0 >v@i p ]#1024' | "$DIT" compile > "$TMP/oob.s"
+printf '%s\n' 'f0 >v@i p ]#16384' | "$DIT" compile > "$TMP/oob.s"
 as -arch arm64 -o "$TMP/oob.o" "$TMP/oob.s"
 ld -arch arm64 -lSystem -syslibroot "$SDK" -e _main -o "$TMP/oob" "$TMP/oob.o"
 rc=0
@@ -401,5 +401,98 @@ EOF
 "$DIT" check --json "$TMP/level1.dt" | grep -q '{"ok":true,"functions":7,"errors":\[\]}'
 "$DIT" test "$TMP/level1.dt" | grep -q "passed: 1, failed: 0"
 ok "recursive transitive module imports (level1 -> level2 -> math.dt) pass check & test"
+
+# 25. Arena bump allocator H + 64KB bounds-checked memory
+"$DIT" check --json examples/arena.dt | grep -q '{"ok":true,"functions":1,"errors":\[\]}'
+out=$(sh tools/dit-run.sh examples/arena.dt | tail -n 1)
+[ "$out" = "123" ]
+ok "arena bump allocator H allocates distinct chunks -> 123"
+
+# 26. @n networking effect enforcement + TCP socket syscall probe N
+printf '%s\n' 'f0 >v@i p N' | "$DIT" check --json > "$TMP/err_net.json" || true
+grep -q '"error":"missing required effect @n"' "$TMP/err_net.json"
+ok "check --json enforces @n effect for N TCP socket syscall"
+
+"$DIT" check --json examples/net.dt | grep -q '{"ok":true,"functions":1,"errors":\[\]}'
+out=$(sh tools/dit-run.sh examples/net.dt | tail -n 1)
+[ "$out" = "1" ]
+ok "standalone ARM64 net.dt creates & closes real TCP socket via syscall -> 1"
+
+# 27. Expanded dit pack (write_file + println)
+printf '%s\n' 'fn f() -> () /* @f */ { write_file("a.txt", "ok") }' | "$DIT" pack > "$TMP/wf.pk"
+[ "$(cat "$TMP/wf.pk")" = 'f0 >v@f O"a.txt" "ok"' ]
+ok "dit pack encodes write_file(...) -> O\"...\" \"...\""
+
+printf '%s\n' 'fn f(x: i32) -> () /* @i */ { println(x) }' | "$DIT" pack > "$TMP/pl.pk"
+[ "$(cat "$TMP/pl.pk")" = 'f0 i>v@i p 0' ]
+ok "dit pack encodes println(x) -> p 0"
+
+# 28. dit llvm if/else compiled with clang -O3
+printf '%s\n' 'f0 ii>i ~<01 1 0' | "$DIT" llvm > "$TMP/if.ll"
+clang -O3 -x ir -c "$TMP/if.ll" -o "$TMP/if_ll.o"
+ok "dit llvm emits valid LLVM IR with br i1 + phi for if/else (clang -O3)"
+
+# 29. Compile-time ownership / move checker (M <slot>) — zero-cost, no 'a lifetimes
+printf '%s\n' 'f0 i>i + M0 0' | "$DIT" check --json > "$TMP/err_mv.json" || true
+grep -q '"error":"use after move"' "$TMP/err_mv.json"
+ok "check --json catches use-after-move (+ M0 0)"
+
+printf '%s\n' 'f0 i>i M0' | "$DIT" check --json | grep -q '{"ok":true,"functions":1,"errors":\[\]}'
+ok "check --json accepts valid single move (M0)"
+
+printf '%s\n' 'f0 i>i S L0 M0 0' | "$DIT" check --json | grep -q '{"ok":true,"functions":1,"errors":\[\]}'
+ok "check --json allows slot reuse after re-assignment (L0 M0)"
+
+# 30. Expanded dit pack (tcp_probe, alloc, move)
+printf '%s\n' 'fn f() -> i32 /* @n */ { tcp_probe() }' | "$DIT" pack > "$TMP/tcp.pk"
+[ "$(cat "$TMP/tcp.pk")" = 'f0 >i@n N' ]
+ok "dit pack encodes tcp_probe() -> N"
+
+printf '%s\n' 'fn f() -> i32 { alloc(8) }' | "$DIT" pack > "$TMP/al.pk"
+[ "$(cat "$TMP/al.pk")" = 'f0 >i H#8' ]
+ok "dit pack encodes alloc(8) -> H#8"
+
+printf '%s\n' 'fn f(x: i32) -> i32 { move(x) }' | "$DIT" pack > "$TMP/mv.pk"
+[ "$(cat "$TMP/mv.pk")" = 'f0 i>i M0' ]
+ok "dit pack encodes move(x) -> M0"
+
+# 31. Native ARM64 kqueue watcher (zero C, zero polling)
+./build/dit-watch --once examples/hello.dt | grep -q "kqueue ready"
+ok "native ARM64 dit-watch registers Darwin kqueue EVFILT_VNODE"
+
+# 32. Multi-digit function IDs (f12, f42) + cross-call c12
+cat > "$TMP/multi_id.dt" <<'EOF'
+f12 ii>i +01
+f42 ii>i c12 0 1
+t0 42 19 23 42
+EOF
+"$DIT" check --json "$TMP/multi_id.dt" | grep -q '{"ok":true,"functions":2,"errors":\[\]}'
+"$DIT" test "$TMP/multi_id.dt" | grep -q "passed: 1, failed: 0"
+"$DIT" compile "$TMP/multi_id.dt" > "$TMP/multi_id.s"
+as -arch arm64 -o "$TMP/multi_id.o" "$TMP/multi_id.s"
+ok "multi-digit function IDs (f12, f42) + call c12 check, test, and compile"
+
+# 33. Module namespace isolation: two modules BOTH defining f0 with +10 and +20
+cat > "$TMP/mod_a.dt" <<'EOF'
+f0 ii>i +01
+EOF
+cat > "$TMP/mod_b.dt" <<'EOF'
+f0 ii>i *01
+EOF
+cat > "$TMP/ns_app.dt" <<EOF
+u $TMP/mod_a.dt +10
+u $TMP/mod_b.dt +20
+f0 ii>i + c10 0 1 c20 0 1
+t0 0 3 4 19
+EOF
+"$DIT" check --json "$TMP/ns_app.dt" | grep -q '{"ok":true,"functions":3,"errors":\[\]}'
+"$DIT" test "$TMP/ns_app.dt" | grep -q "passed: 1, failed: 0"
+ok "module namespacing (+10 / +20) isolates colliding f0 defs -> (3+4)+(3*4)=19"
+
+# 34. Struct field store/load (:field / .field) over bounds-checked arena
+"$DIT" check --json examples/struct.dt | grep -q '{"ok":true,"functions":1,"errors":\[\]}'
+out=$(sh tools/dit-run.sh examples/struct.dt | tail -n 1)
+[ "$out" = "42" ]
+ok "standalone ARM64 struct.dt stores/loads Point fields (.f0=30, .f1=12) -> 42"
 
 echo "All $pass tests passed."

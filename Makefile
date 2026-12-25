@@ -8,10 +8,12 @@ BUILD_DIR := build
 TARGET := $(BUILD_DIR)/dit
 SRC := src/dit.s
 OBJ := $(BUILD_DIR)/dit.o
+WATCH_TARGET := $(BUILD_DIR)/dit-watch
+WATCH_OBJ := $(BUILD_DIR)/dit-watch.o
 
 .PHONY: all clean run run-file test watch
 
-all: $(TARGET)
+all: $(TARGET) $(WATCH_TARGET)
 
 $(BUILD_DIR):
 	mkdir -p $(BUILD_DIR)
@@ -22,13 +24,19 @@ $(OBJ): $(SRC) | $(BUILD_DIR)
 $(TARGET): $(OBJ)
 	$(LD) $(LDFLAGS) -o $@ $<
 
+$(WATCH_OBJ): tools/dit-watch.s | $(BUILD_DIR)
+	$(AS) $(ASFLAGS) -o $@ $<
+
+$(WATCH_TARGET): $(WATCH_OBJ)
+	$(LD) $(LDFLAGS) -o $@ $<
+
 run: $(TARGET)
 	./$(TARGET)
 
 run-file: $(TARGET)
 	sh tools/dit-run.sh $(FILE)
 
-test: $(TARGET)
+test: $(TARGET) $(WATCH_TARGET)
 	sh tests/run_tests.sh
 
 watch: $(TARGET)
