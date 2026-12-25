@@ -90,6 +90,12 @@ _main:
     cbnz    x0, .Ldo_compile
 
     mov     x0, x19
+    adrp    x1, cmd_llvm@PAGE
+    add     x1, x1, cmd_llvm@PAGEOFF
+    bl      str_eq
+    cbnz    x0, .Ldo_llvm
+
+    mov     x0, x19
     adrp    x1, cmd_test@PAGE
     add     x1, x1, cmd_test@PAGEOFF
     bl      str_eq
@@ -277,6 +283,21 @@ _main:
     adrp    x0, in_buf@PAGE
     add     x0, x0, in_buf@PAGEOFF
     bl      cmd_compile_exec
+    cmp     x0, #0
+    b.lt    .Lerr_syntax
+    bl      flush_out
+    mov     x0, #0
+    b       sys_exit
+
+.Ldo_llvm:
+    mov     x0, #2
+    bl      load_input_arg
+    cmp     x0, #0
+    b.lt    .Lerr_open
+    mov     x1, x0
+    adrp    x0, in_buf@PAGE
+    add     x0, x0, in_buf@PAGEOFF
+    bl      cmd_llvm_exec
     cmp     x0, #0
     b.lt    .Lerr_syntax
     bl      flush_out
@@ -1755,6 +1776,356 @@ check_expr:
     mov     w0, #0
 .Lce_ret:
     ldp     x27, x28, [sp, #32]
+    ldp     x29, x30, [sp], #48
+    ret
+
+// ============================================================
+// cmd_llvm_exec(x0=in_ptr, x1=in_len) -> x0 = out_len or -1
+// Emits valid LLVM IR (.ll) for i32/bool functions, ops, literals, calls.
+// ============================================================
+cmd_llvm_exec:
+    stp     x29, x30, [sp, #-64]!
+    mov     x29, sp
+    stp     x19, x20, [sp, #16]
+    stp     x21, x22, [sp, #32]
+    stp     x23, x24, [sp, #48]
+
+    mov     x19, x0
+    add     x20, x0, x1
+    adrp    x21, out_buf@PAGE
+    add     x21, x21, out_buf@PAGEOFF
+
+    adrp    x0, ll_header@PAGE
+    add     x0, x0, ll_header@PAGEOFF
+    bl      emit_cstr
+
+.Lll_loop:
+    bl      skip_ws_all
+    cmp     x19, x20
+    b.ge    .Lll_done
+    ldrb    w0, [x19]
+    cmp     w0, #'t'
+    b.eq    .Lll_skip_line
+    cmp     w0, #'#'
+    b.eq    .Lll_skip_line
+    cmp     w0, #'f'
+    b.ne    .Lll_err
+
+    add     x19, x19, #1
+    ldrb    w22, [x19], #1          // fn id
+    sub     w22, w22, #'0'
+    cmp     w22, #9
+    b.hi    .Lll_err
+    mov     x23, #0                 // temp register counter
+
+    bl      skip_hspace
+    // Scan return type after '>' (skip checked '?'/'!' wrapper for header)
+    mov     w24, #'i'
+.Lll_sig:
+    cmp     x19, x20
+    b.ge    .Lll_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'>'
+    b.eq    .Lll_sig_r
+    cmp     w0, #' '
+    b.eq    .Lll_sig_end
+    b       .Lll_sig
+.Lll_sig_r:
+    cmp     x19, x20
+    b.ge    .Lll_err
+    ldrb    w24, [x19], #1
+.Lll_sig_end_scan:
+    cmp     x19, x20
+    b.ge    .Lll_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #' '
+    b.ne    .Lll_sig_end_scan
+.Lll_sig_end:
+    // Emit "define i32 @dit_f<id>(i32 %p0, i32 %p1) {\nentry:\n"
+    adrp    x0, ll_fn_1@PAGE
+    add     x0, x0, ll_fn_1@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x22
+    bl      emit_i32_dec
+    adrp    x0, ll_fn_2@PAGE
+    add     x0, x0, ll_fn_2@PAGEOFF
+    bl      emit_cstr
+
+    // Emit body expression -> returns SSA temp id in w0 (or -100-slot for %p<slot>, or -200 for literal via ll_last_lit)
+    bl      llvm_emit_expr
+    cmp     x0, #-1
+    b.eq    .Lll_err
+    mov     x24, x0
+
+    // Emit "  ret i32 <val>\n}\n\n"
+    adrp    x0, ll_ret@PAGE
+    add     x0, x0, ll_ret@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x24
+    bl      llvm_emit_val
+    adrp    x0, ll_fn_end@PAGE
+    add     x0, x0, ll_fn_end@PAGEOFF
+    bl      emit_cstr
+
+    bl      skip_to_eol
+    b       .Lll_loop
+
+.Lll_skip_line:
+    bl      skip_to_eol
+    b       .Lll_loop
+
+.Lll_done:
+    adrp    x0, out_buf@PAGE
+    add     x0, x0, out_buf@PAGEOFF
+    sub     x0, x21, x0
+    b       .Lll_ret
+.Lll_err:
+    mov     x0, #-1
+.Lll_ret:
+    ldp     x23, x24, [sp, #48]
+    ldp     x21, x22, [sp, #32]
+    ldp     x19, x20, [sp, #16]
+    ldp     x29, x30, [sp], #64
+    ret
+
+// llvm_emit_val(x0 = ref):
+//   >= 0       -> "%t<n>"
+//   -100..-109 -> "%p<slot>"
+//   -200       -> literal in ll_last_lit
+llvm_emit_val:
+    stp     x29, x30, [sp, #-16]!
+    mov     x29, sp
+    cmp     x0, #0
+    b.lt    .Llv_neg
+    mov     w1, #'%'
+    strb    w1, [x21], #1
+    mov     w1, #'t'
+    strb    w1, [x21], #1
+    bl      emit_i32_dec
+    ldp     x29, x30, [sp], #16
+    ret
+.Llv_neg:
+    cmp     x0, #-200
+    b.eq    .Llv_lit
+    mov     w1, #'%'
+    strb    w1, [x21], #1
+    mov     w1, #'p'
+    strb    w1, [x21], #1
+    mov     x1, #-100
+    sub     x0, x1, x0
+    bl      emit_i32_dec
+    ldp     x29, x30, [sp], #16
+    ret
+.Llv_lit:
+    adrp    x0, ll_last_lit@PAGE
+    add     x0, x0, ll_last_lit@PAGEOFF
+    ldr     w0, [x0]
+    cmp     w0, #0
+    b.ge    .Llv_lit_pos
+    mov     w1, #'-'
+    strb    w1, [x21], #1
+    neg     w0, w0
+.Llv_lit_pos:
+    mov     w0, w0
+    bl      emit_i32_dec
+    ldp     x29, x30, [sp], #16
+    ret
+
+// llvm_emit_expr: returns ref in x0 (or -1 on error)
+llvm_emit_expr:
+    stp     x29, x30, [sp, #-48]!
+    mov     x29, sp
+    stp     x24, x25, [sp, #16]
+    stp     x26, xzr, [sp, #32]
+
+    bl      skip_hspace
+    cmp     x19, x20
+    b.ge    .Lle_err
+    ldrb    w24, [x19], #1
+
+    // Slot '0'..'9'
+    sub     w0, w24, #'0'
+    cmp     w0, #9
+    b.hi    .Lle_not_slot
+    mov     x1, #-100
+    sub     x0, x1, x0
+    b       .Lle_ret
+
+.Lle_not_slot:
+    // Integer literal #<n>
+    cmp     w24, #'#'
+    b.ne    .Lle_not_lit
+    bl      parse_i32_dec
+    adrp    x1, ll_last_lit@PAGE
+    add     x1, x1, ll_last_lit@PAGEOFF
+    str     w0, [x1]
+    mov     x0, #-200
+    b       .Lle_ret
+
+.Lle_not_lit:
+    // Binary op (+,-,*,/,=,<,>,!)
+    mov     w25, #0
+    ldrb    w0, [x19]
+    cmp     w0, #'?'
+    b.ne    .Lle_no_q
+    mov     w25, #1
+    add     x19, x19, #1
+.Lle_no_q:
+    cmp     w24, #'c'
+    b.eq    .Lle_call
+    bl      llvm_emit_expr
+    cmp     x0, #-1
+    b.eq    .Lle_ret
+    mov     x25, x0                 // lhs ref
+    bl      llvm_emit_expr
+    cmp     x0, #-1
+    b.eq    .Lle_ret
+    mov     x26, x0                 // rhs ref
+
+    // Allocate new SSA temp t<x23>
+    adrp    x0, ll_tmp_pfx@PAGE
+    add     x0, x0, ll_tmp_pfx@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x23
+    bl      emit_i32_dec
+
+    cmp     w24, #'+'
+    b.eq    .Lle_add
+    cmp     w24, #'-'
+    b.eq    .Lle_sub
+    cmp     w24, #'*'
+    b.eq    .Lle_mul
+    cmp     w24, #'/'
+    b.eq    .Lle_div
+    cmp     w24, #'='
+    b.eq    .Lle_eq
+    cmp     w24, #'!'
+    b.eq    .Lle_ne
+    cmp     w24, #'<'
+    b.eq    .Lle_lt
+    cmp     w24, #'>'
+    b.eq    .Lle_gt
+    b       .Lle_err
+.Lle_add:
+    adrp    x0, ll_add@PAGE
+    add     x0, x0, ll_add@PAGEOFF
+    b       .Lle_op
+.Lle_sub:
+    adrp    x0, ll_sub@PAGE
+    add     x0, x0, ll_sub@PAGEOFF
+    b       .Lle_op
+.Lle_mul:
+    adrp    x0, ll_mul@PAGE
+    add     x0, x0, ll_mul@PAGEOFF
+    b       .Lle_op
+.Lle_div:
+    adrp    x0, ll_sdiv@PAGE
+    add     x0, x0, ll_sdiv@PAGEOFF
+    b       .Lle_op
+.Lle_eq:
+    adrp    x0, ll_eq@PAGE
+    add     x0, x0, ll_eq@PAGEOFF
+    b       .Lle_cmp
+.Lle_ne:
+    adrp    x0, ll_ne@PAGE
+    add     x0, x0, ll_ne@PAGEOFF
+    b       .Lle_cmp
+.Lle_lt:
+    adrp    x0, ll_lt@PAGE
+    add     x0, x0, ll_lt@PAGEOFF
+    b       .Lle_cmp
+.Lle_gt:
+    adrp    x0, ll_gt@PAGE
+    add     x0, x0, ll_gt@PAGEOFF
+    b       .Lle_cmp
+.Lle_op:
+    bl      emit_cstr
+    mov     x0, x25
+    bl      llvm_emit_val
+    adrp    x0, str_comma_sp@PAGE
+    add     x0, x0, str_comma_sp@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      llvm_emit_val
+    mov     w0, #'\n'
+    strb    w0, [x21], #1
+    mov     x0, x23
+    add     x23, x23, #1
+    b       .Lle_ret
+.Lle_cmp:
+    bl      emit_cstr
+    mov     x0, x25
+    bl      llvm_emit_val
+    adrp    x0, str_comma_sp@PAGE
+    add     x0, x0, str_comma_sp@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      llvm_emit_val
+    mov     w0, #'\n'
+    strb    w0, [x21], #1
+    // zext i1 %t<n> to i32
+    mov     x25, x23
+    add     x23, x23, #1
+    adrp    x0, ll_tmp_pfx@PAGE
+    add     x0, x0, ll_tmp_pfx@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x23
+    bl      emit_i32_dec
+    adrp    x0, ll_zext@PAGE
+    add     x0, x0, ll_zext@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      emit_i32_dec
+    adrp    x0, ll_zext_end@PAGE
+    add     x0, x0, ll_zext_end@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x23
+    add     x23, x23, #1
+    b       .Lle_ret
+
+.Lle_call:
+    ldrb    w24, [x19], #1
+    sub     w24, w24, #'0'
+    bl      llvm_emit_expr
+    cmp     x0, #-1
+    b.eq    .Lle_ret
+    mov     x25, x0
+    bl      llvm_emit_expr
+    cmp     x0, #-1
+    b.eq    .Lle_ret
+    mov     x26, x0
+    adrp    x0, ll_tmp_pfx@PAGE
+    add     x0, x0, ll_tmp_pfx@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x23
+    bl      emit_i32_dec
+    adrp    x0, ll_call_1@PAGE
+    add     x0, x0, ll_call_1@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x24
+    bl      emit_i32_dec
+    adrp    x0, ll_call_2@PAGE
+    add     x0, x0, ll_call_2@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      llvm_emit_val
+    adrp    x0, ll_call_3@PAGE
+    add     x0, x0, ll_call_3@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x26
+    bl      llvm_emit_val
+    adrp    x0, ll_call_4@PAGE
+    add     x0, x0, ll_call_4@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x23
+    add     x23, x23, #1
+    b       .Lle_ret
+
+.Lle_err:
+    mov     x0, #-1
+.Lle_ret:
+    ldp     x26, xzr, [sp, #32]
+    ldp     x24, x25, [sp, #16]
     ldp     x29, x30, [sp], #48
     ret
 
@@ -4942,6 +5313,7 @@ cmd_render:     .asciz "render"
 cmd_check:      .asciz "check"
 cmd_map:        .asciz "map"
 cmd_compile:    .asciz "compile"
+cmd_llvm:       .asciz "llvm"
 cmd_test:       .asciz "test"
 cmd_show:       .asciz "show"
 cmd_guide:      .asciz "guide"
@@ -5135,7 +5507,31 @@ cg_op_cdiv7:    .asciz ":\n    mov w0, #0\n    mov w1, #0\n.Lend_cd_"
 
 .section __TEXT,__const
 .align 2
-msg_version:    .ascii "dit 0.10.0-alpha (arm64-apple-darwin)\n"
+.section __TEXT,__cstring,cstring_literals
+ll_header:      .asciz "; Generated by dit llvm 0.11.0-alpha\n"
+ll_fn_1:        .asciz "\ndefine i32 @dit_f"
+ll_fn_2:        .asciz "(i32 %p0, i32 %p1) {\nentry:\n"
+ll_ret:         .asciz "  ret i32 "
+ll_fn_end:      .asciz "\n}\n"
+ll_tmp_pfx:     .asciz "  %t"
+ll_add:         .asciz " = add i32 "
+ll_sub:         .asciz " = sub i32 "
+ll_mul:         .asciz " = mul i32 "
+ll_sdiv:        .asciz " = sdiv i32 "
+ll_eq:          .asciz " = icmp eq i32 "
+ll_ne:          .asciz " = icmp ne i32 "
+ll_lt:          .asciz " = icmp slt i32 "
+ll_gt:          .asciz " = icmp sgt i32 "
+ll_zext:        .asciz " = zext i1 %t"
+ll_zext_end:    .asciz " to i32\n"
+ll_call_1:      .asciz " = call i32 @dit_f"
+ll_call_2:      .asciz "(i32 "
+ll_call_3:      .asciz ", i32 "
+ll_call_4:      .asciz ")\n"
+
+.section __TEXT,__const
+.align 2
+msg_version:    .ascii "dit 0.11.0-alpha (arm64-apple-darwin)\n"
 .equ msg_version_len, . - msg_version
 
 msg_usage:      .ascii "dit v0.6 — AI-Native Compact Language (ARM64 Assembly Bootstrap)\nusage:\n  dit check   [--json] [file.dt]\n  dit map     [file.dt]\n  dit show    <id> [file.dt]\n  dit compact [file.dt]\n  dit expand  [file.dtu]\n  dit render  [file.dt] [file.dt.map]\n  dit pack    [--map out.dt.map] [file.rs]\n  dit compile [file.dt]\n  dit test    [file.dt]\n  dit guide\n  dit version\n  dit help\n"
@@ -5176,6 +5572,8 @@ need_wr_flag:   .space 1
 need_in_flag:   .space 1
 need_arg_flag:  .space 1
 need_mem_flag:  .space 1
+.align 2
+ll_last_lit:    .space 4
 .align 4
 str_pool_ptr:   .space 8
 str_pool:       .space 8192

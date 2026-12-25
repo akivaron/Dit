@@ -12,8 +12,8 @@ ok() {
 }
 
 # 1. Version
-"$DIT" version | grep -q "0.10.0-alpha"
-ok "version prints 0.10.0-alpha"
+"$DIT" version | grep -q "0.11.0-alpha"
+ok "version prints 0.11.0-alpha"
 
 # 2. Map (signature overview)
 "$DIT" map examples/math.dt > "$TMP/map.out"
@@ -356,5 +356,10 @@ rc=0
 "$TMP/oob" || rc=$?
 [ "$rc" -eq 2 ]
 ok "bounds-checked array load traps cleanly on out-of-bounds index (exit 2)"
+
+# 21. v0.11.0-alpha LLVM IR backend verified with real clang -O3
+"$DIT" llvm examples/math.dt > "$TMP/math.ll"
+clang -O3 -x ir -c "$TMP/math.ll" -o "$TMP/math_ll.o"
+ok "dit llvm emits valid LLVM IR compiled by clang -O3"
 
 echo "All $pass tests passed."
