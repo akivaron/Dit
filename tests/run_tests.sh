@@ -1000,4 +1000,9 @@ as -arch arm64 -o "$TMP/fast_api.o" "$TMP/fast_api.s"
 ld -arch arm64 -lSystem -syslibroot "$SDK" -e _main -o "$TMP/fast_api" "$TMP/fast_api.o"
 ok "pre-fork + keep-alive HTTP/1.1 JSON API (examples/fast_api.dt) compiles and links cleanly"
 
+# 79. Zero-copy Q send opcode enforces @n effect
+printf 'f0 >v Q#3 "hi"\n' | "$DIT" check --json > "$TMP/err_qsend.json" || true
+grep -q '"error":"missing required effect @n"' "$TMP/err_qsend.json"
+ok "zero-copy Q send opcode enforces @n effect in check --json"
+
 echo "All $pass tests passed."

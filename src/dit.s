@@ -2247,6 +2247,51 @@ check_expr:
     b       .Lce_ret
 
 .Lce_not_fork:
+    // Zero-copy send string literal directly from __TEXT,__const: Q <fd> "<str>" -> i (enforces @n)
+    cmp     w27, #'Q'
+    b.ne    .Lce_not_qsend
+    bl      check_expr
+    cbz     w0, .Lce_ret
+    cmp     w0, #'*'
+    b.eq    .Lce_qs_ok
+    cmp     w0, #'i'
+    b.ne    .Lce_ret_err
+.Lce_qs_ok:
+    cmp     x19, x20
+    b.ge    .Lce_ret_err
+    ldrb    w0, [x19]
+    cmp     w0, #' '
+    b.ne    .Lce_qs_q
+    add     x19, x19, #1
+    b       .Lce_qs_ok
+.Lce_qs_q:
+    cmp     x19, x20
+    b.ge    .Lce_ret_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'"'
+    b.ne    .Lce_ret_err
+.Lce_qs_loop:
+    cmp     x19, x20
+    b.ge    .Lce_ret_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'"'
+    b.eq    .Lce_qs_done
+    cmp     w0, #'\\'
+    b.ne    .Lce_qs_loop
+    cmp     x19, x20
+    b.ge    .Lce_ret_err
+    add     x19, x19, #1
+    b       .Lce_qs_loop
+.Lce_qs_done:
+    adrp    x0, err_has_net@PAGE
+    add     x0, x0, err_has_net@PAGEOFF
+    ldrb    w0, [x0]
+    cbz     w0, .Lce_no_net
+    mov     w0, #'i'
+    mov     w1, #0
+    b       .Lce_ret
+
+.Lce_not_qsend:
     // Unix timestamp (seconds): T (enforces @t effect!)
     cmp     w27, #'T'
     b.ne    .Lce_not_time
@@ -5608,6 +5653,91 @@ compile_emit_expr:
     b       .Lcm_ret
 
 .Lcm_not_fork:
+    // Zero-copy send string literal directly from __TEXT,__const: Q <fd> "<str>" -> w0 = nbytes | -1
+    cmp     w24, #'Q'
+    b.ne    .Lcm_not_qsend
+    mov     w26, #0
+    bl      compile_emit_expr       // fd -> w0
+    cmp     x0, #0
+    b.lt    .Lcm_ret
+.Lcm_qs_sp:
+    cmp     x19, x20
+    b.ge    .Lcm_err
+    ldrb    w0, [x19]
+    cmp     w0, #' '
+    b.ne    .Lcm_qs_q
+    add     x19, x19, #1
+    b       .Lcm_qs_sp
+.Lcm_qs_q:
+    cmp     x19, x20
+    b.ge    .Lcm_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'"'
+    b.ne    .Lcm_err
+    mov     x25, x23
+    add     x23, x23, #1
+    stp     x21, xzr, [sp, #-16]!
+    adrp    x21, str_pool_ptr@PAGE
+    add     x21, x21, str_pool_ptr@PAGEOFF
+    ldr     x21, [x21]
+    adrp    x0, cg_str_1@PAGE
+    add     x0, x0, cg_str_1@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      emit_i32_dec
+    adrp    x0, cg_str_2@PAGE
+    add     x0, x0, cg_str_2@PAGEOFF
+    bl      emit_cstr
+    mov     x24, #0
+.Lcm_qs_loop:
+    cmp     x19, x20
+    b.ge    .Lcm_qs_err
+    ldrb    w0, [x19], #1
+    cmp     w0, #'"'
+    b.eq    .Lcm_qs_done
+    strb    w0, [x21], #1
+    add     x24, x24, #1
+    cmp     w0, #'\\'
+    b.ne    .Lcm_qs_loop
+    cmp     x19, x20
+    b.ge    .Lcm_qs_err
+    ldrb    w0, [x19], #1
+    strb    w0, [x21], #1
+    b       .Lcm_qs_loop
+.Lcm_qs_err:
+    ldp     x21, xzr, [sp], #16
+    b       .Lcm_err
+.Lcm_qs_done:
+    adrp    x0, cg_str_3@PAGE
+    add     x0, x0, cg_str_3@PAGEOFF
+    bl      emit_cstr
+    adrp    x0, str_pool_ptr@PAGE
+    add     x0, x0, str_pool_ptr@PAGEOFF
+    str     x21, [x0]
+    ldp     x21, xzr, [sp], #16
+    // Emit direct write(fd, dit_str_<id>, len) syscall (zero-copy!)
+    adrp    x0, cg_qs_1@PAGE
+    add     x0, x0, cg_qs_1@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      emit_i32_dec
+    adrp    x0, cg_qs_2@PAGE
+    add     x0, x0, cg_qs_2@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x25
+    bl      emit_i32_dec
+    adrp    x0, cg_qs_3@PAGE
+    add     x0, x0, cg_qs_3@PAGEOFF
+    bl      emit_cstr
+    mov     x0, x24
+    bl      emit_i32_dec
+    adrp    x0, cg_qs_4@PAGE
+    add     x0, x0, cg_qs_4@PAGEOFF
+    bl      emit_cstr
+    mov     x0, #0
+    b       .Lcm_ret
+
+.Lcm_not_qsend:
     // Unix timestamp (seconds): T -> Darwin SYS_GETTIMEOFDAY (116)
     cmp     w24, #'T'
     b.ne    .Lcm_not_time
@@ -9869,6 +9999,10 @@ cg_call_net:    .asciz "    bl _dit_tcp_probe\n"
 cg_net_helper:  .asciz "\n_dit_tcp_probe:\n    mov x0, #2\n    mov x1, #1\n    mov x2, #0\n    mov x16, #97\n    svc #0x80\n    b.cs .Lnp_fail\n    mov x9, x0\n    mov x0, x9\n    mov x16, #6\n    svc #0x80\n    mov w0, #1\n    ret\n.Lnp_fail:\n    mov w0, #0\n    ret\n"
 cg_call_http:   .asciz "    bl _dit_http_serve\n    mov w0, #0\n"
 cg_http_helper: .asciz "\n_dit_http_serve:\n    stp x29, x30, [sp, #-48]!\n    mov x29, sp\n    stp x19, x20, [sp, #16]\n    mov w19, w0\n    mov x0, #2\n    mov x1, #1\n    mov x2, #0\n    mov x16, #97\n    svc #0x80\n    b.cs .Lhs_done\n    mov x20, x0\n    sub sp, sp, #672\n    mov w1, #1\n    str w1, [sp, #16]\n    mov x0, x20\n    mov x1, #0xffff\n    mov x2, #4\n    add x3, sp, #16\n    mov x4, #4\n    mov x16, #105\n    svc #0x80\n    str xzr, [sp]\n    str xzr, [sp, #8]\n    mov w1, #0x0210\n    strh w1, [sp]\n    rev16 w1, w19\n    strh w1, [sp, #2]\n    mov w1, #0x007f\n    movk w1, #0x0100, lsl #16\n    str w1, [sp, #4]\n    mov x0, x20\n    mov x1, sp\n    mov x2, #16\n    mov x16, #104\n    svc #0x80\n    b.cs .Lhs_cl\n    mov x0, x20\n    mov x1, #16\n    mov x16, #106\n    svc #0x80\n    b.cs .Lhs_cl\n.Lhs_accept:\n    mov x0, x20\n    mov x1, #0\n    mov x2, #0\n    mov x16, #30\n    svc #0x80\n    b.cs .Lhs_cl\n    mov x19, x0\n    add x1, sp, #32\n    mov x2, #512\n    mov x16, #3\n    svc #0x80\n    b.cs .Lhs_404\n    cmp x0, #6\n    b.lt .Lhs_404\n    add x9, sp, #32\n    ldrb w10, [x9, #0]\n    cmp w10, #'G'\n    b.ne .Lhs_404\n    ldrb w10, [x9, #4]\n    cmp w10, #'/'\n    b.ne .Lhs_404\n    ldrb w10, [x9, #5]\n    cmp w10, #' '\n    b.eq .Lhs_root\n    cmp w10, #'h'\n    b.eq .Lhs_health\n    cmp w10, #'t'\n    b.eq .Lhs_time\n    cmp w10, #'c'\n    b.eq .Lhs_counter\n.Lhs_404:\n    adrp x1, dit_http_404@PAGE\n    add x1, x1, dit_http_404@PAGEOFF\n    mov x2, #119\n    b .Lhs_send\n.Lhs_root:\n    adrp x1, dit_http_root@PAGE\n    add x1, x1, dit_http_root@PAGEOFF\n    mov x2, #152\n    b .Lhs_send\n.Lhs_health:\n    adrp x1, dit_http_ok@PAGE\n    add x1, x1, dit_http_ok@PAGEOFF\n    mov x2, #146\n    b .Lhs_send\n.Lhs_time:\n    add x0, sp, #544\n    mov x1, #0\n    mov x16, #116\n    svc #0x80\n    ldr w11, [sp, #544]\n    adrp x12, dit_http_tp@PAGE\n    add x12, x12, dit_http_tp@PAGEOFF\n    mov x13, #8\n    b .Lhs_num\n.Lhs_counter:\n    adrp x12, dit_http_cnt@PAGE\n    ldr w11, [x12, dit_http_cnt@PAGEOFF]\n    add w11, w11, #1\n    str w11, [x12, dit_http_cnt@PAGEOFF]\n    adrp x12, dit_http_cp@PAGE\n    add x12, x12, dit_http_cp@PAGEOFF\n    mov x13, #9\n.Lhs_num:\n    add x14, sp, #656\n    mov w15, #'\n'\n    strb w15, [x14, #-1]!\n    mov w15, #'}'\n    strb w15, [x14, #-1]!\n    mov w16, #2\n    mov w17, #10\n.Lhs_dig:\n    udiv w18, w11, w17\n    msub w15, w18, w17, w11\n    add w15, w15, #'0'\n    strb w15, [x14, #-1]!\n    add w16, w16, #1\n    mov w11, w18\n    cbnz w11, .Lhs_dig\n    mov x15, x13\n.Lhs_pfx:\n    cbz x15, .Lhs_hdr\n    sub x15, x15, #1\n    ldrb w18, [x12, x15]\n    strb w18, [x14, #-1]!\n    add w16, w16, #1\n    b .Lhs_pfx\n.Lhs_hdr:\n    mov w11, w16\n    str x16, [sp, #664]\n    mov x0, x19\n    adrp x1, dit_http_jh@PAGE\n    add x1, x1, dit_http_jh@PAGEOFF\n    mov x2, #84\n    mov x16, #4\n    svc #0x80\n    add x12, sp, #600\n    mov w13, #0\n.Lhs_cl_dig:\n    udiv w18, w11, w17\n    msub w15, w18, w17, w11\n    add w15, w15, #'0'\n    strb w15, [x12, #-1]!\n    add w13, w13, #1\n    mov w11, w18\n    cbnz w11, .Lhs_cl_dig\n    mov x0, x19\n    mov x1, x12\n    mov x2, x13\n    mov x16, #4\n    svc #0x80\n    mov x0, x19\n    adrp x1, dit_http_crlf@PAGE\n    add x1, x1, dit_http_crlf@PAGEOFF\n    mov x2, #4\n    mov x16, #4\n    svc #0x80\n    mov x0, x19\n    mov x1, x14\n    ldr x2, [sp, #664]\n    mov x16, #4\n    svc #0x80\n    b .Lhs_close_c\n.Lhs_send:\n    mov x0, x19\n    mov x16, #4\n    svc #0x80\n.Lhs_close_c:\n    mov x0, x19\n    mov x16, #6\n    svc #0x80\n    b .Lhs_accept\n.Lhs_cl:\n    add sp, sp, #672\n    mov x0, x20\n    mov x16, #6\n    svc #0x80\n.Lhs_done:\n    ldp x19, x20, [sp, #16]\n    ldp x29, x30, [sp], #48\n    ret\n\n.section __DATA,__bss\n.align 2\ndit_http_cnt: .space 4\n.section __TEXT,__const\n.align 2\ndit_http_root: .ascii \"HTTP/1.1 200 OK\\r\\nContent-Type: application/json\\r\\nConnection: close\\r\\nContent-Length: 62\\r\\n\\r\\n{\\\"name\\\":\\\"Dit API\\\",\\\"endpoints\\\":[\\\"/health\\\",\\\"/time\\\",\\\"/counter\\\"]}\\n\"\ndit_http_ok:   .ascii \"HTTP/1.1 200 OK\\r\\nContent-Type: application/json\\r\\nConnection: close\\r\\nContent-Length: 56\\r\\n\\r\\n{\\\"status\\\":\\\"ok\\\",\\\"engine\\\":\\\"dit\\\",\\\"version\\\":\\\"0.13.0-alpha\\\"}\\n\"\ndit_http_404:  .ascii \"HTTP/1.1 404 Not Found\\r\\nContent-Type: application/json\\r\\nConnection: close\\r\\nContent-Length: 22\\r\\n\\r\\n{\\\"error\\\":\\\"not_found\\\"}\\n\"\ndit_http_jh:   .ascii \"HTTP/1.1 200 OK\\r\\nContent-Type: application/json\\r\\nConnection: close\\r\\nContent-Length: \"\ndit_http_crlf: .ascii \"\\r\\n\\r\\n\"\ndit_http_tp:   .ascii \"{\\\"unix\\\":\"\ndit_http_cp:   .ascii \"{\\\"count\\\":\"\n.section __TEXT,__text,regular,pure_instructions\n.align 2\n"
+cg_qs_1:        .asciz "    adrp x1, dit_str_"
+cg_qs_2:        .asciz "@PAGE\n    add x1, x1, dit_str_"
+cg_qs_3:        .asciz "@PAGEOFF\n    mov x2, #"
+cg_qs_4:        .asciz "\n    mov x16, #4\n    svc #0x80\n"
 cg_bs_1:        .asciz "    adrp x1, dit_str_"
 cg_bs_2:        .asciz "@PAGE\n    add x1, x1, dit_str_"
 cg_bs_3:        .asciz "@PAGEOFF\n    mov w2, #"
