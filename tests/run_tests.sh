@@ -712,4 +712,35 @@ grep -q 'syscall' "$TMP/loop_x86_64.s"
 grep -q 'call _dit_pi' "$TMP/loop_x86_64.s"
 ok "compiler/ditc-linux-x86_64.dt emits pure Linux x86_64 ELF64 assembly (zero clang, zero libc)"
 
+# 55. std/string.dt dynamic String module (new, push, append, eq, len, print)
+cat > "$TMP/test_str.dt" <<'EOF'
+u std/string.dt +10
+f0 >v@i S L0 c10 S c11 0 #100 S c11 0 #105 S c11 0 #116 S L1 c10 S c11 1 #33 S c15 0 1 S c16 0 S w #10 S p c12 0 p c14 0 0
+EOF
+"$DIT" check --json "$TMP/test_str.dt" | grep -q '"ok":true'
+sh tools/dit-run.sh "$TMP/test_str.dt" | tail -n 3 > "$TMP/str.out"
+cat > "$TMP/str.exp" <<'EOF'
+dit!
+4
+1
+EOF
+diff -u "$TMP/str.exp" "$TMP/str.out"
+ok "std/string.dt dynamic String works end-to-end (dit!, len=4, eq=1)"
+
+# 56. std/hashmap.dt open-addressing HashMap<i32,i32> (collision probing + overwrite + missing)
+cat > "$TMP/test_hm.dt" <<'EOF'
+u std/hashmap.dt +10
+f0 >v@i S L0 c10 #16 S c11 0 #1 #100 S c11 0 #17 #200 S c11 0 #1 #111 S p c12 0 #1 S p c12 0 #17 S p c12 0 #99 p c13 0 #17
+EOF
+"$DIT" check --json "$TMP/test_hm.dt" | grep -q '"ok":true'
+sh tools/dit-run.sh "$TMP/test_hm.dt" | tail -n 4 > "$TMP/hm.out"
+cat > "$TMP/hm.exp" <<'EOF'
+111
+200
+-1
+1
+EOF
+diff -u "$TMP/hm.exp" "$TMP/hm.out"
+ok "std/hashmap.dt HashMap<i32,i32> handles collisions, overwrites & lookup (111, 200, -1, 1)"
+
 echo "All $pass tests passed."
