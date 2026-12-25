@@ -646,4 +646,18 @@ clang -O3 -x ir "$TMP/ditc_gen.ll" -o "$TMP/ditc_portable"
 diff -u "$TMP/stage1.ll" "$TMP/p_stage1.ll"
 ok "portable compiler/ditc.ll compiles via clang -O3 and matches stage1.ll byte-for-byte"
 
+# 49. Self-hosted ditc compiles V/^/l, E/e/d, M, and checked ops (+? -? *? /?) verified by clang -O3
+cat > "$TMP/ditc_ops.dt" <<'EOF'
+f0 ii>i S L2 V#3 S ^2 #10 S ^2 #20 l 2
+f1 ii>i S L2 E#1 #42 ~ = e 2 #1 d 2 #0
+f2 i>i M0
+f3 ii>?i +?01
+f4 ii>?i -?01
+f5 ii>?i *?01
+f6 ii>?i /?01
+EOF
+"$TMP/ditc_portable" < "$TMP/ditc_ops.dt" > "$TMP/ditc_ops.ll"
+clang -O3 -x ir -c "$TMP/ditc_ops.ll" -o "$TMP/ditc_ops.o"
+ok "self-hosted ditc compiles V/^/l, E/e/d, M, and checked ops (+? -? *? /?) under clang -O3"
+
 echo "All $pass tests passed."

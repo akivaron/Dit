@@ -55,7 +55,7 @@ Requires **macOS on Apple Silicon** with Xcode Command Line Tools (`as`, `ld`).
 
 ```sh
 make                          # builds build/dit (93 KB) and build/dit-watch (17 KB)
-make test                     # runs all 92 end-to-end tests including native ARM64, ditc & clang -O3
+make test                     # runs all 93 end-to-end tests including native ARM64, ditc & clang -O3
 make run-file FILE=examples/hello.dt   # check -> compile -> assemble -> link -> run
 ```
 
@@ -154,7 +154,7 @@ Includes `checked_add`, `add`, `eq`, `sub`, and `checked_div` — expandable los
 
 ## Status
 
-Dit is an active **alpha compiler (`v0.13.0-alpha`)** with **92/92 end-to-end tests passing**, including **true fixed-point self-hosting** (`compiler/ditc.dt` **7.3 KB**, 10 pure-Dit functions: `stage1.ll == stage2.ll` byte-for-byte!) and the portable cross-OS bootstrap `compiler/ditc.ll` (**145 KB**). It is not yet recommended for production workloads.
+Dit is an active **alpha compiler (`v0.13.0-alpha`)** with **93/93 end-to-end tests passing**, including **true fixed-point self-hosting** (`compiler/ditc.dt` **9.9 KB**, 10 pure-Dit functions: `stage1.ll == stage2.ll` byte-for-byte!) and the portable cross-OS bootstrap `compiler/ditc.ll` (**202 KB**). It is not yet recommended for production workloads.
 
 ## License
 
