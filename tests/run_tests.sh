@@ -660,4 +660,17 @@ EOF
 clang -O3 -x ir -c "$TMP/ditc_ops.ll" -o "$TMP/ditc_ops.o"
 ok "self-hosted ditc compiles V/^/l, E/e/d, M, and checked ops (+? -? *? /?) under clang -O3"
 
+# 50. Self-hosted ditc compiles p, I, T, R, O (portable libc I/O) and runs end-to-end
+cat > "$TMP/ditc_io.dt" <<'EOF'
+f0 >v@i S p #42 S O"/tmp/dit_io_test.txt" "hello-ditc" R"/tmp/dit_io_test.txt"
+f1 >v@i I
+f2 >i@t T
+EOF
+"$TMP/ditc_portable" < "$TMP/ditc_io.dt" > "$TMP/ditc_io.ll"
+clang -O3 -x ir "$TMP/ditc_io.ll" -o "$TMP/ditc_io"
+"$TMP/ditc_io" > "$TMP/ditc_io.out"
+grep -q '^42$' "$TMP/ditc_io.out"
+grep -q 'hello-ditc' "$TMP/ditc_io.out"
+ok "self-hosted ditc compiles p, I, T, R, O and runs end-to-end (42 + hello-ditc)"
+
 echo "All $pass tests passed."

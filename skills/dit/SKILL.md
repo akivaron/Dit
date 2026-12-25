@@ -5,7 +5,7 @@ description: Write, check, test, compact, expand, render, pack, and compile ultr
 
 # Dit v0.13.0-alpha
 
-Pure ARM64 macOS compiler (`build/dit`, 93 KB, zero C) + native `kqueue` watcher (`build/dit-watch`, 17 KB) + fixed-point self-hosted bootstrap (`compiler/ditc.dt` 9.9 KB → `compiler/ditc.ll` 202 KB, `stage1 == stage2`). 93/93 end-to-end tests passing.
+Pure ARM64 macOS compiler (`build/dit`, 93 KB, zero C) + native `kqueue` watcher (`build/dit-watch`, 17 KB) + fixed-point self-hosted bootstrap (`compiler/ditc.dt` 14 KB → `compiler/ditc.ll` 278 KB, `stage1 == stage2`). 94/94 end-to-end tests passing.
 
 ## Commands
 - `dit map file.dt` | `dit show <id> file.dt` | `dit guide`
