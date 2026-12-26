@@ -1,0 +1,6 @@
+;; name: io_println
+;; category: io
+;; expect: out
+;; stdout: 42\n-7\n
+;; description: p println signed i32, positive and negative (@i)
+f0 >v@i S p #42 p #-7

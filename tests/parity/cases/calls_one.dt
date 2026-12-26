@@ -1,0 +1,7 @@
+;; name: calls_one
+;; category: calls
+;; expect: out
+;; stdout: OK\n
+;; description: 1-arity call c1 #41 to f1 (i>i)
+f1 i>i +0#1
+f0 >v@i S L0 c1 #41 ~ = 0 #42 P"OK\n" P"BAD\n"

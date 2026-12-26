@@ -1,0 +1,7 @@
+;; name: io_stream
+;; category: io
+;; expect: out
+;; stdout: xy
+;; stdin: xy
+;; description: I stream stdin -> stdout (@i)
+f0 >v@i I

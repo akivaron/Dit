@@ -1,0 +1,7 @@
+;; name: calls_three
+;; category: calls
+;; expect: out
+;; stdout: OK\n
+;; description: 3-arity call c1 #1 #2 #3 to f1 (iii>i) = 1+(2+3) = 6
+f1 iii>i +0 +1 2
+f0 >v@i S L0 c1 #1 #2 #3 ~ = 0 #6 P"OK\n" P"BAD\n"

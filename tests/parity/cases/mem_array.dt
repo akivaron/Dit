@@ -1,0 +1,6 @@
+;; name: mem_array
+;; category: memory
+;; expect: out
+;; stdout: OK\n
+;; description: bounds-checked array [ store / ] load: 42 + 58 == 100
+f0 >v@i S [#0 #42 S [#1 #58 ~ = + ]#0 ]#1 #100 P"OK\n" P"BAD\n"

@@ -1,0 +1,7 @@
+;; name: io_byte
+;; category: io
+;; expect: out
+;; stdout: A\n
+;; stdin: A
+;; description: q read byte / w write byte echo + newline (@i)
+f0 >v@i S L0 q S w 0 w #10

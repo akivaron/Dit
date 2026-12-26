@@ -1,0 +1,6 @@
+;; name: control_while
+;; category: control
+;; expect: out
+;; stdout: OK\n
+;; description: W while loop sums 1..5 == 15
+f0 >v@i S L0#1 S L1#0 S W<0#6 S L1+10 L0+0#1 ~ = 1 #15 P"OK\n" P"BAD\n"

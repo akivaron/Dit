@@ -1,0 +1,7 @@
+;; name: calls_two
+;; category: calls
+;; expect: out
+;; stdout: OK\n
+;; description: 2-arity call c1 #20 #22 to f1 (ii>i)
+f1 ii>i +01
+f0 >v@i S L0 c1 #20 #22 ~ = 0 #42 P"OK\n" P"BAD\n"

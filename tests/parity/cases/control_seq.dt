@@ -1,0 +1,6 @@
+;; name: control_seq
+;; category: control
+;; expect: out
+;; stdout: OK\n
+;; description: S sequencing and L let/mutate (slot0 5 -> 6)
+f0 >v@i S L0#5 S L1#7 S L0 +0 #1 ~ = 0 #6 P"OK\n" P"BAD\n"

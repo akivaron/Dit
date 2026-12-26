@@ -1,0 +1,6 @@
+;; name: mem_muldiv
+;; category: memory
+;; expect: out
+;; stdout: OK\n
+;; description: K 64-bit fused mul-div: (1000000*1000000)/7 == 1123222089
+f0 >v@i ~ = K #1000000 #1000000 #7 #1123222089 P"OK\n" P"BAD\n"

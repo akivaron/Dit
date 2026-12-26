@@ -1,0 +1,6 @@
+;; name: arith_checked
+;; category: arithmetic
+;; expect: out
+;; stdout: OK\n
+;; description: checked +? *? non-overflow path yields 42 + 42 == 84
+f0 >v@i S L0 +?#20 #22 S L1 *?#6 #7 ~ = + 0 1 #84 P"OK\n" P"BAD\n"

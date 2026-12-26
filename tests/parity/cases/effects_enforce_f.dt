@@ -1,0 +1,7 @@
+;; name: effects_enforce_f
+;; category: effects
+;; expect: error
+;; error: missing required effect @f
+;; description: f1 uses O (needs @f) but lacks @f. f0 is a valid >v@i entry. s0llvm cannot parse O at all, so it rejects for an unrelated reason (reported separately).
+f1 >v O"@BUILD@/effects_enforce_f_tmp.txt" "y"
+f0 >v@i P"ok\n"

@@ -1,0 +1,6 @@
+;; name: control_if
+;; category: control
+;; expect: out
+;; stdout: OK\n
+;; description: ~ if/else branch on a slot comparison
+f0 >v@i S L0 #7 ~ > 0 #5 P"OK\n" P"BAD\n"

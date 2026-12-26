@@ -1,0 +1,6 @@
+;; name: io_print
+;; category: io
+;; expect: out
+;; stdout: hello\n
+;; description: P print string (@i)
+f0 >v@i P"hello\n"

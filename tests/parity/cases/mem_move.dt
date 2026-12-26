@@ -1,0 +1,6 @@
+;; name: mem_move
+;; category: memory
+;; expect: out
+;; stdout: OK\n
+;; description: M move ownership (zero-cost): moved slot1 == 42
+f0 >v@i S L0 #42 S L1 M0 ~ = 1 #42 P"OK\n" P"BAD\n"

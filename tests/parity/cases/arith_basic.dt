@@ -1,0 +1,6 @@
+;; name: arith_basic
+;; category: arithmetic
+;; expect: out
+;; stdout: OK\n
+;; description: + - * / combine to 96 == 96
+f0 >v@i ~ = + + +#20 #22 -#10 #3 + *#6 #7 /#20 #4 #96 P"OK\n" P"BAD\n"

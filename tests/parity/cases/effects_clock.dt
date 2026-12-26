@@ -1,0 +1,6 @@
+;; name: effects_clock
+;; category: effects
+;; expect: out
+;; stdout: OK\n
+;; description: @it multi-effect tag; T epoch seconds > 0 -> OK (deterministic)
+f0 >v@it S L0 T ~ > 0 #0 P"OK\n" P"BAD\n"

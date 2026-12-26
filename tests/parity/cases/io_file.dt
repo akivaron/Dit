@@ -1,0 +1,6 @@
+;; name: io_file
+;; category: io
+;; expect: out
+;; stdout: hi-dit\n
+;; description: O write file then R read+print it back (@f); @BUILD@ relocates with BUILD
+f0 >v@f S O"@BUILD@/io_file_tmp.txt" "hi-dit\n" R"@BUILD@/io_file_tmp.txt"

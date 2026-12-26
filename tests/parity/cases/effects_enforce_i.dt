@@ -1,0 +1,7 @@
+;; name: effects_enforce_i
+;; category: effects
+;; expect: error
+;; error: missing required effect @i
+;; description: f1 uses P (needs @i) but lacks @i. f0 is a valid >v@i entry so backends that do not enforce effects still link and run it (enforcement absent there); only a backend with inline effect checking rejects it.
+f1 >v P"bad\n"
+f0 >v@i P"ok\n"
