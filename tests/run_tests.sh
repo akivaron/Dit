@@ -917,7 +917,7 @@ EOF
 "$DIT" llvm "$TMP/big_ll.dt" > "$TMP/big_ll.ll"
 cat >> "$TMP/big_ll.ll" <<'EOF'
 define i32 @main() {
-  %r = call i32 @dit_f0(i32 0, i32 0)
+  %r = call i32 @dit_f0(i32 0, i32 0, i32 0, i32 0)
   ret i32 %r
 }
 EOF
@@ -934,7 +934,7 @@ EOF
 "$DIT" llvm "$TMP/oob_ll.dt" > "$TMP/oob_ll.ll"
 cat >> "$TMP/oob_ll.ll" <<'EOF'
 define i32 @main() {
-  %r = call i32 @dit_f0(i32 0, i32 0)
+  %r = call i32 @dit_f0(i32 0, i32 0, i32 0, i32 0)
   ret i32 %r
 }
 EOF
@@ -1004,5 +1004,118 @@ ok "pre-fork + keep-alive HTTP/1.1 JSON API (examples/fast_api.dt) compiles and 
 printf 'f0 >v Q#3 "hi"\n' | "$DIT" check --json > "$TMP/err_qsend.json" || true
 grep -q '"error":"missing required effect @n"' "$TMP/err_qsend.json"
 ok "zero-copy Q send opcode enforces @n effect in check --json"
+
+# 80. Hardware IEEE-754 f64 (J) and byte-packed u8 (U) opcodes
+cat > "$TMP/f64_u8.dt" <<'EOF'
+f0 >v@i S L0 H#16 S L7 J#0 #2 #0 #0 S L7 J#0 #3 #0 #2 S L7 J#2 #0 #2 #4 S L7 J#6 #4 #0 #6 S L7 J#0 #1000 #0 #8 S L7 J#4 #6 #8 #10 S p J#1 #10 #0 #0 S L7 J#5 #0 #2 #12 S L7 J#4 #12 #8 #14 S p J#1 #14 #0 #0 S L7 U#0 #12 #0 #65 S L7 U#0 #12 #1 #66 S L7 U#0 #12 #2 #67 S L7 U#0 #12 #3 #68 S p U#1 #12 #0 #0 S p U#1 #12 #3 #0 p ]#12
+EOF
+"$DIT" check --json "$TMP/f64_u8.dt" | grep -q '{"ok":true,"functions":1,"errors":\[\]}'
+sh tools/dit-run.sh "$TMP/f64_u8.dt" | tail -n 5 > "$TMP/f64_u8.out"
+cat > "$TMP/f64_u8.exp" <<'EOF'
+2236
+666
+65
+68
+1145258561
+EOF
+diff -u "$TMP/f64_u8.exp" "$TMP/f64_u8.out"
+ok "hardware IEEE-754 f64 (J: sqrt/div/mul -> 2236, 666) and byte-packed u8 (U -> 0x44434241)"
+
+# 81. Byte-packed u8 OOB trap exits cleanly (exit 2)
+printf '%s\n' 'f0 >v@i S L0 H#4 p U#1 #0 #262144 #0' | "$DIT" compile > "$TMP/u8_oob.s"
+as -arch arm64 -o "$TMP/u8_oob.o" "$TMP/u8_oob.s"
+ld -arch arm64 -lSystem -syslibroot "$SDK" -e _main -o "$TMP/u8_oob" "$TMP/u8_oob.o"
+rc=0
+"$TMP/u8_oob" || rc=$?
+[ "$rc" -eq 2 ]
+ok "byte-packed u8 load traps cleanly on out-of-bounds byte offset (exit 2)"
+
+# 82. J (f64) and U (u8) parity across dit llvm and selfhost ditc.ll
+cat > "$TMP/ju_llvm.dt" <<'EOF'
+f0 >i@i S J#0 #2 #0 #0 S J#0 #3 #0 #2 S J#2 #0 #2 #4 S J#6 #4 #0 #6 S J#0 #1000 #0 #8 S J#4 #6 #8 #10 S L1 J#1 #10 #0 #0 S L0 H#4 S U#0 0 #0 #65 S U#0 0 #3 #68 + 1 + * U#1 0 #0 #0 #100 U#1 0 #3 #0
+EOF
+"$DIT" llvm "$TMP/ju_llvm.dt" > "$TMP/ju_s0.ll"
+printf '\ndefine i32 @main() {\n  %%r = call i32 @dit_f0(i32 0, i32 0, i32 0, i32 0)\n  ret i32 %%r\n}\n' >> "$TMP/ju_s0.ll"
+clang -O2 -Wno-override-module "$TMP/ju_s0.ll" -o "$TMP/ju_s0"
+rc=0
+"$TMP/ju_s0" || rc=$?
+[ "$rc" -eq 100 ]
+clang -O2 -Wno-override-module -x ir compiler/ditc.ll -o "$TMP/ditc_ju"
+"$TMP/ditc_ju" < "$TMP/ju_llvm.dt" > "$TMP/ju_s1.ll"
+printf '\ndefine i32 @main() {\n  %%r = call i32 @dit_f0(i32 0, i32 0, i32 0, i32 0)\n  ret i32 %%r\n}\n' >> "$TMP/ju_s1.ll"
+clang -O2 -Wno-override-module "$TMP/ju_s1.ll" -o "$TMP/ju_s1"
+rc=0
+"$TMP/ju_s1" || rc=$?
+[ "$rc" -eq 100 ]
+ok "J (f64) and U (u8) match across native, dit llvm, and selfhost ditc.ll (exit 100)"
+
+# 83. Native ARM64 Darwin kqueue async event loop (o opcode + EVFILT_TIMER + @n enforcement)
+cat > "$TMP/kq_test.dt" <<'EOF'
+f0 >v@in S L0 o #0 #0 #0 S p > 0 #2 S p o #4 0 #20 S p o #3 0 #200 S p o #3 0 #5 S L1 x 0 p 1
+EOF
+"$DIT" check --json "$TMP/kq_test.dt" | grep -q '{"ok":true,"functions":1,"errors":\[\]}'
+sh tools/dit-run.sh "$TMP/kq_test.dt" | tail -n 5 > "$TMP/kq_test.out"
+cat > "$TMP/kq_test.exp" <<'EOF'
+1
+0
+1
+0
+0
+EOF
+diff -u "$TMP/kq_test.exp" "$TMP/kq_test.out"
+echo 'f0 >i@i o #0 #0 #0' > "$TMP/kq_err.dt"
+"$DIT" check --json "$TMP/kq_err.dt" > "$TMP/kq_err.json" || true
+grep -q '"error":"missing required effect @n"' "$TMP/kq_err.json"
+ok "native ARM64 kqueue event loop (o: EVFILT_TIMER + timeout + @n enforcement)"
+
+# 84. --lib flag (no _main/@main) + C-ABI FFI link with real libsqlite3
+cat > "$TMP/ffi_mod.dt" <<'EOF'
+f0 ii>i + 0 1
+EOF
+cat > "$TMP/ffi_drv.c" <<'EOF'
+#include <stdio.h>
+#include <sqlite3.h>
+extern int dit_f0(int a, int b);
+int main(void) {
+    sqlite3 *db = NULL;
+    sqlite3_stmt *stmt = NULL;
+    if (sqlite3_open(":memory:", &db) != SQLITE_OK) return 1;
+    int v = dit_f0(20, 22);
+    char sql[64];
+    snprintf(sql, sizeof(sql), "SELECT %d;", v);
+    if (sqlite3_prepare_v2(db, sql, -1, &stmt, NULL) != SQLITE_OK) return 2;
+    if (sqlite3_step(stmt) != SQLITE_ROW) return 3;
+    int got = sqlite3_column_int(stmt, 0);
+    sqlite3_finalize(stmt);
+    sqlite3_close(db);
+    printf("%d\n", got);
+    return got == 42 ? 0 : 4;
+}
+EOF
+sh tools/dit-ffi.sh "$TMP/ffi_mod.dt" "$TMP/ffi_drv.c" "$TMP/ffi_bin" -lsqlite3
+[ "$("$TMP/ffi_bin")" = "42" ]
+if "$DIT" llvm --lib "$TMP/ffi_mod.dt" | grep -q "@main"; then exit 1; fi
+ok "C-ABI FFI via --lib links Dit with C driver and real libsqlite3 (no _main collision -> 42)"
+
+# 85. Monomorphized generics & minimal traits (tools/dit-mono.py)
+cat > "$TMP/mono_in.dt" <<'EOF'
+f1 i>i * 0 #2
+T0 f10 i>i
+I0 i f1
+f4 AA>A + 0 1
+f5 AA>A - 0 1
+f0 >v@i S p c4<i> #20 #22 S p c4<i> #10 #5 p T0<i> #21
+EOF
+python3 -B tools/dit-mono.py "$TMP/mono_in.dt" > "$TMP/mono_out.dt"
+[ "$(grep -c '^f32 ii>i' "$TMP/mono_out.dt")" -eq 1 ]
+! grep -q '^- 0 1' "$TMP/mono_out.dt"
+sh tools/dit-run.sh "$TMP/mono_out.dt" | tail -n 3 > "$TMP/mono_out.res"
+cat > "$TMP/mono_out.exp" <<'EOF'
+42
+15
+42
+EOF
+diff -u "$TMP/mono_out.exp" "$TMP/mono_out.res"
+ok "monomorphized generics & traits (dedup f32, dead generic dropped, trait T0<i> -> 42, 15, 42)"
 
 echo "All $pass tests passed."

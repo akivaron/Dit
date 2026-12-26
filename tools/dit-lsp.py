@@ -11,6 +11,8 @@ from urllib.parse import unquote, urlparse
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIT_BIN = os.environ.get("DIT", os.path.join(REPO_ROOT, "build", "dit"))
 REF_RE = re.compile(r"\b[fc](\d+)\b")
+CALL_RE = re.compile(r"\bc(\d+)\b")
+FN_DEF_RE = re.compile(r"^(\s*)(f(\d+))(?:\s+(\S+))?")
 
 
 def read_message():
@@ -93,15 +95,23 @@ def check_document(uri, text):
     )
 
 
-def get_hover(uri, position, docs):
+def get_doc_text(uri, docs):
     text = docs.get(uri)
+    if text is not None:
+        return text
     path = uri_to_path(uri)
-    if text is None and path and os.path.isfile(path):
+    if path and os.path.isfile(path):
         try:
             with open(path, "r", encoding="utf-8") as f:
-                text = f.read()
+                return f.read()
         except OSError:
             return None
+    return None
+
+
+def get_hover(uri, position, docs):
+    path = uri_to_path(uri)
+    text = get_doc_text(uri, docs)
     if not text:
         return None
 
@@ -145,6 +155,69 @@ def get_hover(uri, position, docs):
     return {"contents": {"kind": "markdown", "value": f"```dit\n{out}\n```"}}
 
 
+def get_definition(uri, position, docs):
+    text = get_doc_text(uri, docs)
+    if not text:
+        return None
+
+    lines = text.splitlines()
+    line_idx = position.get("line", 0)
+    char_idx = position.get("character", 0)
+    if line_idx < 0 or line_idx >= len(lines):
+        return None
+
+    line_text = lines[line_idx]
+    target_id = None
+    for match in CALL_RE.finditer(line_text):
+        if match.start() <= char_idx <= match.end():
+            target_id = match.group(1)
+            break
+    if target_id is None:
+        return None
+
+    for idx, line in enumerate(lines):
+        match = FN_DEF_RE.match(line)
+        if match and match.group(3) == target_id:
+            return {
+                "uri": uri,
+                "range": {
+                    "start": {"line": idx, "character": match.start(2)},
+                    "end": {"line": idx, "character": match.end(2)},
+                },
+            }
+    return None
+
+
+def get_document_symbols(uri, docs):
+    text = get_doc_text(uri, docs)
+    if not text:
+        return []
+
+    symbols = []
+    for idx, line in enumerate(text.splitlines()):
+        match = FN_DEF_RE.match(line)
+        if not match:
+            continue
+        start_col = match.start(2)
+        end_col = match.end(2)
+        symbols.append(
+            {
+                "name": match.group(2),
+                "detail": match.group(4) or "",
+                "kind": 12,
+                "range": {
+                    "start": {"line": idx, "character": start_col},
+                    "end": {"line": idx, "character": len(line)},
+                },
+                "selectionRange": {
+                    "start": {"line": idx, "character": start_col},
+                    "end": {"line": idx, "character": end_col},
+                },
+            }
+        )
+    return symbols
+
+
 def main():
     if len(sys.argv) > 1 and sys.argv[1] in ("--help", "-h"):
         print("usage: dit-lsp.py [--help] (stdio LSP server for .dt files)")
@@ -168,6 +241,8 @@ def main():
                     "capabilities": {
                         "textDocumentSync": 1,
                         "hoverProvider": True,
+                        "definitionProvider": True,
+                        "documentSymbolProvider": True,
                     },
                     "serverInfo": {"name": "dit-lsp", "version": "0.1.0"},
                 },
@@ -209,6 +284,17 @@ def main():
             uri = td.get("uri")
             pos = params.get("position") or {}
             result = get_hover(uri, pos, docs) if uri is not None else None
+            send_response(req_id, result)
+        elif method == "textDocument/definition":
+            td = params.get("textDocument") or {}
+            uri = td.get("uri")
+            pos = params.get("position") or {}
+            result = get_definition(uri, pos, docs) if uri is not None else None
+            send_response(req_id, result)
+        elif method == "textDocument/documentSymbol":
+            td = params.get("textDocument") or {}
+            uri = td.get("uri")
+            result = get_document_symbols(uri, docs) if uri is not None else []
             send_response(req_id, result)
         elif method == "shutdown":
             shutdown_requested = True
