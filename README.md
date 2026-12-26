@@ -41,10 +41,11 @@ Dit uses three lossless views of the same program:
 ### macOS Apple Silicon (no `clang` required)
 
 ```sh
-make                                  # builds build/dit (93 KB) and build/dit-watch (17 KB)
-make test                             # runs all 124 end-to-end tests
-make run-file FILE=examples/hello.dt  # check -> compile -> assemble -> link -> run
-make watch FILE=examples/app.dt       # native kqueue hot-reload watcher
+./dit run examples/hello.dt              # check -> compile -> link -> run (auto-builds build/dit)
+./dit build examples/hello.dt            # build native binary (build/hello)
+./dit build --lib examples/math.dt       # build library object (.o) without _main
+./dit test                               # runs all 130 end-to-end tests
+./dit watch examples/app.dt              # native kqueue hot-reload watcher
 ```
 
 ### Linux / Windows / macOS (portable LLVM IR bootstrap)
@@ -104,17 +105,22 @@ f0 >v@i S [#0 #42 S [#1 #58 p +]#0 ]#1            # bounds-checked array -> 100
 
 | Command | Purpose |
 |---|---|
-| `dit check [--json] [file.dt]` | Validate syntax, types, effects, moves, and slot bounds |
-| `dit map [file.dt]` | List compact function signatures (saves tokens) |
-| `dit show <id> [file.dt]` | Print a single function `f<id>` |
-| `dit compact [file.dt]` / `expand [file.dtu]` | Convert between `.dt` and `.dtu` |
-| `dit render [file.dt] [file.dt.map]` | Render `.dt` to human-editable Rust-like code |
-| `dit pack [--map out.dt.map] [file.rs]` | Pack Rust-like code back to `.dt` (+ `.dt.map`) |
-| `dit compile [file.dt]` | Emit native macOS ARM64 assembly (`.s`) |
-| `dit llvm [file.dt]` | Emit portable LLVM IR (`.ll`) |
-| `dit test [file.dt]` | Run inline `t<id>` assertions |
-| `dit guide` | Print the compact AI-agent cheat sheet |
-| `dit version` | Print compiler version (`0.13.0-alpha`) |
+| `./dit run <file.dt>` | Check, compile, link, and execute a native binary |
+| `./dit build [--lib] <file.dt> [out]` | Compile a standalone binary (or `.o` without `_main`) |
+| `./dit check [--json] [file.dt]` | Validate syntax, types, effects, moves, and slot bounds |
+| `./dit test [file.dt]` | Run inline `t<id>` assertions (or full suite if omitted) |
+| `./dit watch <file.dt>` | Native `kqueue` hot-reload watcher |
+| `./dit init \| list \| add \| lock \| verify` | Local project manifest (`dit.toml`), imports, and SHA-256 `dit.lock` |
+| `./dit cross <target> <file.dt> <out>` | Cross-compile via LLVM IR + `clang --target=...` |
+| `./dit ffi <mod.dt> <drv.c> <out> ...` | Link Dit `--lib` with a C driver or native libs (e.g. `-lsqlite3`) |
+| `./dit mono <file.dt>` | Monomorphize generics (`A`/`B`) & minimal traits (`T`/`I`) |
+| `./dit lsp` | Start minimal stdio LSP server |
+| `./dit map [file.dt]` / `show <id> [file.dt]` | Inspect compact signatures or a single function `f<id>` |
+| `./dit compact` / `expand` | Convert between `.dt` and `.dtu` |
+| `./dit render` / `pack [--map out.dt.map]` | Convert between `.dt` and human-editable Rust-like code |
+| `./dit compile [--lib] [file.dt]` | Emit native macOS ARM64 assembly (`.s`) |
+| `./dit llvm [--lib] [file.dt]` | Emit portable LLVM IR (`.ll`) |
+| `./dit guide` / `version` | Print AI-agent cheat sheet / version (`0.13.0-alpha`) |
 
 ## For AI Agents
 

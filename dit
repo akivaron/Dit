@@ -1,0 +1,115 @@
+#!/bin/sh
+# Unified Cargo-like CLI for Dit (wraps build/dit + tools/* with zero extra deps).
+set -eu
+
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+BIN="$ROOT/build/dit"
+
+ensure_bin() {
+    if [ ! -x "$BIN" ]; then
+        make -s -C "$ROOT" >/dev/null
+    fi
+}
+
+usage() {
+    cat <<'EOF'
+Dit — unified CLI (version 0.13.0-alpha)
+
+Workflow:
+  ./dit run <file.dt>                  Check, compile, link, and run native binary
+  ./dit build [--lib] <file.dt> [out]  Compile native binary (or .o with --lib)
+  ./dit check [--json] <file.dt>       Type & effect check
+  ./dit test [file.dt]                 Run file tests, or full suite if omitted
+  ./dit watch <file.dt>                Hot-reload watcher (kqueue)
+
+Packages & project (local):
+  ./dit init [name]                    Create dit.toml
+  ./dit list                           List std/ and examples/ modules
+  ./dit add <mod> <target.dt> [+off]   Add import to a .dt file
+  ./dit lock                           Write SHA-256 dit.lock
+  ./dit verify                         Verify dit.lock checksums
+
+Tooling:
+  ./dit cross <target> <file.dt> <out> Cross-compile via LLVM IR + clang
+  ./dit ffi <mod.dt> <drv.c> <out> ... Build --lib and link with C / native libs
+  ./dit mono <file.dt>                 Monomorphize generics & minimal traits
+  ./dit lsp                            Start minimal stdio LSP server
+
+Compiler pass-through (forwarded to build/dit):
+  compile | llvm | render | pack | map | show | guide | compact | expand | version
+EOF
+}
+
+cmd=${1:-help}
+[ "$#" -gt 0 ] && shift
+
+case "$cmd" in
+    help|-h|--help)
+        usage
+        ;;
+    run)
+        [ "$#" -ge 1 ] || { echo "usage: ./dit run <file.dt>" >&2; exit 2; }
+        ensure_bin
+        DIT="$BIN" sh "$ROOT/tools/dit-run.sh" "$1"
+        ;;
+    build)
+        lib=0
+        if [ "${1:-}" = "--lib" ]; then
+            lib=1
+            shift
+        fi
+        [ "$#" -ge 1 ] || { echo "usage: ./dit build [--lib] <file.dt> [out]" >&2; exit 2; }
+        src="$1"
+        out="${2:-}"
+        ensure_bin
+        SDK=$(xcrun -sdk macosx --show-sdk-path)
+        mkdir -p "$ROOT/build"
+        if [ "$lib" -eq 1 ]; then
+            [ -n "$out" ] || out="${src%.dt}.o"
+            "$BIN" compile --lib "$src" > "$ROOT/build/out.s"
+            as -arch arm64 -o "$out" "$ROOT/build/out.s"
+            echo "built library object: $out"
+        else
+            [ -n "$out" ] || out="$ROOT/build/$(basename "${src%.dt}")"
+            "$BIN" compile "$src" > "$ROOT/build/out.s"
+            as -arch arm64 -o "$ROOT/build/out.o" "$ROOT/build/out.s"
+            ld -arch arm64 -dead_strip -lSystem -syslibroot "$SDK" -e _main -o "$out" "$ROOT/build/out.o"
+            strip -x "$out" 2>/dev/null || true
+            echo "built binary: $out"
+        fi
+        ;;
+    test)
+        ensure_bin
+        if [ "$#" -eq 0 ]; then
+            make -C "$ROOT" test
+        else
+            "$BIN" test "$@"
+        fi
+        ;;
+    watch)
+        [ "$#" -ge 1 ] || { echo "usage: ./dit watch <file.dt>" >&2; exit 2; }
+        ensure_bin
+        DIT="$BIN" sh "$ROOT/tools/dit-watch.sh" "$1"
+        ;;
+    init|list|add|lock|verify)
+        sh "$ROOT/tools/dit-pkg.sh" "$cmd" "$@"
+        ;;
+    cross)
+        ensure_bin
+        DIT="$BIN" sh "$ROOT/tools/dit-cross.sh" "$@"
+        ;;
+    ffi)
+        ensure_bin
+        DIT="$BIN" sh "$ROOT/tools/dit-ffi.sh" "$@"
+        ;;
+    mono)
+        python3 -B "$ROOT/tools/dit-mono.py" "$@"
+        ;;
+    lsp)
+        python3 -B "$ROOT/tools/dit-lsp.py" "$@"
+        ;;
+    *)
+        ensure_bin
+        exec "$BIN" "$cmd" "$@"
+        ;;
+esac
