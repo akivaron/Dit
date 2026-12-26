@@ -135,42 +135,42 @@ f0 >v@i S [#0 #42 S [#1 #58 p +]#0 ]#1            # bounds-checked array -> 100
 
 ## Benchmarks
 
-Measured on **Apple Silicon (macOS ARM64)**, best of 7 runs (all print `50005000`):
+Measured on **Apple Silicon (macOS ARM64)**. Workloads A & B report best of 7 runs (both print `50005000`); C–E report median Peak RSS / latency on the methodology noted below each heading.
 
 ### Workload A — Recursion `sum_to(10000, 0) × 5000`
 
 | Compiler | Source | Binary | Runtime | Rating |
 |---|---:|---:|---:|---:|
-| Dit native (`build/dit`) | 83 B | 16.8 KB | 3.44 ms | ★★★★★ |
-| Rust (`-O`) | 197 B | 456.1 KB | 3.83 ms | ★★★★☆ |
-| Go (`1.26.4`) | 224 B | 2.43 MB | 265.15 ms | ★★☆☆☆ |
+| Dit native (`build/dit`) | 105 B | 16.5 KB | 6.03 ms | ★★★★★ |
+| Rust (`-O`) | 137 B | 456.5 KB | 6.32 ms | ★★★★☆ |
+| Go (`1.26.4`) | 172 B | 2,434.1 KB | 266.43 ms | ★★☆☆☆ |
 
 ### Workload B — Tight `while` loop `sum(1..10000) × 500`
 
 | Compiler | Source | Binary | Runtime | Rating |
 |---|---:|---:|---:|---:|
-| ditc (self-hosted) + `clang -O3` | 91 B | 32.7 KB | 3.00 ms | ★★★★★ |
-| Rust (`-O`) | 246 B | 456.1 KB | 3.45 ms | ★★★★☆ |
-| Dit native (`build/dit`) | 91 B | 16.8 KB | 6.61 ms | ★★★★☆ |
-| Go (`1.26.4`) | 245 B | 2.43 MB | 7.23 ms | ★★★☆☆ |
+| ditc (self-hosted) + `clang -O3` | 103 B | 32.7 KB | 5.67 ms | ★★★★★ |
+| Rust (`-O`) | 121 B | 456.5 KB | 6.61 ms | ★★★★☆ |
+| Dit native (`build/dit`) | 103 B | 16.5 KB | 8.38 ms | ★★★★☆ |
+| Go (`1.26.4`) | 131 B | 2,434.0 KB | 10.36 ms | ★★★☆☆ |
 
 ### Workload C — Dynamic `Vec(1000)` push+sum × 200 (RAII scope `k`, Peak RSS)
 
 | Compiler | Source | Binary | Peak RSS | Runtime | Rating |
 |---|---:|---:|---:|---:|---:|
-| ditc + `clang -O3` | 166 B | 33.5 KB | 1,376 KB | 9.64 ms | ★★★★★ |
-| Dit native (`tail-ext`) | 166 B | 17.5 KB | 1,376 KB | 10.34 ms | ★★★★☆ |
-| Rust (`-O`) | 187 B | 456.4 KB | 1,520 KB | 8.61 ms | ★★★★☆ |
-| Go (`1.26.4`) | 197 B | 2,434.1 KB | 4,176 KB | 9.67 ms | ★★★☆☆ |
+| ditc + `clang -O3` | 166 B | 33.5 KB | 1,376 KB | 7.84 ms | ★★★★★ |
+| Dit native (`tail-ext`) | 166 B | 16.5 KB | 1,376 KB | 7.98 ms | ★★★★★ |
+| Rust (`-O`) | 187 B | 456.4 KB | 1,520 KB | 8.86 ms | ★★★★☆ |
+| Go (`1.26.4`) | 197 B | 2,434.1 KB | 4,192 KB | 10.36 ms | ★★★☆☆ |
 
 ### Workload D — Dynamic `Vec(16 → 200,000 i32)` (~800 KB, > 256 KB, Peak RSS)
 
 | Compiler | Source | Binary | Peak RSS | Runtime | Rating |
 |---|---:|---:|---:|---:|---:|
-| ditc + `clang -O3` | 130 B | 33.5 KB | 2,160 KB | 7.22 ms | ★★★★★ |
-| Dit native (`tail-ext`) | 130 B | 17.4 KB | 2,144 KB | 9.72 ms | ★★★★☆ |
-| Rust (`-O`) | 169 B | 456.4 KB | 2,368 KB | 8.40 ms | ★★★★☆ |
-| Go (`1.26.4`) | 175 B | 2,434.1 KB | 8,672 KB | 10.08 ms | ★★★☆☆ |
+| ditc + `clang -O3` | 130 B | 33.5 KB | 2,160 KB | 6.77 ms | ★★★★★ |
+| Dit native (`tail-ext`) | 130 B | 16.5 KB | 2,144 KB | 8.50 ms | ★★★★★ |
+| Rust (`-O`) | 169 B | 456.4 KB | 2,384 KB | 12.15 ms | ★★★★☆ |
+| Go (`1.26.4`) | 175 B | 2,434.1 KB | 8,912 KB | 12.06 ms | ★★★☆☆ |
 
 ### Workload E — HTTP/1.1 JSON API (`fast_api.dt`, zero-copy `Q`, 4 pre-fork workers + Keep-Alive)
 
@@ -178,9 +178,9 @@ Raw TCP loopback, `TCP_NODELAY`, `-dead_strip` + `strip -x`, median of 5 runs (i
 
 | Server | Binary | 1-Conn Keep-Alive | p50 / p99 | 4-Conn Parallel | Total RSS | Rating |
 |---|---:|---:|---:|---:|---:|---:|
-| Rust `std::net` (thr KA) | 501.6 KB | 33,298 req/s | 0.029 / 0.048 ms | 52,140 req/s | 1,552 KB (1p) | ★★★★★ |
-| Dit `fast_api` (`Q` zero-copy) | 16.5 KB | 32,977 req/s | 0.029 / 0.056 ms | 52,025 req/s | 1,568 KB (4p) | ★★★★★ |
-| Go `net/http` (grtn KA) | 7,748.0 KB | 18,957 req/s | 0.048 / 0.114 ms | 31,514 req/s | 18,352 KB (1p) | ★★★☆☆ |
+| Dit `fast_api` (`Q` zero-copy) | 16.6 KB | 21,486 req/s | 0.040 / 0.156 ms | 26,439 req/s | 1,568 KB (4p) | ★★★★★ |
+| Rust `std::net` (thr KA) | 501.6 KB | 21,706 req/s | 0.036 / 0.114 ms | 26,340 req/s | 1,552 KB (1p) | ★★★★★ |
+| Go `net/http` (grtn KA) | 7,748.0 KB | 15,814 req/s | 0.058 / 0.192 ms | 16,865 req/s | 18,256 KB (1p) | ★★★☆☆ |
 
 > *Note:* On `sum_to`, Dit native triggers its `O(1)` closed-form reduction (matching LLVM's Gauss-series optimization on Rust). On the raw `while` loop, `Dit native` runs all 5M iterations directly using fused register peepholes (`try_emit_fused_while_cond` + `try_emit_fused_let`, zero LLVM), beating Go in a 16.8 KB binary, while `ditc` + `clang -O3` gets full LLVM `-O3` optimization. On dynamic `Vec` workloads, `dit_mem` uses OS virtual address reservation (512 MB `PROT_NONE`, zero physical RAM overhead) with in-place `mprotect` commits and tail-extend (`ptr + cap == dit_hp`). On HTTP/1.1, `fast_api.dt` (753 B source) uses zero-copy `Q` sends directly from `__TEXT,__const` and pre-forks 4 OS workers sharing the listening socket with zero C/libc (note: Go `net/http` includes a full HTTP/1.1+HTTP/2+TLS stack).
 
